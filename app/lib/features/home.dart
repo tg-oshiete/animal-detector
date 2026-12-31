@@ -8,6 +8,7 @@ import '../ui/animal.dart';
 import '../ui/landscape.dart';
 import '../ui/paper.dart';
 import 'archive.dart';
+import 'dog_poses.dart';
 import 'journal.dart';
 import 'pickers.dart';
 import 'result.dart';
@@ -118,6 +119,7 @@ class _NotebookHomeState extends State<NotebookHome> {
       final split = wide(context);
       final small = MediaQuery.sizeOf(context).width < 370;
       final compact = !split && shortPage(context);
+      final dog = draft.species == Species.dog;
       final groups = catalog.signals.values.map((s) => s.group).toSet();
       final selected = draft.signals.keys.where(
         (id) => draft.presence(id) != Presence.unknown,
@@ -145,13 +147,11 @@ class _NotebookHomeState extends State<NotebookHome> {
                 : 148,
             highlight: highlight,
           ),
+          if (split || dog) ...[
+            SizedBox(height: split ? 18 : 8),
+            _Shortcuts(onPoses: dog ? _poses : null, onExamples: _examples),
+          ],
           if (split) ...[
-            const SizedBox(height: 18),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.menu_book_rounded, size: 20),
-              label: const Text('Выбрать пример'),
-              onPressed: _examples,
-            ),
             const SizedBox(height: 12),
             Text(
               'Готовых наблюдений — ${catalog.examples.length}. Можно изменить любой ответ.',
@@ -186,7 +186,7 @@ class _NotebookHomeState extends State<NotebookHome> {
                   ),
                 ),
               ),
-              if (!split)
+              if (!split && !dog)
                 TextButton.icon(
                   onPressed: _examples,
                   icon: const Icon(Icons.menu_book_outlined, size: 18),
@@ -195,7 +195,7 @@ class _NotebookHomeState extends State<NotebookHome> {
                     padding: const EdgeInsets.symmetric(horizontal: 2),
                   ),
                 )
-              else if (hasValues)
+              else if (hasValues && split)
                 clear,
             ],
           ),
@@ -285,22 +285,74 @@ class _NotebookHomeState extends State<NotebookHome> {
                   Expanded(flex: 57, child: form),
                 ],
               )
-            : Column(children: [left, const SizedBox(height: 4), form]),
+            : Column(
+                children: [
+                  left,
+                  SizedBox(height: dog ? 12 : 4),
+                  form,
+                ],
+              ),
       );
     },
   );
 
   Future<void> _search() async {
-    final id = await searchSignals(context, catalog);
-    if (mounted && id != null) {
-      _edit(draft.answer(id, Presence.seen), catalog.signals[id]!.group);
-    }
+    final next = await searchSignals(context, catalog, draft);
+    if (mounted && next != null) _edit(next.input, next.group);
+  }
+
+  Future<void> _poses() async {
+    final next = await chooseDogPose(context, catalog, draft);
+    if (mounted && next != null) _edit(next);
   }
 
   void _clear() => _edit(Observation(species: draft.species));
   Future<void> _examples() async {
     final example = await chooseExample(context, catalog);
     if (mounted && example != null) _edit(example);
+  }
+}
+
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts({required this.onPoses, required this.onExamples});
+  final VoidCallback? onPoses;
+  final VoidCallback onExamples;
+
+  @override
+  Widget build(BuildContext context) {
+    final examples = OutlinedButton.icon(
+      onPressed: onExamples,
+      icon: const Icon(Icons.menu_book_outlined, size: 19),
+      label: Text(wide(context) ? 'Выбрать пример' : 'Примеры'),
+    );
+    if (onPoses == null) return examples;
+    final poses = TextButton.icon(
+      onPressed: onPoses,
+      icon: const Icon(Icons.pets_rounded, size: 19),
+      label: const Text('Позы собак'),
+      style: TextButton.styleFrom(backgroundColor: context.tint),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaledWidth =
+            constraints.maxWidth *
+            16 /
+            MediaQuery.textScalerOf(context).scale(16);
+        if (scaledWidth < (wide(context) ? 370 : 280)) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [poses, const SizedBox(height: 8), examples],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(flex: 5, child: poses),
+            const SizedBox(width: 10),
+            Expanded(flex: wide(context) ? 6 : 5, child: examples),
+          ],
+        );
+      },
+    );
   }
 }
 

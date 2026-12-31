@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../domain/adaptation.dart' show Tally;
 import '../domain/analysis.dart';
 import '../domain/catalog.dart';
 import '../domain/notebook.dart';
@@ -38,11 +39,13 @@ class Evidence extends StatelessWidget {
     super.key,
     required this.episode,
     required this.hypothesis,
+    this.currentTally,
     required this.openLink,
   });
 
   final Episode episode;
   final Hypothesis hypothesis;
+  final Tally? currentTally;
   final Future<bool> Function(Uri) openLink;
 
   @override
@@ -62,7 +65,7 @@ class Evidence extends StatelessWidget {
           ),
         ),
         _Section('Почему', Icons.fact_check_outlined, [
-          _Explanation(episode, hypothesis),
+          _Explanation(episode, hypothesis, currentTally),
         ]),
         _Section('Источники', Icons.menu_book_outlined, [
           for (final entry in facts.entries)
@@ -79,16 +82,18 @@ class Evidence extends StatelessWidget {
 }
 
 class _Explanation extends StatelessWidget {
-  const _Explanation(this.episode, this.hypothesis);
+  const _Explanation(this.episode, this.hypothesis, this.currentTally);
 
   final Episode episode;
   final Hypothesis hypothesis;
+  final Tally? currentTally;
 
   @override
   Widget build(BuildContext context) {
     final catalog = episode.catalog;
     final check = hypothesis.assessment;
     final tally = hypothesis.tally;
+    final current = currentTally ?? tally;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -125,17 +130,34 @@ class _Explanation extends StatelessWidget {
             ),
         ],
         const SizedBox(height: 16),
-        const Text('Совпадение по весу', style: label),
+        const Text('Как определена уверенность', style: label),
         Text(
-          '${check.matched} из ${check.total}. По шкале до 100 — ${points(hypothesis.score)}.',
+          'Сумма весов совпавших признаков — ${check.matched} из ${check.total}. '
+          'Получается ${check.matched} ÷ ${check.total} × 100 = ${points(hypothesis.score)}.',
           style: body,
         ),
-        if (tally.helpful + tally.unhelpful > 0) ...[
+        const SizedBox(height: 8),
+        const Text(
+          'Для показа версии нужно хотя бы $minimumScore баллов. '
+          'До $highScore баллов уверенность средняя, начиная с $highScore — высокая. '
+          'Это мера совпадения с правилом. Вероятность эмоции по ней определить нельзя.',
+          style: detail,
+        ),
+        const SizedBox(height: 16),
+        const Text('Как отзывы влияют на порядок', style: label),
+        Text(
+          'На момент разбора «Полезно» — ${tally.helpful}, «Не подошло» — ${tally.unhelpful}. '
+          'Поправка ${signed(tally.adjustment)} даёт ${points(hypothesis.rankScore)} для сортировки. '
+          'Без отзывов место № ${hypothesis.basePosition}.',
+          style: body,
+        ),
+        if (current.helpful != tally.helpful ||
+            current.unhelpful != tally.unhelpful) ...[
           const SizedBox(height: 8),
           Text(
-            'На момент разбора «Полезно» — ${tally.helpful}, «Не подошло» — ${tally.unhelpful}. '
-            'Поправка ${signed(tally.adjustment)} даёт ${points(hypothesis.rankScore)} для сортировки.',
-            style: body,
+            'Сейчас «Полезно» — ${current.helpful}, «Не подошло» — ${current.unhelpful}. '
+            'При повторе для этой версии в той же ситуации поправка составит ${signed(current.adjustment)}.',
+            style: body.copyWith(color: context.accent),
           ),
         ],
         const SizedBox(height: 8),
@@ -285,7 +307,11 @@ class ObservationDetails extends StatelessWidget {
   final Episode episode;
 
   String _origin(SignalValue value) {
-    final source = value.origin == Origin.example ? 'Пример' : 'Вручную';
+    final source = switch (value.origin) {
+      Origin.manual => 'Вручную',
+      Origin.example => 'Пример',
+      Origin.pose => 'Поза',
+    };
     final original = presenceLabel(value.original);
     return value.correction == null
         ? '$source · $original'
@@ -346,7 +372,7 @@ class Exclusions extends StatelessWidget {
       Decision.incomplete =>
         'Не видно обязательных признаков — ${check.missing.where((p) => p.role == Role.mandatory).map((p) => label(p.id)).join(', ')}.',
       Decision.belowThreshold =>
-        'Совпадение ${points(check.score!)} ниже порога 50.',
+        'Совпадение ${points(check.score!)} ниже порога $minimumScore.',
       Decision.admitted => throw StateError('Версия допущена'),
     };
   }

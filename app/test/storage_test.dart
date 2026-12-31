@@ -136,8 +136,32 @@ void main() {
     },
   );
 
+  test('Источник «Поза» и ручная правка восстанавливаются вместе', () async {
+    final catalog = catalogs[Species.dog]!;
+    final draft = Observation(
+      species: Species.dog,
+      context: 'dog.quiet',
+      signals: const {
+        'dog.soft_eyes': SignalValue(Presence.seen, origin: Origin.pose),
+        'dog.loose': SignalValue(Presence.seen, origin: Origin.pose),
+        'dog.wag': SignalValue(Presence.seen),
+      },
+    );
+    final value = draft.answer('dog.soft_eyes', Presence.unknown);
+    final entry = episode('from-pose', catalog: catalog, input: value);
+    expect(entry.result.primary, isNotNull);
+    await store.write(empty.add(entry));
+    final saved = (await open().read()).episodes.single.result.input;
+    final corrected = saved.signals['dog.soft_eyes']!;
+    expect(corrected.origin, Origin.pose);
+    expect(corrected.original, Presence.seen);
+    expect(corrected.correction, Presence.unknown);
+    expect(saved.presence('dog.soft_eyes'), Presence.unknown);
+    expect(saved.signals['dog.wag']!.origin, Origin.manual);
+  });
+
   test(
-    'Три редакции каталога сохраняют версии правил, источники и правки',
+    'Четыре редакции каталога сохраняют версии правил, источники и правки',
     () async {
       final asset = File('assets/knowledge/cat.json').readAsStringSync();
       Catalog revision(int version) {
@@ -169,11 +193,13 @@ void main() {
         empty
             .add(episode('old', input: input, catalog: original))
             .add(episode('new', catalog: changed))
+            .add(episode('previous', catalog: revision(3)))
             .add(episode('current', catalog: cat)),
       );
       final restored = await open().read();
       expect(restored.episodes.map((e) => e.catalog.version), [
         cat.version,
+        3,
         2,
         1,
       ]);

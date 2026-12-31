@@ -1,6 +1,6 @@
 {
   "species": "cat",
-  "version": 3,
+  "version": 4,
   "label": "Кошка",
   "exclusive": [
     ["cat.ears_forward", "cat.ears_flat"],
@@ -14,7 +14,8 @@
     ["cat.quiet", "cat.chatter"],
     ["cat.quiet", "cat.purr"],
     ["cat.approach", "cat.retreat"],
-    ["cat.sway", "cat.tail_flick"]
+    ["cat.sway", "cat.tail_flick"],
+    ["cat.crouch", "cat.swipes"]
   ],
   "signals": [
     {

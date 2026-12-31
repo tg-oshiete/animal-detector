@@ -2,7 +2,7 @@ enum Species { dog, cat, rabbit }
 
 enum Presence { seen, absent, unknown }
 
-enum Origin { manual, example }
+enum Origin { manual, example, pose }
 
 /// The original value survives a manual correction, even a correction to unknown.
 class SignalValue {

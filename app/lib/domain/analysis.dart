@@ -2,8 +2,8 @@ import 'adaptation.dart';
 import 'catalog.dart';
 import 'observation.dart';
 
-const _minimumScore = 50;
-const _highScore = 75;
+const minimumScore = 50;
+const highScore = 75;
 const _ambiguityMargin = 5;
 
 enum Role { mandatory, optional, exclusion }
@@ -77,13 +77,13 @@ class Assessment {
   bool get canComplete {
     final remaining = missing.fold<int>(0, (sum, p) => sum + p.weight);
     return conflicts.isEmpty &&
-        100 * (matched + remaining) >= _minimumScore * total;
+        100 * (matched + remaining) >= minimumScore * total;
   }
 }
 
 class Hypothesis {
   Hypothesis._(this.assessment, this.key, this.tally, this.basePosition)
-    : confidence = assessment.score! >= _highScore
+    : confidence = assessment.score! >= highScore
           ? Confidence.high
           : Confidence.medium,
       rankScore = assessment.score! + tally.adjustment;
@@ -175,7 +175,7 @@ Assessment _assess(Observation input, Rule rule) {
     return reject(Decision.incomplete);
   }
   final score = 100 * matched / total;
-  final decision = score >= _minimumScore
+  final decision = score >= minimumScore
       ? Decision.admitted
       : Decision.belowThreshold;
   return Assessment._(rule, decision, parts, matched, total, score);
@@ -222,13 +222,26 @@ List<Assessment> _candidates(Iterable<Assessment> assessments) {
   return options;
 }
 
-/// Selected mutually exclusive observations are kept in the draft. A
-/// follow-up should never ask the user to confirm an incompatible posture.
+Iterable<String> _incompatible(Catalog catalog, String id) sync* {
+  for (final group in catalog.exclusive) {
+    if (!group.contains(id)) continue;
+    for (final other in group) {
+      if (other != id) yield other;
+    }
+  }
+}
+
+/// Only positive observations lock other signals. A rule exclusion affects
+/// a particular hypothesis and must never prevent an actual observation.
+Set<String> blockers(Catalog catalog, Observation input, String id) => {
+  for (final other in _incompatible(catalog, id))
+    if (input.presence(other) == Presence.seen) other,
+};
+
+/// Keep menus, quick answers and suggested follow-ups consistent.
 Set<String> _unavailable(Catalog catalog, Observation input) => {
-  for (final group in catalog.exclusive)
-    if (group.any((id) => input.presence(id) == Presence.seen))
-      for (final id in group)
-        if (input.presence(id) != Presence.seen) id,
+  for (final id in input.signals.keys)
+    if (input.presence(id) == Presence.seen) ..._incompatible(catalog, id),
 };
 
 bool _possible(Assessment option, Set<String> unavailable) =>
@@ -310,7 +323,7 @@ Clarification _clarify(
         ? option.missing.where((p) => !unavailable.contains(p.id))
         : option.conflicts.isNotEmpty
         ? option.conflicts
-        : option.absent;
+        : option.absent.where((p) => !unavailable.contains(p.id));
     final part =
         candidates.where((p) => p.role == Role.mandatory).firstOrNull ??
         candidates.firstOrNull;

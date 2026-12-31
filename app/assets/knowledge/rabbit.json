@@ -1,12 +1,18 @@
 {
   "species": "rabbit",
-  "version": 3,
+  "version": 4,
   "label": "Кролик",
   "exclusive": [
     ["rabbit.reared", "rabbit.crouched", "rabbit.stretched"],
     ["rabbit.loose", "rabbit.tense"],
     ["rabbit.ears_forward", "rabbit.ears_flat", "rabbit.ears_rest"],
-    ["rabbit.flat_feet", "rabbit.tiptoe"]
+    ["rabbit.reared", "rabbit.tucked", "rabbit.stretched"],
+    ["rabbit.flat_feet", "rabbit.tiptoe", "rabbit.stretched", "rabbit.crouched"],
+    ["rabbit.tucked", "rabbit.flat_feet", "rabbit.tiptoe"],
+    ["rabbit.side_by_side", "rabbit.reared"],
+    ["rabbit.side_by_side", "rabbit.flat_feet", "rabbit.tiptoe"],
+    ["rabbit.reared", "rabbit.flop"],
+    ["rabbit.flop", "rabbit.flat_feet", "rabbit.tiptoe"]
   ],
   "signals": [
     {

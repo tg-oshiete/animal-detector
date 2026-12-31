@@ -1,6 +1,6 @@
 {
   "species": "dog",
-  "version": 3,
+  "version": 4,
   "label": "Собака",
   "exclusive": [
     ["dog.loose", "dog.stiff"],
@@ -8,7 +8,13 @@
     ["dog.neutral_tail", "dog.tucked"],
     ["dog.low_wag", "dog.wag"],
     ["dog.bow", "dog.belly_up"],
-    ["dog.stare", "dog.soft_eyes", "dog.eyes_closed"]
+    ["dog.stare", "dog.soft_eyes", "dog.eyes_closed"],
+    ["dog.wag", "dog.tucked"],
+    ["dog.neutral_tail", "dog.low_wag"],
+    ["dog.runs_up", "dog.retreat"],
+    ["dog.soft_face", "dog.teeth"],
+    ["dog.belly_up", "dog.runs_up"],
+    ["dog.belly_up", "dog.sniff"]
   ],
   "signals": [
     {

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../domain/analysis.dart';
 import '../domain/catalog.dart';
 import '../domain/observation.dart';
 import '../ui/paper.dart';
+import 'signal_guide.dart';
+import 'signal_locks.dart';
 import 'signal_search.dart';
 
 Future<T?> _panel<T>(BuildContext context, Widget content) {
@@ -29,7 +32,13 @@ Future<T?> _panel<T>(BuildContext context, Widget content) {
 }
 
 class _PanelBody extends StatelessWidget {
-  const _PanelBody({required this.title, required this.items, this.submit});
+  const _PanelBody({
+    required this.title,
+    required this.items,
+    this.submit,
+    this.navigation,
+  });
+  final Widget? navigation;
   final String title;
   final List<Widget> items;
   final VoidCallback? submit;
@@ -50,6 +59,7 @@ class _PanelBody extends StatelessWidget {
                   child: Text(title, style: section),
                 ),
               ),
+              ?navigation,
               const CloseButton(),
             ],
           ),
@@ -172,13 +182,61 @@ Future<Observation?> chooseExample(BuildContext context, Catalog catalog) =>
       ),
     );
 
-Future<String?> searchSignals(BuildContext context, Catalog catalog) {
+typedef SignalSelection = ({Observation input, String group});
+
+Future<SignalSelection?> searchSignals(
+  BuildContext context,
+  Catalog catalog,
+  Observation draft,
+) {
   var query = '';
-  return _panel<String>(
+  var value = draft;
+  String? locked;
+  return _panel<SignalSelection>(
     context,
     StatefulBuilder(
       builder: (context, update) {
         final matches = searchCatalog(catalog, query);
+        Widget row(String id) {
+          final signal = catalog.signals[id]!;
+          final blockedBy = blockers(catalog, value, id);
+          if (blockedBy.isEmpty) {
+            return _Option(
+              signal.label,
+              () => Navigator.pop(context, (
+                input: value.answer(id, Presence.seen),
+                group: signal.group,
+              )),
+              selected: value.presence(id) == Presence.seen,
+              note: signal.group,
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LockedSignal(
+                id: id,
+                title: signal.label,
+                selected: value.presence(id),
+                onExplain: () {
+                  FocusScope.of(context).unfocus();
+                  update(() => locked = id);
+                },
+              ),
+              if (locked == id)
+                for (final other in blockedBy)
+                  ConflictCard(
+                    id: other,
+                    signal: catalog.signals[other]!,
+                    requested: signal.label,
+                    onClear: () => update(() {
+                      value = value.answer(other, Presence.unknown);
+                    }),
+                  ),
+            ],
+          );
+        }
+
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -191,7 +249,10 @@ Future<String?> searchSignals(BuildContext context, Catalog catalog) {
                       child: TextField(
                         autofocus: true,
                         style: body,
-                        onChanged: (value) => update(() => query = value),
+                        onChanged: (value) => update(() {
+                          query = value;
+                          locked = null;
+                        }),
                         decoration: const InputDecoration(
                           hintText: 'Найти признак',
                           prefixIcon: Icon(Icons.search_rounded),
@@ -205,7 +266,7 @@ Future<String?> searchSignals(BuildContext context, Catalog catalog) {
               ),
               Flexible(
                 child: SingleChildScrollView(
-                  key: ValueKey(query),
+                  key: ValueKey((query, locked)),
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,12 +277,9 @@ Future<String?> searchSignals(BuildContext context, Catalog catalog) {
                             : 'Нажмите на признак, чтобы отметить его как замеченный.',
                         style: detail,
                       ),
+                      if (locked != null) row(locked!),
                       for (final entry in matches)
-                        _Option(
-                          entry.value.label,
-                          () => Navigator.pop(context, entry.key),
-                          note: entry.value.group,
-                        ),
+                        if (entry.key != locked) row(entry.key),
                     ],
                   ),
                 ),
@@ -247,36 +305,150 @@ Future<Observation?> chooseGroup(
   // Bring the requested field to the top even if the sheet opens at 200%.
   if (focus != null && ids.remove(focus)) ids.insert(0, focus);
   var value = draft;
+  String? requested;
+  final anchors = {for (final id in ids) id: GlobalKey()};
+
+  void reveal(String id) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final anchor = anchors[id]?.currentContext;
+      if (anchor == null || !anchor.mounted) return;
+      Scrollable.ensureVisible(
+        anchor,
+        alignment: .2,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   return _panel<Observation>(
     context,
     StatefulBuilder(
       builder: (context, update) {
+        final active = requested;
+        final highlighted = active == null
+            ? <String>{}
+            : blockers(catalog, value, active);
+
+        // Stay in this panel when a conflict spans more than one group.
+        // Changes to other groups are also discarded if the panel is closed.
+        void select(String id, Presence answer) {
+          update(() {
+            value = value.answer(id, answer);
+            requested = null;
+            if (active == null || !highlighted.contains(id)) return;
+            final remaining = blockers(catalog, value, active);
+            if (remaining.isNotEmpty) requested = active;
+            reveal(remaining.where(anchors.containsKey).firstOrNull ?? active);
+          });
+        }
+
+        Widget reason(String id) => ConflictCard(
+          id: id,
+          signal: catalog.signals[id]!,
+          requested: catalog.signals[active]!.label,
+          onClear: () => select(id, Presence.unknown),
+        );
+
+        Widget row(String id) {
+          final signal = catalog.signals[id]!;
+          final blockedBy = blockers(catalog, value, id);
+          if (blockedBy.isNotEmpty && value.presence(id) != Presence.seen) {
+            return Column(
+              key: anchors[id],
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LockedSignal(
+                  id: id,
+                  title: signal.label,
+                  selected: value.presence(id),
+                  onExplain: () {
+                    update(() => requested = id);
+                    reveal(
+                      blockedBy.where(anchors.containsKey).firstOrNull ?? id,
+                    );
+                  },
+                ),
+                if (active == id)
+                  for (final other in blockedBy)
+                    if (!anchors.containsKey(other)) reason(other),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                key: anchors[id],
+                padding: const EdgeInsets.only(top: 14, bottom: 10),
+                child: highlighted.contains(id)
+                    ? reason(id)
+                    : Text(
+                        focus == id ? signal.question : signal.label,
+                        style: label.copyWith(
+                          color: focus == id ? context.accent : ink,
+                        ),
+                      ),
+              ),
+              SignalGuide(id: id),
+              _Decisions(
+                id: id,
+                description: signal.label,
+                selected: value.presence(id),
+                onSelect: (answer) => select(id, answer),
+              ),
+              const SizedBox(height: 16),
+            ],
+          );
+        }
+
         return _PanelBody(
           title: group,
+          navigation: ids.length < 4
+              ? null
+              : PopupMenuButton<String>(
+                  tooltip: 'Перейти к признаку',
+                  icon: const Icon(Icons.format_list_bulleted_rounded),
+                  onSelected: reveal,
+                  itemBuilder: (context) => [
+                    for (final id in ids)
+                      PopupMenuItem(
+                        key: ValueKey('jump.$id'),
+                        value: id,
+                        child: Row(
+                          children: [
+                            Icon(
+                              blockers(catalog, value, id).isNotEmpty
+                                  ? Icons.lock_outline_rounded
+                                  : switch (value.presence(id)) {
+                                      Presence.seen =>
+                                        Icons.check_circle_outline_rounded,
+                                      Presence.absent =>
+                                        Icons.remove_circle_outline_rounded,
+                                      Presence.unknown => Icons.circle_outlined,
+                                    },
+                              size: 18,
+                              color: value.presence(id) == Presence.unknown
+                                  ? muted
+                                  : context.accent,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                catalog.signals[id]!.label,
+                                style: body,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
           submit: () => Navigator.pop(context, value),
           items: [
             for (final id in ids) ...[
               if (id != ids.first) const Divider(),
-              Padding(
-                padding: const EdgeInsets.only(top: 14, bottom: 10),
-                child: Text(
-                  focus == id
-                      ? catalog.signals[id]!.question
-                      : catalog.signals[id]!.label,
-                  style: label.copyWith(
-                    color: focus == id ? context.accent : ink,
-                  ),
-                ),
-              ),
-              _Decisions(
-                id: id,
-                description: catalog.signals[id]!.label,
-                selected: value.presence(id),
-                onSelect: (answer) {
-                  update(() => value = value.answer(id, answer));
-                },
-              ),
-              const SizedBox(height: 16),
+              row(id),
             ],
             const Text(
               '«Нет» означает, что признака точно не было. Если вы не уверены, оставьте «Не видно».',
