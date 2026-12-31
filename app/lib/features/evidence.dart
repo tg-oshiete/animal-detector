@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/notebook.dart';
 import '../domain/analysis.dart';
 import '../domain/catalog.dart';
+import '../domain/notebook.dart';
 import '../domain/observation.dart';
 import '../ui/paper.dart';
 

@@ -1,16 +1,6 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../domain/adaptation.dart';
-import '../domain/analysis.dart';
-import '../domain/catalog.dart';
-import '../domain/observation.dart';
-import 'catalog_reader.dart';
-import 'storage_guard.dart'
-    if (dart.library.js_interop) 'storage_guard_web.dart';
-
-part 'notebook_codec.dart';
+import 'adaptation.dart';
+import 'analysis.dart';
+import 'catalog.dart';
 
 class Episode {
   const Episode({
@@ -52,6 +42,42 @@ class Notebook {
   const Notebook() : this._(const [], const [], const Adaptation());
 
   const Notebook._(this.episodes, this.changes, this.adaptation);
+
+  /// Rebuild the current votes without recalculating past analyses.
+  /// Clearing history preserves votes, so an episode may already be gone.
+  factory Notebook.restore({
+    required List<Episode> episodes,
+    required List<Adjustment> changes,
+  }) {
+    final byId = {for (final episode in episodes) episode.id: episode};
+    if (byId.length != episodes.length) {
+      throw ArgumentError('Повтор ID наблюдения');
+    }
+    var adaptation = const Adaptation();
+    for (final change in changes.reversed) {
+      final vote = change.vote;
+      final episode = byId[vote.episode];
+      if (episode != null &&
+          !episode.result.ranked.any((item) => item.key == vote.key)) {
+        throw ArgumentError('В наблюдении нет оценённой версии');
+      }
+      final previous = adaptation.ratingFor(vote.episode, vote.key);
+      if (previous != change.previous ||
+          previous == vote.rating ||
+          adaptation.tally(vote.key).adjustment != change.before) {
+        throw ArgumentError('Нарушена последовательность отзывов');
+      }
+      adaptation = adaptation.rate(vote);
+      if (adaptation.tally(vote.key).adjustment != change.after) {
+        throw ArgumentError('Поправка не соответствует отзывам');
+      }
+    }
+    return Notebook._(
+      List.unmodifiable(episodes),
+      List.unmodifiable(changes),
+      adaptation,
+    );
+  }
 
   final List<Episode> episodes;
   final List<Adjustment> changes;
@@ -107,55 +133,4 @@ class Notebook {
 abstract interface class NotebookStore {
   Future<Notebook> read();
   Future<void> write(Notebook value);
-}
-
-/// A single replacement keeps the log and episode snapshots together even
-/// if a quota error prevents the new value being stored.
-class LocalNotebookStore implements NotebookStore {
-  LocalNotebookStore({SharedPreferencesAsync? preferences})
-    : _preferences = preferences ?? SharedPreferencesAsync();
-
-  static const key = 'animal_detector.notebook';
-  final SharedPreferencesAsync _preferences;
-  String? _lastRead;
-  bool _ready = false;
-  bool _writing = false;
-
-  Future<String?> _raw() async {
-    final raw = await _preferences.getString(key);
-    if (raw == null) checkMissingKey(key);
-    return raw;
-  }
-
-  @override
-  Future<Notebook> read() async {
-    _ready = false;
-    final raw = await _raw();
-    final value = raw == null ? const Notebook() : _decode(raw);
-    _lastRead = raw;
-    _ready = true;
-    return value;
-  }
-
-  @override
-  Future<void> write(Notebook value) async {
-    if (!_ready || _writing) throw StateError('Сначала прочитайте историю');
-    _writing = true;
-    try {
-      final next = _encode(value);
-      final current = await _raw();
-      if (current != next) {
-        if (current != _lastRead) {
-          throw StateError('История изменилась. Откройте приложение заново.');
-        }
-        await _preferences.setString(key, next);
-        if (await _raw() != next) {
-          throw StateError('Не удалось проверить запись');
-        }
-      }
-      _lastRead = next;
-    } finally {
-      _writing = false;
-    }
-  }
 }

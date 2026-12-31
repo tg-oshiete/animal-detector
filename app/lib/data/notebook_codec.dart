@@ -1,4 +1,11 @@
-part of 'notebook.dart';
+import 'dart:convert';
+
+import '../domain/adaptation.dart';
+import '../domain/analysis.dart';
+import '../domain/catalog.dart';
+import '../domain/notebook.dart';
+import '../domain/observation.dart';
+import 'catalog_reader.dart';
 
 typedef _Row = Map<String, Object?>;
 
@@ -130,7 +137,7 @@ _Row _change(Adjustment change) => {
   'contextLabel': change.contextLabel,
 };
 
-String _encode(Notebook value) {
+String encodeNotebook(Notebook value) {
   final catalogs = <String, int>{};
   final indexes = <Catalog, int>{};
   for (final catalog in value.episodes.map((e) => e.catalog).toSet()) {
@@ -312,7 +319,7 @@ Adjustment _readChange(_Row row) => Adjustment(
   contextLabel: _text(row['contextLabel']),
 );
 
-Notebook _decode(String raw) {
+Notebook decodeNotebook(String raw) {
   final data = _expect<_Row>(jsonDecode(raw));
   if (data['schema'] != 1) {
     throw const FormatException('Неизвестная версия хранилища');
@@ -323,34 +330,10 @@ Notebook _decode(String raw) {
   final episodes = [
     for (final row in _rows(data['episodes'])) _readEpisode(row, catalogs),
   ];
-  final byId = {for (final e in episodes) e.id: e};
-  _check(byId.length == episodes.length);
-
-  // Replay only the ratings. No archived analysis is passed to analyze().
   final changes = _rows(data['changes']).map(_readChange).toList();
-  var adaptation = const Adaptation();
-  for (final change in changes.reversed) {
-    final vote = change.vote;
-    final episode = byId[vote.episode];
-    _check(
-      episode == null || episode.result.ranked.any((h) => h.key == vote.key),
-    );
-    _check(
-      adaptation.ratingFor(vote.episode, vote.key) == change.previous &&
-          change.previous != vote.rating &&
-          adaptation.tally(vote.key).adjustment == change.before,
-    );
-    try {
-      adaptation = adaptation.rate(vote);
-    } on ArgumentError {
-      // Votes must still agree on the episode after its snapshot was cleared.
-      _corrupt();
-    }
-    _check(adaptation.tally(vote.key).adjustment == change.after);
+  try {
+    return Notebook.restore(episodes: episodes, changes: changes);
+  } on ArgumentError {
+    _corrupt();
   }
-  return Notebook._(
-    List.unmodifiable(episodes),
-    List.unmodifiable(changes),
-    adaptation,
-  );
 }

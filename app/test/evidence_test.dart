@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:animal_detector/data/catalog_reader.dart';
-import 'package:animal_detector/data/notebook.dart';
 import 'package:animal_detector/domain/adaptation.dart';
 import 'package:animal_detector/domain/analysis.dart';
 import 'package:animal_detector/domain/catalog.dart';
+import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
 import 'package:animal_detector/features/evidence.dart';
 import 'package:animal_detector/ui/paper.dart';

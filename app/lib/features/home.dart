@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../data/notebook.dart';
 import '../domain/catalog.dart';
+import '../domain/notebook.dart';
 import '../domain/observation.dart';
 import '../ui/animal.dart';
 import '../ui/paper.dart';

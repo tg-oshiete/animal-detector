@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/notebook.dart';
+import '../domain/notebook.dart';
 import '../domain/observation.dart';
 import '../ui/paper.dart';
 import 'journal.dart';

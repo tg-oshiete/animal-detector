@@ -2,10 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:animal_detector/data/catalog_reader.dart';
-import 'package:animal_detector/data/notebook.dart';
+import 'package:animal_detector/data/local_notebook_store.dart';
 import 'package:animal_detector/domain/adaptation.dart';
 import 'package:animal_detector/domain/analysis.dart';
 import 'package:animal_detector/domain/catalog.dart';
+import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -354,6 +355,19 @@ void main() {
       expect((await open().read()).episodes.map((e) => e.id), ['two', 'one']);
     },
   );
+
+  test('Хранилище не смешивает параллельные чтения и записи', () async {
+    final reading = store.read();
+    final secondRead = expectLater(store.read(), throwsStateError);
+    final earlyWrite = expectLater(store.write(empty), throwsStateError);
+    await Future.wait([reading, secondRead, earlyWrite]);
+
+    final writing = store.write(empty.add(episode('one')));
+    final earlyRead = expectLater(store.read(), throwsStateError);
+    final secondWrite = expectLater(store.write(empty), throwsStateError);
+    await Future.wait([writing, earlyRead, secondWrite]);
+    expect((await store.read()).episodes.single.id, 'one');
+  });
 
   test('Устаревшая вкладка не стирает уже совершённую запись', () async {
     final stale = open();

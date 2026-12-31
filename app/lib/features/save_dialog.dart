@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../data/notebook.dart';
+import '../domain/notebook.dart';
 import 'journal.dart';
 
 extension JournalActions on Journal {

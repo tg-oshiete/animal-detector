@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:animal_detector/data/catalog_reader.dart';
-import 'package:animal_detector/data/notebook.dart';
+import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
 import 'package:animal_detector/main.dart';
 import 'package:flutter/material.dart';

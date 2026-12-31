@@ -5,8 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'data/catalog_reader.dart';
-import 'data/notebook.dart';
+import 'data/local_notebook_store.dart';
 import 'domain/catalog.dart';
+import 'domain/notebook.dart';
 import 'domain/observation.dart';
 import 'features/home.dart';
 import 'features/journal.dart';
@@ -35,16 +36,18 @@ class AnimalApp extends StatefulWidget {
     required this.store,
     required this.openLink,
   });
+
   final Future<Map<Species, Catalog>> Function() load;
   final NotebookStore store;
   final Future<bool> Function(Uri) openLink;
+
   @override
   State<AnimalApp> createState() => _AnimalAppState();
 }
 
 class _AnimalAppState extends State<AnimalApp> {
-  Journal? journal;
-  String? problem;
+  Journal? _journal;
+  String? _error;
 
   @override
   void initState() {
@@ -53,26 +56,45 @@ class _AnimalAppState extends State<AnimalApp> {
   }
 
   Future<void> _load() async {
-    if (problem != null) setState(() => problem = null);
-    var message = 'Не удалось прочитать каталог наблюдений.';
+    late final Map<Species, Catalog> catalogs;
     try {
-      final catalogs = await widget.load();
-      message = 'Не удалось прочитать историю и отзывы. Сохранённые данные не изменены.';
-      final book = await widget.store.read();
-      if (mounted) {
-        setState(
-          () =>
-              journal = Journal(catalogs, widget.store, book, widget.openLink),
-        );
-      }
+      catalogs = await widget.load();
     } catch (_) {
-      if (mounted) setState(() => problem = message);
+      if (mounted) {
+        setState(() => _error = 'Не удалось прочитать каталог наблюдений.');
+      }
+      return;
     }
+    if (!mounted) return;
+
+    late final Notebook book;
+    try {
+      book = await widget.store.read();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error =
+              'Не удалось прочитать историю и отзывы. '
+              'Сохранённые данные не изменены.';
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _journal = Journal(catalogs, widget.store, book, widget.openLink);
+    });
+  }
+
+  void _retry() {
+    if (_error == null) return;
+    setState(() => _error = null);
+    _load();
   }
 
   @override
   void dispose() {
-    journal?.dispose();
+    _journal?.dispose();
     super.dispose();
   }
 
@@ -84,35 +106,31 @@ class _AnimalAppState extends State<AnimalApp> {
     locale: const Locale('ru'),
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     supportedLocales: const [Locale('ru')],
-    home: journal == null
-        ? Scaffold(
-            body: SafeArea(
-              child: Center(
-                child: problem == null
-                    ? const CircularProgressIndicator(
-                        semanticsLabel: 'Загрузка наблюдений',
-                      )
-                    : SingleChildScrollView(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              problem!,
-                              style: section,
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 18),
-                            FilledButton(
-                              onPressed: _load,
-                              child: const Text('Повторить'),
-                            ),
-                          ],
-                        ),
-                      ),
-              ),
-            ),
-          )
-        : NotebookHome(journal: journal!),
+    home: switch (_journal) {
+      final journal? => NotebookHome(journal: journal),
+      null => Scaffold(
+        body: SafeArea(child: Center(child: _loadingStatus())),
+      ),
+    },
   );
+
+  Widget _loadingStatus() {
+    final error = _error;
+    if (error == null) {
+      return const CircularProgressIndicator(
+        semanticsLabel: 'Загрузка наблюдений',
+      );
+    }
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(error, style: section, textAlign: TextAlign.center),
+          const SizedBox(height: 18),
+          FilledButton(onPressed: _retry, child: const Text('Повторить')),
+        ],
+      ),
+    );
+  }
 }

@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
-import '../data/notebook.dart';
 import '../domain/analysis.dart';
 import '../domain/catalog.dart';
+import '../domain/notebook.dart';
 import '../domain/observation.dart';
 
 /// The draft stays outside the notebook. Only a successful write publishes a

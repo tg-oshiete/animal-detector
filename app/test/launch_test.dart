@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:animal_detector/data/catalog_reader.dart';
-import 'package:animal_detector/data/notebook.dart';
 import 'package:animal_detector/domain/adaptation.dart' show Rating;
 import 'package:animal_detector/domain/catalog.dart';
+import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
 import 'package:animal_detector/main.dart';
 import 'package:animal_detector/ui/paper.dart';
@@ -14,12 +14,14 @@ import 'package:flutter_test/flutter_test.dart';
 class _Store implements NotebookStore {
   Notebook saved = const Notebook();
   final attempts = <Notebook>[];
+  int reads = 0;
   bool failRead = false;
   bool failWrite = false;
   Completer<void>? pendingWrite;
 
   @override
   Future<Notebook> read() async {
+    reads++;
     if (failRead) throw StateError('Ошибка чтения');
     return saved;
   }
@@ -121,6 +123,25 @@ void main() {
       expect(store.attempts, isEmpty);
     },
   );
+
+  testWidgets('Закрытие во время загрузки отменяет чтение истории', (
+    tester,
+  ) async {
+    final store = _Store();
+    final ready = Completer<Map<Species, Catalog>>();
+    await tester.pumpWidget(
+      AnimalApp(
+        load: () => ready.future,
+        store: store,
+        openLink: (_) async => false,
+      ),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    ready.complete(catalogs);
+    await tester.pump();
+    expect(store.reads, 0);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Пустой ввод просит ситуацию и не заполняет историю', (
     tester,
