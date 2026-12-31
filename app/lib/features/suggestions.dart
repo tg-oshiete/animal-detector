@@ -35,6 +35,9 @@ class Suggestions extends StatelessWidget {
         ? contexts
         : suggestedSignals(catalog, analysis);
     final conflict = analysis.assessments.isEmpty;
+    if (suggestions.isEmpty && !conflict && clue != null) {
+      return Text(clue.question, style: detail);
+    }
     final title = switch ((askContext, conflict)) {
       (true, _) =>
         input.context == null

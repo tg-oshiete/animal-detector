@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:animal_detector/data/catalog_reader.dart';
 import 'package:animal_detector/domain/adaptation.dart' show Rating;
+import 'package:animal_detector/domain/analysis.dart' show analyze;
 import 'package:animal_detector/domain/catalog.dart';
 import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
@@ -160,7 +161,13 @@ void main() {
     expect(find.textContaining('Ничего не нашли'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'ГАВКАЕТ!');
     await tester.pumpAndSettle();
-    await _press(tester, find.text(dog.signals['dog.bark']!.label));
+    await _press(
+      tester,
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text(dog.signals['dog.bark']!.label),
+      ),
+    );
     expect(store.attempts, isEmpty);
     await _press(tester, find.byKey(const ValueKey('suggest.dog.sound')));
     expect(find.textContaining('Есть совпадение'), findsOneWidget);
@@ -193,6 +200,30 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'При отказе от гипотезы можно исправить ввод, не теряя исходные ответы',
+    (tester) async {
+      final store = _Store();
+      await launch(tester, store, size: const Size(320, 680));
+      await _press(tester, find.text('Кошка'));
+      await _press(tester, find.text('Примеры'));
+      await _press(tester, find.text(cat.examples['cat.refusal']!.title));
+      await _press(tester, find.text('Разобрать'));
+      expect(find.text('Не знаю').hitTestable(), findsOneWidget);
+      await _press(tester, find.text('Не знаю'));
+      expect(find.textContaining('Да · Хвост поднят'), findsOneWidget);
+      await _press(tester, find.text('Разобрать'));
+      await _press(tester, find.text('Нет'));
+      expect(find.text('Мало данных'), findsOneWidget);
+      expect(find.text('Уточнить'), findsNothing);
+      expect(store.attempts, isEmpty);
+      await _press(tester, find.text('Изменить ввод'));
+      expect(find.textContaining('Нет · Сама подходит'), findsOneWidget);
+      expect(find.textContaining('Да · Хвост поднят'), findsOneWidget);
+      expect(find.text('Что ещё вы заметили?'), findsNothing);
+    },
+  );
 
   testWidgets('Палитра меняется без потери черновика', (tester) async {
     final store = _Store();
@@ -475,20 +506,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'После открытия приложения отзыв влияет только на повторы до сброса',
-    (tester) async {
+  for (final (species, example, first, second) in [
+    (
+      Species.dog,
+      'dog.happy_return',
+      'dog.attention_bark',
+      'dog.friendly_motion',
+    ),
+    (Species.cat, 'cat.close', 'cat.attention', 'cat.greeting'),
+    (Species.rabbit, 'rabbit.stamp_sound', 'rabbit.pause', 'rabbit.warning'),
+  ]) {
+    testWidgets('$example — отзыв влияет только на повторы до сброса', (
+      tester,
+    ) async {
       final store = _Store();
       await launch(tester, store, size: const Size(390, 844));
-      await _press(tester, find.text('Кошка'));
+      final catalog = catalogs[species]!;
+      await _press(tester, find.text(catalog.label));
       await _press(tester, find.text('Примеры'));
-      await _press(tester, find.text(cat.examples['cat.close']!.title));
+      await _press(tester, find.text(catalog.examples[example]!.title));
       await _press(tester, find.text('Разобрать'));
       final initial = store.saved.episodes.single.result;
-      expect(initial.primary!.rule.id, 'cat.attention');
+      expect(initial.primary!.score, initial.alternatives.single.score);
+      expect(initial.primary!.rule.id, first);
       await _press(tester, find.text('Полезно').last);
-      expect(store.saved.changes.single.vote.key.ruleId, 'cat.greeting');
-      expect(find.textContaining('Отзыв сохранён'), findsOneWidget);
+      expect(store.saved.changes.single.vote.key.ruleId, second);
+      expect(find.textContaining('Поправка при повторе +2'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await launch(tester, store);
@@ -503,7 +546,7 @@ void main() {
       await _press(tester, find.text('Повторить'));
       expect(find.textContaining('Отзывы изменили порядок'), findsOneWidget);
       final adjusted = store.saved.episodes.first.result;
-      expect(adjusted.primary!.rule.id, 'cat.greeting');
+      expect(adjusted.primary!.rule.id, second);
       expect(adjusted.primary!.score, initial.alternatives.single.score);
       expect(adjusted.primary!.tally.adjustment, 2);
 
@@ -521,14 +564,38 @@ void main() {
       await _press(tester, find.byType(BackButton));
       await _press(tester, find.text('История'));
       await _press(tester, find.text('Повторить').first);
-      expect(
-        store.saved.episodes.first.result.primary!.rule.id,
-        'cat.attention',
-      );
-      expect(store.saved.episodes[1].result.primary!.rule.id, 'cat.greeting');
+      expect(store.saved.episodes.first.result.primary!.rule.id, first);
+      expect(store.saved.episodes[1].result.primary!.rule.id, second);
       expect(tester.takeException(), isNull);
-    },
-  );
+    });
+  }
+
+  testWidgets('Три близкие версии можно сравнить в сохранённом разборе', (
+    tester,
+  ) async {
+    final input = Observation(species: Species.cat, context: 'cat.reunion')
+        .answer('cat.slow_blink', Presence.seen)
+        .answer('cat.follows', Presence.seen)
+        .answer('cat.meow', Presence.seen);
+    final episode = Episode(
+      id: 'test',
+      date: DateTime.utc(2025),
+      catalog: cat,
+      result: analyze(cat, input),
+    );
+    final store = _Store()..saved = const Notebook().add(episode);
+    await launch(tester, store, size: const Size(390, 844));
+    await _press(tester, find.byTooltip('История'));
+    await _press(tester, find.text(episode.result.primary!.rule.title));
+    expect(find.textContaining('Несколько версий'), findsOneWidget);
+    expect(find.text('Почему'), findsNWidgets(3));
+    await _press(tester, find.text('Ещё 2'));
+    expect(
+      find.text(episode.result.alternatives.first.rule.title).hitTestable(),
+      findsOneWidget,
+    );
+    expect(store.attempts, isEmpty);
+  });
 
   testWidgets('Удаление истории требует подтверждения и оставляет отзывы', (
     tester,

@@ -110,7 +110,8 @@ class Hypothesis {
       (episode: episode, key: key, rating: rating);
 }
 
-/// A null signalId points to the situation selector.
+/// With a null signalId either the context needs clarification or the
+/// user must edit the input because no related rules remain.
 typedef Clarification = ({String? signalId, String question});
 
 class Analysis {
@@ -183,7 +184,7 @@ Assessment _assess(Observation input, Rule rule) {
 
 // Compare the weighted fractions before division. Rounding each to a double
 // can break ties after feedback or put a gap of exactly five over the limit.
-int _compareScores(
+int compareScores(
   Assessment a,
   Assessment b, {
   int adjustmentA = 0,
@@ -195,32 +196,12 @@ int _compareScores(
 }
 
 int _byMatch(Assessment a, Assessment b) {
-  final byScore = _compareScores(b, a);
+  final byScore = compareScores(b, a);
   return byScore != 0 ? byScore : a.rule.id.compareTo(b.rule.id);
 }
 
 bool _closeScores(Assessment first, Assessment second) =>
-    _compareScores(first, second, adjustmentB: _ambiguityMargin) <= 0;
-
-/// Order questions by relevance to actual observations before asking about
-/// an unrelated behaviour that just happens to need fewer answers.
-List<Assessment> _candidates(Iterable<Assessment> assessments) {
-  final options = assessments
-      .where((a) => a.decision != Decision.otherContext)
-      .toList();
-  int gaps(Assessment a) =>
-      a.missing.where((p) => p.role == Role.mandatory).length;
-  options.sort((a, b) {
-    if (a.canComplete != b.canComplete) return a.canComplete ? -1 : 1;
-    final byConflicts = a.conflicts.length.compareTo(b.conflicts.length);
-    if (byConflicts != 0) return byConflicts;
-    if ((a.matched > 0) != (b.matched > 0)) return a.matched > 0 ? -1 : 1;
-    final byGaps = gaps(a).compareTo(gaps(b));
-    if (byGaps != 0) return byGaps;
-    return _byMatch(a, b);
-  });
-  return options;
-}
+    compareScores(first, second, adjustmentB: _ambiguityMargin) <= 0;
 
 Iterable<String> _incompatible(Catalog catalog, String id) sync* {
   for (final group in catalog.exclusive) {
@@ -248,37 +229,73 @@ bool _possible(Assessment option, Set<String> unavailable) =>
     option.canComplete &&
     !option.rule.requiredSignals.keys.any(unavailable.contains);
 
-/// Shortcuts only. Suggestions never change the input or the score.
-List<String> suggestedSignals(Catalog catalog, Analysis analysis) {
-  final unavailable = _unavailable(catalog, analysis.input);
-  final options = _candidates(analysis.assessments)
-      .where((a) => _possible(a, unavailable));
-  final choices = <String>{};
-  final usedGroups = <String>{};
-  // Give an empty form a mix of actions, sounds and postures. Once the user
-  // has entered a signal, prioritise the missing parts of that observation.
-  final starting = !options.any((a) => a.matched > 0);
-  if (!starting) {
-    final id = analysis.clarification?.signalId;
-    if (id != null && analysis.input.presence(id) == Presence.unknown) {
-      choices.add(id);
-    }
-  }
+/// Choose a useful first question from the most common mandatory signals.
+/// Keep separate groups visible in the short list on the form.
+List<String> _startingSignals(Catalog catalog, Iterable<Assessment> options) {
+  final frequency = <String, int>{};
   for (final option in options) {
-    final missing = option.missing.where((p) => !unavailable.contains(p.id));
-    for (final part in missing.where((p) => p.role == Role.mandatory)) {
-      if (!starting || usedGroups.add(catalog.signals[part.id]!.group)) {
-        choices.add(part.id);
-      }
+    for (final id in option.rule.requiredSignals.keys) {
+      frequency[id] = (frequency[id] ?? 0) + 1;
     }
   }
-  for (final option in options) {
-    for (final part in option.missing) {
-      if (!unavailable.contains(part.id)) choices.add(part.id);
-    }
-  }
-  return choices.toList();
+  final ordered = frequency.keys.toList()
+    ..sort((a, b) {
+      final difference = frequency[b]!.compareTo(frequency[a]!);
+      return difference != 0 ? difference : a.compareTo(b);
+    });
+  final groups = <String>{};
+  return <String>{
+    for (final id in ordered)
+      if (groups.add(catalog.signals[id]!.group)) id,
+    ...ordered,
+  }.toList();
 }
+
+// Prefer an observation central to a rule over an incidental match. A bow
+// before play, for instance, calls for a question about the preceding pause
+// before asking about a toy that could also be present during a bow.
+int _byRelevance(Assessment a, Assessment b) {
+  int confirmed(Assessment option) => option.contributions
+      .where((p) => p.role == Role.mandatory && p.value == Presence.seen)
+      .length;
+  final byRequired = confirmed(b).compareTo(confirmed(a));
+  if (byRequired != 0) return byRequired;
+  return _byMatch(a, b);
+}
+
+List<String> _nextSignals(
+  Catalog catalog,
+  Observation input,
+  List<Assessment> assessments,
+  Set<String> unavailable,
+) {
+  final starting = !input.signals.values.any(
+    (s) => s.effective == Presence.seen,
+  );
+  final options = assessments.where(
+    (a) =>
+        a.decision != Decision.otherContext &&
+        (starting || a.matched > 0) &&
+        _possible(a, unavailable),
+  );
+  if (starting) return _startingSignals(catalog, options);
+  final related = options.toList()..sort(_byRelevance);
+  return <String>{
+    for (final role in [Role.mandatory, Role.optional])
+      for (final option in related)
+        for (final part in option.missing)
+          if (part.role == role && !unavailable.contains(part.id)) part.id,
+  }.toList();
+}
+
+/// Shortcuts only. Suggestions never change the input or the score.
+List<String> suggestedSignals(Catalog catalog, Analysis analysis) =>
+    _nextSignals(
+      catalog,
+      analysis.input,
+      analysis.assessments,
+      _unavailable(catalog, analysis.input),
+    );
 
 /// A situation must always be confirmed explicitly, including for a single
 /// distinctive signal that would already meet the score threshold.
@@ -304,41 +321,43 @@ Clarification _clarify(
     );
   }
   final unavailable = _unavailable(catalog, input);
-  final options = _candidates(assessments);
-  if (!options.any((a) => a.matched > 0 && _possible(a, unavailable)) &&
-      assessments.any(
-        (a) =>
-            a.decision == Decision.otherContext &&
-            a.matched > 0 &&
-            _possible(a, unavailable),
-      )) {
+  final next = _nextSignals(
+    catalog,
+    input,
+    assessments,
+    unavailable,
+  ).firstOrNull;
+  if (next != null) {
+    return (signalId: next, question: catalog.signals[next]!.question);
+  }
+  if (assessments.any(
+    (a) =>
+        a.decision == Decision.otherContext &&
+        a.matched > 0 &&
+        _possible(a, unavailable),
+  )) {
     return (
       signalId: null,
       question: 'В этой ситуации совпадения нет. Что происходило в момент наблюдения?',
     );
   }
-  for (final option in options) {
-    if (option.rule.requiredSignals.keys.any(unavailable.contains)) continue;
-    final candidates = option.canComplete
-        ? option.missing.where((p) => !unavailable.contains(p.id))
-        : option.conflicts.isNotEmpty
-        ? option.conflicts
-        : option.absent.where((p) => !unavailable.contains(p.id));
-    final part =
-        candidates.where((p) => p.role == Role.mandatory).firstOrNull ??
-        candidates.firstOrNull;
+  // An optional cue can be decisive in a custom catalog where the
+  // mandatory signals alone do not reach the threshold.
+  for (final option in assessments) {
+    if (option.decision != Decision.belowThreshold) continue;
+    final part = option.absent
+        .where((p) => !unavailable.contains(p.id))
+        .firstOrNull;
     if (part != null) {
-      final prompt = catalog.signals[part.id]!.question;
-      final recheck = part.value != Presence.unknown;
       return (
         signalId: part.id,
-        question: recheck ? 'Проверьте наблюдение. $prompt' : prompt,
+        question: 'Проверьте наблюдение. ${catalog.signals[part.id]!.question}',
       );
     }
   }
   return (
     signalId: null,
-    question: 'В какой ситуации вы заметили эти признаки?',
+    question: 'Для этих ответов подходящих объяснений нет. Если заметили что-то ещё, добавьте это в форму.',
   );
 }
 
@@ -389,7 +408,7 @@ Analysis analyze(
     ranked.add(Hypothesis._(assessment, key, adaptation.tally(key), index + 1));
   }
   ranked.sort((a, b) {
-    final byRank = _compareScores(
+    final byRank = compareScores(
       a.assessment,
       b.assessment,
       adjustmentA: a.tally.adjustment,

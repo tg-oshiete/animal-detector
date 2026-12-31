@@ -9,7 +9,9 @@ import '../domain/observation.dart';
 import '../ui/paper.dart';
 
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.icon, this.children);
+  const _Section(this.title, this.icon, this.children, {this.summary});
+
+  final String? summary;
 
   final String title;
   final IconData icon;
@@ -27,6 +29,7 @@ class _Section extends StatelessWidget {
       collapsedIconColor: context.accent,
       leading: Icon(icon, size: 20),
       title: Text(title, style: label),
+      subtitle: summary == null ? null : Text(summary!, style: detail),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       childrenPadding: const EdgeInsets.only(bottom: 16),
       children: children,
@@ -55,6 +58,13 @@ class Evidence extends StatelessWidget {
     for (final fact in rule.facts) {
       (facts[fact.source] ??= []).add(fact);
     }
+    final author = facts.keys.first.author;
+    final first = author.contains(', ') && !author.contains('et al.')
+        ? '${author.split(', ').first.split(' ').last} и соавт.'
+        : author;
+    final byline = facts.length == 1
+        ? first
+        : '$first · ещё ${facts.length - 1}';
     return Column(
       children: [
         Padding(
@@ -75,7 +85,7 @@ class Evidence extends StatelessWidget {
               facts: entry.value,
               openLink: openLink,
             ),
-        ]),
+        ], summary: byline),
       ],
     );
   }

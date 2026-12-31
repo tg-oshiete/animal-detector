@@ -197,6 +197,11 @@ Future<SignalSelection?> searchSignals(
     StatefulBuilder(
       builder: (context, update) {
         final matches = searchCatalog(catalog, query);
+        final sample = switch (catalog.species) {
+          Species.dog => '«гавкает» или «поджала хвост»',
+          Species.cat => '«мурчит» или «хвост трубой»',
+          Species.rabbit => '«топает» или «встал столбиком»',
+        };
         Widget row(String id) {
           final signal = catalog.signals[id]!;
           final blockedBy = blockers(catalog, value, id);
@@ -273,7 +278,7 @@ Future<SignalSelection?> searchSignals(
                     children: [
                       Text(
                         matches.isEmpty
-                            ? 'Ничего не нашли. Попробуйте часть слова, например «уш» или «хвост».'
+                            ? 'Ничего не нашли. Попробуйте $sample.'
                             : 'Нажмите на признак, чтобы отметить его как замеченный.',
                         style: detail,
                       ),

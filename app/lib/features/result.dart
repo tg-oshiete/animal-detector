@@ -44,13 +44,32 @@ class ResultPage extends StatelessWidget {
       final subtitle = archived
           ? '${episode.catalog.label}  ·  ${timeLabel(episode.date)}'
           : episode.catalog.label;
-      final actions = _actions(context, input, question);
+      final contexts = question != null && question.signalId == null
+          ? suggestedContexts(episode.catalog, result)
+          : const <String>[];
+      final noMatch =
+          question != null &&
+          question.signalId == null &&
+          result.input.context != null &&
+          contexts.isEmpty;
+      final actions = _actions(context, input, question, noMatch: noMatch);
+      final alternativeStart = GlobalKey();
+      void compare() {
+        final anchor = alternativeStart.currentContext;
+        if (anchor == null) return;
+        Scrollable.ensureVisible(
+          anchor,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+
       final overview = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (split || question != null) ...[
-            Animal(result.input.species, height: split ? 202 : 135),
-            const SizedBox(height: 24),
+          if (split) ...[
+            Animal(result.input.species, height: 172),
+            const SizedBox(height: 18),
           ],
           Text(
             subtitle,
@@ -70,27 +89,38 @@ class ResultPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            if (input != null) ...[
+            if (input != null && !noMatch) ...[
               if (question.signalId case final id?
                   when result.assessments.isNotEmpty)
                 SignalGuide(id: id),
               _QuickAnswers(
                 episode: episode,
                 input: input,
+                contexts: contexts,
+                onEdit: () => onEdit(input),
                 onAnswer: journal.saving ? null : onRepeat,
               ),
               const SizedBox(height: 12),
             ],
-            const Text(
-              'Пока данных недостаточно. Этот разбор не добавлен в историю.',
+            Text(
+              noMatch ? 'Этот разбор не добавлен в историю.' : 'Пока данных недостаточно. Этот разбор не добавлен в историю.',
               style: detail,
             ),
           ] else if (primary != null) ...[
-            _Verdict(primary, titleStyle: compact ? section : heading),
+            _Verdict(
+              primary,
+              titleStyle: compact ? section : heading,
+              onCompare: !split && result.alternatives.isNotEmpty
+                  ? compare
+                  : null,
+              otherCount: result.ranked.length - 1,
+            ),
+            SizedBox(height: split ? 12 : 4),
+            _ObservationSummary(episode),
+            if (split) ...[actions, const SizedBox(height: 16)],
             if (result.ambiguous) ...[
-              const SizedBox(height: 10),
               const Text(
-                'Две версии подходят почти одинаково. Учитывайте обе.',
+                'Несколько версий подходят почти одинаково. Сравните их обоснования.',
                 style: body,
               ),
             ],
@@ -101,13 +131,17 @@ class ResultPage extends StatelessWidget {
                 style: label,
               ),
             ],
-            const SizedBox(height: 12),
+            if (result.ambiguous || result.reordered) const SizedBox(height: 8),
             const Text(
-              'Уверенность показывает, насколько наблюдение совпадает с правилом. Судить об эмоциях и безопасности контакта по ней нельзя.',
+              'Уверенность отражает совпадение с правилом. По ней нельзя судить о чувствах животного или безопасности контакта.',
               style: detail,
             ),
+            if (split) ObservationDetails(episode: episode),
           ],
-          if (split) ...[const SizedBox(height: 22), actions],
+          if (split && question != null) ...[
+            const SizedBox(height: 22),
+            actions,
+          ],
         ],
       );
       final explanation = Column(
@@ -130,8 +164,10 @@ class ResultPage extends StatelessWidget {
                 style: detail,
               ),
             ],
+            if (result.alternatives.isNotEmpty)
+              SizedBox(key: alternativeStart, height: 12),
             for (final alt in result.alternatives) ...[
-              const SizedBox(height: 26),
+              const SizedBox(height: 14),
               Text(
                 'Другая версия',
                 style: detail.copyWith(
@@ -146,13 +182,15 @@ class ResultPage extends StatelessWidget {
             const SizedBox(height: 20),
             const Divider(),
           ],
-          ObservationDetails(episode: episode),
+          if (!split || question != null) ObservationDetails(episode: episode),
           Exclusions(episode: episode),
         ],
       );
       return NotebookPage(
         bar: Bar(
-          title: question != null
+          title: noMatch
+              ? 'Мало данных'
+              : question != null
               ? 'Нужно уточнение'
               : archived
               ? 'Сохранённый разбор'
@@ -180,11 +218,19 @@ class ResultPage extends StatelessWidget {
   Widget _actions(
     BuildContext context,
     Observation? input,
-    Clarification? hint,
-  ) {
+    Clarification? hint, {
+    required bool noMatch,
+  }) {
     if (input == null) {
       return const Text(
         'Каталог изменился. Для нового разбора заполните форму заново.',
+      );
+    }
+    if (noMatch) {
+      return ActionButton(
+        'Изменить ввод',
+        () => onEdit(input),
+        icon: Icons.edit_outlined,
       );
     }
     if (hint != null) {
@@ -231,9 +277,31 @@ class _ObservationSummary extends StatelessWidget {
           episode.catalog.signals[id]!.label,
     ];
     if (situation == null && seen.isEmpty) return const SizedBox.shrink();
+    final count = wide(context) ? 5 : 2;
+    final cue = seen.take(count).join(' · ');
+    final extra = seen.length > count ? ' · ещё ${seen.length - count}' : '';
+    Widget line(IconData icon, String name, String text) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: context.accent, semanticLabel: name),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(text, style: detail.copyWith(color: ink)),
+        ),
+      ],
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Text([?situation, ...seen].join(' · '), style: body),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (situation != null)
+            line(Icons.place_outlined, 'Ситуация', situation),
+          if (situation != null && seen.isNotEmpty) const SizedBox(height: 6),
+          if (seen.isNotEmpty)
+            line(Icons.visibility_outlined, 'Замечено', '$cue$extra'),
+        ],
+      ),
     );
   }
 }
@@ -243,7 +311,11 @@ class _QuickAnswers extends StatelessWidget {
     required this.episode,
     required this.input,
     required this.onAnswer,
+    required this.contexts,
+    required this.onEdit,
   });
+  final List<String> contexts;
+  final VoidCallback onEdit;
   final Episode episode;
   final Observation input;
   final ValueChanged<Observation>? onAnswer;
@@ -257,10 +329,7 @@ class _QuickAnswers extends StatelessWidget {
         spacing: 8,
         runSpacing: 4,
         children: [
-          for (final key in suggestedContexts(
-            episode.catalog,
-            episode.result,
-          ).take(4))
+          for (final key in contexts.take(4))
             SuggestionButton(
               label: episode.catalog.contexts[key]!,
               onTap: answer == null
@@ -286,13 +355,24 @@ class _QuickAnswers extends StatelessWidget {
                 : () => answer(input.answer(id, value)),
             child: Text(title),
           ),
+        TextButton(
+          onPressed: answer == null ? null : onEdit,
+          child: const Text('Не знаю'),
+        ),
       ],
     );
   }
 }
 
 class _Verdict extends StatelessWidget {
-  const _Verdict(this.item, {this.titleStyle = section});
+  const _Verdict(
+    this.item, {
+    this.titleStyle = section,
+    this.onCompare,
+    this.otherCount = 0,
+  });
+  final VoidCallback? onCompare;
+  final int otherCount;
   final Hypothesis item;
   final TextStyle titleStyle;
   @override
@@ -304,8 +384,25 @@ class _Verdict extends StatelessWidget {
           header: true,
           child: Text(item.rule.title, style: titleStyle),
         ),
-        const SizedBox(height: 10),
-        ConfidenceBadge(item.confidence),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ConfidenceBadge(item.confidence),
+            if (onCompare != null)
+              TextButton.icon(
+                key: const ValueKey('compare'),
+                icon: const Icon(Icons.arrow_downward_rounded, size: 17),
+                label: Text(otherCount == 1 ? 'Ещё версия' : 'Ещё $otherCount'),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  textStyle: label.copyWith(fontSize: 14),
+                ),
+                onPressed: onCompare,
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -320,13 +417,14 @@ class _Reasons extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = journal.book.adaptation;
     final choice = current.ratingFor(episode.id, item.key);
+    final tally = current.tally(item.key);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Evidence(
           episode: episode,
           hypothesis: item,
-          currentTally: current.tally(item.key),
+          currentTally: tally,
           openLink: journal.openLink,
         ),
         const SizedBox(height: 14),
@@ -367,7 +465,8 @@ class _Reasons extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              'Отзыв сохранён. При повторе может измениться порядок версий. Уверенность останется прежней.',
+              'Отзыв сохранён. Поправка при повторе ${signed(tally.adjustment)}. '
+              'Она влияет только на порядок версий в этой ситуации.',
               style: detail.copyWith(color: context.accent),
             ),
           ),

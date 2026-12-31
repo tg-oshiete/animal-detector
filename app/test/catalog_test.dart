@@ -5,6 +5,7 @@ import 'package:animal_detector/data/catalog_reader.dart';
 import 'package:animal_detector/domain/analysis.dart';
 import 'package:animal_detector/domain/catalog.dart';
 import 'package:animal_detector/domain/observation.dart';
+import 'package:animal_detector/features/signal_search.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 typedef _Json = Map<String, dynamic>;
@@ -23,6 +24,33 @@ void main() {
       catalogs.keys,
       unorderedEquals([Species.dog, Species.cat, Species.rabbit]),
     );
+  });
+
+  test('Поиск понимает название вида и бытовые выражения', () {
+    for (final (species, query, id) in [
+      (Species.cat, 'Кот, хвост трубой', 'cat.tail_up'),
+      (Species.dog, 'Пёс гавкает', 'dog.bark'),
+      (Species.rabbit, 'кролик встал столбиком', 'rabbit.reared'),
+    ]) {
+      final results = searchCatalog(catalogs[species]!, query);
+      expect(results.map((e) => e.key), contains(id));
+      for (final other in Species.values.where((s) => s != species)) {
+        expect(searchCatalog(catalogs[other]!, query), isEmpty);
+      }
+    }
+  });
+
+  test('Взгляд кролика сам по себе не усиливает версию о корме', () {
+    final catalog = catalogs[Species.rabbit]!;
+    final input = Observation(species: Species.rabbit, context: 'rabbit.food')
+        .answer('rabbit.reared', Presence.seen)
+        .answer('rabbit.tiptoe', Presence.seen);
+    final versions = [
+      for (final gaze in Presence.values)
+        analyze(catalog, input.answer('rabbit.fixed_gaze', gaze)).primary!,
+    ];
+    expect(versions.map((v) => v.rule.id), everyElement('rabbit.reach'));
+    expect(versions.map((v) => v.score).toSet(), hasLength(1));
   });
 
   for (final species in Species.values) {

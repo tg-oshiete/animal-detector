@@ -14,7 +14,9 @@ void show(String title, Analysis analysis) {
   if (analysis.clarification case final hint?) {
     stdout.writeln('  Недостаточно данных. ${hint.question}');
   }
-  if (analysis.ambiguous) stdout.writeln('  Две близкие гипотезы');
+  if (analysis.ambiguous) {
+    stdout.writeln('  У нескольких версий близкие оценки');
+  }
   for (final item in analysis.ranked) {
     final result = item.assessment;
     final change = item.tally.adjustment;
