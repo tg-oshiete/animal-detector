@@ -170,6 +170,18 @@ void main() {
 
   for (final (species, menu, cases) in [
     (
+      Species.dog,
+      'Позы собак',
+      [
+        ('bow', 'pair_play', ['bow']),
+        ('relaxed', 'quiet', ['loose', 'soft_eyes']),
+        ('stiff', 'approach', ['stiff']),
+        ('retreat', 'approach', ['leans_back', 'ears_back', 'tucked']),
+        ('belly', 'quiet', ['belly_up']),
+        ('sniff', 'walk', ['sniff']),
+      ],
+    ),
+    (
       Species.cat,
       'Позы кошек',
       [
@@ -205,17 +217,17 @@ void main() {
         );
         final catalog = catalogs[species]!;
         await _press(tester, find.text(catalog.label));
-        expect(find.text('Позы собак'), findsNothing);
+        expect(find.text(menu), findsOneWidget);
         await _press(tester, find.text(menu));
         final panel = find.byType(small ? BottomSheet : Dialog);
         expect(
           find.descendant(
             of: panel,
-            matching: find.byType(
-              species == Species.cat
-                  ? Illustration<CatPose>
-                  : Illustration<RabbitPose>,
-            ),
+            matching: find.byType(switch (species) {
+              Species.dog => Illustration<DogPose>,
+              Species.cat => Illustration<CatPose>,
+              Species.rabbit => Illustration<RabbitPose>,
+            }),
           ),
           findsNWidgets(6),
         );
@@ -231,6 +243,18 @@ void main() {
           ),
         );
         await _press(tester, find.text('Разобрать'));
+        // A single posture can be ambiguous. Complete the observation
+        // using the questions, without inferring any extra cues from the pose.
+        final answers = <String>[];
+        while (find.text('Нужно уточнение').evaluate().isNotEmpty) {
+          expect(store.notebook.episodes, isEmpty);
+          final next = catalog.signals.keys.singleWhere(
+            (id) => find.byKey(ValueKey('guide.$id')).evaluate().isNotEmpty,
+          );
+          expect(answers, isNot(contains(next)));
+          answers.add(next);
+          await _press(tester, find.text('Да'));
+        }
         final result = store.notebook.episodes.single.result;
         expect(result.primary, isNotNull);
         final input = result.input;
@@ -238,11 +262,15 @@ void main() {
         expect(input.species, species);
         expect(
           input.signals.keys,
-          unorderedEquals(observed.map((id) => '${species.name}.$id')),
+          unorderedEquals([
+            ...observed.map((id) => '${species.name}.$id'),
+            ...answers,
+          ]),
         );
-        for (final signal in input.signals.values) {
-          expect(signal.origin, Origin.pose);
-          expect(signal.effective, Presence.seen);
+        for (final entry in input.signals.entries) {
+          final fromPose = !answers.contains(entry.key);
+          expect(entry.value.origin == Origin.pose, fromPose);
+          expect(entry.value.effective, Presence.seen);
         }
       });
     }
