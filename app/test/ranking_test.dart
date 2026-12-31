@@ -117,6 +117,30 @@ void main() {
     expect(after.ambiguous, isTrue);
   });
 
+  test('Разница ровно в пять баллов считается неоднозначной и для дробей', () {
+    final first = rule('A', 2, total: 3);
+    final atLimit = rule('B', 37, total: 60);
+    final below = rule('C', 36, total: 60);
+    expect(analyze(fixture([first, atLimit]), input()).ambiguous, isTrue);
+    expect(analyze(fixture([first, below]), input()).ambiguous, isFalse);
+  });
+
+  test('Поправка +2 уравнивает дробные баллы без смены лидера', () {
+    final catalog = fixture([
+      rule('B', 49, total: 75),
+      rule('A', 19, total: 30),
+    ]);
+    final before = analyze(catalog, input());
+    final vote = before.alternatives.single.vote('one', helpful);
+    final after = analyze(
+      catalog,
+      input(),
+      adaptation: const Adaptation().rate(vote),
+    );
+    expect(after.ranked.map((h) => h.rule.id), ['B', 'A']);
+    expect(after.reordered, isFalse);
+  });
+
   for (final (rating, opposite, sign) in [
     (helpful, unhelpful, 1),
     (unhelpful, helpful, -1),
@@ -129,6 +153,8 @@ void main() {
       expect(state.tally(item.key).adjustment, 2 * sign);
       final replaced = state.rate(item.vote('one', opposite));
       expect(replaced.votes.length, 1);
+      expect(replaced.ratingFor('one', item.key), opposite);
+      expect(replaced.ratingFor('two', item.key), isNull);
       expect(replaced.tally(item.key).adjustment, -2 * sign);
       for (final id in ['two', 'three', 'four']) {
         state = state.rate(item.vote(id, rating));
@@ -164,6 +190,7 @@ void main() {
     ]) {
       final analysis = analyze(catalog, other, adaptation: state);
       expect(analysis.ranked.every((h) => h.tally.adjustment == 0), isTrue);
+      expect(state.ratingFor('one', analysis.primary!.key), isNull);
       expect(
         () => state.rate(analysis.primary!.vote('one', helpful)),
         throwsArgumentError,

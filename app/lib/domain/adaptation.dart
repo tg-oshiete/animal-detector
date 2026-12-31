@@ -31,6 +31,11 @@ class Adaptation {
   final Map<_Ballot, Vote> _votes;
   Iterable<Vote> get votes => _votes.values;
 
+  Rating? ratingFor(String episode, FeedbackKey key) {
+    final vote = _votes[(episode: episode, ruleId: key.ruleId)];
+    return vote != null && vote.key == key ? vote.rating : null;
+  }
+
   Adaptation rate(Vote vote) {
     if (vote.episode.trim().isEmpty) throw ArgumentError('Укажите ID эпизода');
     final ballot = (episode: vote.episode, ruleId: vote.key.ruleId);

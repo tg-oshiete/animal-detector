@@ -2,6 +2,10 @@ import 'adaptation.dart';
 import 'catalog.dart';
 import 'observation.dart';
 
+const _minimumScore = 50;
+const _highScore = 75;
+const _ambiguityMargin = 5;
+
 enum Role { mandatory, optional, exclusion }
 
 enum Decision {
@@ -72,13 +76,14 @@ class Assessment {
 
   bool get canComplete {
     final remaining = missing.fold<int>(0, (sum, p) => sum + p.weight);
-    return conflicts.isEmpty && 2 * (matched + remaining) >= total;
+    return conflicts.isEmpty &&
+        100 * (matched + remaining) >= _minimumScore * total;
   }
 }
 
 class Hypothesis {
   Hypothesis._(this.assessment, this.key, this.tally, this.basePosition)
-    : confidence = assessment.score! >= 75
+    : confidence = assessment.score! >= _highScore
           ? Confidence.high
           : Confidence.medium,
       rankScore = assessment.score! + tally.adjustment;
@@ -170,9 +175,32 @@ Assessment _assess(Observation input, Rule rule) {
     return reject(Decision.incomplete);
   }
   final score = 100 * matched / total;
-  final decision = score >= 50 ? Decision.admitted : Decision.belowThreshold;
+  final decision = score >= _minimumScore
+      ? Decision.admitted
+      : Decision.belowThreshold;
   return Assessment._(rule, decision, parts, matched, total, score);
 }
+
+// Compare the weighted fractions before division. Rounding each to a double
+// can break ties after feedback or put a gap of exactly five over the limit.
+int _compareScores(
+  Assessment a,
+  Assessment b, {
+  int adjustmentA = 0,
+  int adjustmentB = 0,
+}) {
+  final left = (100 * a.matched + adjustmentA * a.total) * b.total;
+  final right = (100 * b.matched + adjustmentB * b.total) * a.total;
+  return left.compareTo(right);
+}
+
+int _byMatch(Assessment a, Assessment b) {
+  final byScore = _compareScores(b, a);
+  return byScore != 0 ? byScore : a.rule.id.compareTo(b.rule.id);
+}
+
+bool _closeScores(Assessment first, Assessment second) =>
+    _compareScores(first, second, adjustmentB: _ambiguityMargin) <= 0;
 
 Clarification _clarify(Catalog catalog, List<Assessment> assessments) {
   if (assessments.first.decision == Decision.contextMissing) {
@@ -195,8 +223,7 @@ Clarification _clarify(Catalog catalog, List<Assessment> assessments) {
     if (byConflicts != 0) return byConflicts;
     final byGaps = gaps(a).compareTo(gaps(b));
     if (byGaps != 0) return byGaps;
-    final byMatch = (b.matched * a.total).compareTo(a.matched * b.total);
-    return byMatch != 0 ? byMatch : a.rule.id.compareTo(b.rule.id);
+    return _byMatch(a, b);
   });
   for (final option in options) {
     final candidates = option.canComplete
@@ -254,10 +281,7 @@ Analysis analyze(
   final checks = catalog.rules.map((r) => _assess(input, r)).toList()
     ..sort((a, b) => a.rule.id.compareTo(b.rule.id));
   final admitted = checks.where((a) => a.decision == Decision.admitted).toList()
-    ..sort((a, b) {
-      final byScore = b.score!.compareTo(a.score!);
-      return byScore != 0 ? byScore : a.rule.id.compareTo(b.rule.id);
-    });
+    ..sort(_byMatch);
 
   final ranked = <Hypothesis>[];
   for (final (index, assessment) in admitted.indexed) {
@@ -270,8 +294,13 @@ Analysis analyze(
     ranked.add(Hypothesis._(assessment, key, adaptation.tally(key), index + 1));
   }
   ranked.sort((a, b) {
-    final byRank = b.rankScore.compareTo(a.rankScore);
-    return byRank != 0 ? byRank : a.basePosition.compareTo(b.basePosition);
+    final byRank = _compareScores(
+      a.assessment,
+      b.assessment,
+      adjustmentA: a.tally.adjustment,
+      adjustmentB: b.tally.adjustment,
+    );
+    return byRank != 0 ? -byRank : a.basePosition.compareTo(b.basePosition);
   });
   // Votes influence display order only. Ambiguity describes the evidence.
   return Analysis.snapshot(
@@ -279,8 +308,7 @@ Analysis analyze(
     catalogVersion: catalog.version,
     assessments: checks,
     ranked: ranked,
-    ambiguous:
-        admitted.length > 1 && admitted[0].score! - admitted[1].score! <= 5,
+    ambiguous: admitted.length > 1 && _closeScores(admitted[0], admitted[1]),
     clarification: admitted.isEmpty ? _clarify(catalog, checks) : null,
   );
 }
