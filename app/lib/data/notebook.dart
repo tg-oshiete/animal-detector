@@ -94,7 +94,7 @@ class Notebook {
       after: next.tally(vote.key).adjustment,
       ruleTitle: target.rule.title,
       contextLabel: saved.catalog.contexts[vote.key.context]!,
-      previous: _previous(adaptation, vote),
+      previous: adaptation.ratingFor(vote.episode, vote.key),
     );
     return Notebook._(episodes, List.unmodifiable([change, ...changes]), next);
   }
@@ -103,11 +103,6 @@ class Notebook {
 
   Notebook clearHistory() => Notebook._(const [], changes, adaptation);
 }
-
-Rating? _previous(Adaptation adaptation, Vote vote) => adaptation.votes
-    .where((v) => v.episode == vote.episode && v.key == vote.key)
-    .firstOrNull
-    ?.rating;
 
 abstract interface class NotebookStore {
   Future<Notebook> read();

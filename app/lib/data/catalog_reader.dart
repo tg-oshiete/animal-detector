@@ -137,6 +137,11 @@ Catalog readCatalog(String json) {
     if (mandatory.length < 2) _invalid('Мало обязательных признаков в $id');
     final all = [...mandatory.keys, ...optional.keys, ...excludes];
     if (all.length != all.toSet().length) _invalid('Конфликт признаков в $id');
+    for (final group in exclusive) {
+      if (group.where(mandatory.containsKey).length > 1) {
+        _invalid('Несовместимые обязательные признаки в $id');
+      }
+    }
     rules.add(
       Rule(
         id: id,

@@ -149,35 +149,82 @@ String _encode(Notebook value) {
   });
 }
 
+Never _corrupt() => throw const FormatException('Повреждены данные истории');
+
 void _check(bool valid) {
-  if (!valid) throw const FormatException('Повреждены данные истории');
+  if (!valid) _corrupt();
 }
+
+T _expect<T>(Object? value) => value is T ? value : _corrupt();
 
 String _text(Object? value) {
-  _check(value is String && value.trim().isNotEmpty);
-  return value as String;
+  final text = _expect<String>(value);
+  _check(text.trim().isNotEmpty);
+  return text;
 }
 
-Iterable<_Row> _rows(Object? value) => (value as List).cast<_Row>();
+DateTime _date(Object? value) {
+  final date = DateTime.parse(_text(value));
+  // DateTime.parse normalizes impossible dates such as February 31.
+  _check(date.toUtc().toIso8601String() == value);
+  return date.toLocal();
+}
+
+T _enum<T extends Enum>(List<T> values, Object? key) =>
+    values.firstWhere((item) => item.name == key, orElse: _corrupt);
+
+Iterable<_Row> _rows(Object? value) =>
+    _expect<List<Object?>>(value).map(_expect<_Row>);
 
 SignalValue _readValue(_Row row) => SignalValue(
-  Presence.values.byName(_text(row['original'])),
-  origin: Origin.values.byName(_text(row['origin'])),
+  _enum(Presence.values, row['original']),
+  origin: _enum(Origin.values, row['origin']),
   correction: row['correction'] == null
       ? null
-      : Presence.values.byName(_text(row['correction'])),
+      : _enum(Presence.values, row['correction']),
 );
 
+Assessment _readAssessment(_Row item, Observation input, Rule rule) {
+  final assessment = Assessment.snapshot(
+    input: input,
+    rule: rule,
+    decision: _enum(Decision.values, item['decision']),
+    matched: _expect<int>(item['matched']),
+    total: _expect<int>(item['total']),
+    score: _expect<num?>(item['score'])?.toDouble(),
+  );
+  // Verify schema 1 evidence without rerunning today's admission thresholds.
+  final parts = assessment.contributions;
+  _check(
+    assessment.total == parts.fold<int>(0, (sum, p) => sum + p.weight) &&
+        assessment.matched == parts.fold<int>(0, (sum, p) => sum + p.earned),
+  );
+  final scored =
+      assessment.decision == Decision.admitted ||
+      assessment.decision == Decision.belowThreshold;
+  _check(scored == (assessment.score != null));
+  if (scored) {
+    _check(
+      rule.contexts.contains(input.context) &&
+          assessment.conflicts.isEmpty &&
+          !assessment.missing.any((part) => part.role == Role.mandatory) &&
+          assessment.score == 100 * assessment.matched / assessment.total,
+    );
+  }
+  return assessment;
+}
+
 Episode _readEpisode(_Row row, List<Catalog> catalogs) {
-  final catalog = catalogs[row['catalog'] as int];
+  final index = _expect<int>(row['catalog']);
+  _check(index >= 0 && index < catalogs.length);
+  final catalog = catalogs[index];
   final context = _text(row['context']);
   final input = Observation(
     species: catalog.species,
     profile: _text(row['profile']),
     context: context,
-    signals: (row['signals'] as _Row).map(
-      (key, value) => MapEntry(key, _readValue(value as _Row)),
-    ),
+    signals: _expect<_Row>(row['signals'])
+        .map((key, value) => MapEntry(key, _readValue(_expect<_Row>(value)))),
   );
   _check(
     catalog.contexts.containsKey(context) &&
@@ -189,29 +236,8 @@ Episode _readEpisode(_Row row, List<Catalog> catalogs) {
   for (final item in _rows(row['assessments'])) {
     final id = _text(item['rule']);
     final rule = rules.remove(id);
-    _check(rule != null);
-    final assessment = Assessment.snapshot(
-      input: input,
-      rule: rule!,
-      decision: Decision.values.byName(_text(item['decision'])),
-      matched: item['matched'] as int,
-      total: item['total'] as int,
-      score: (item['score'] as num?)?.toDouble(),
-    );
-    final scored =
-        assessment.decision == Decision.admitted ||
-        assessment.decision == Decision.belowThreshold;
-    // Verify schema 1 arithmetic against the archived inputs and weights.
-    // Keep the original admission decision even if today's thresholds differ.
-    final parts = assessment.contributions;
-    _check(
-      assessment.total == parts.fold<int>(0, (sum, p) => sum + p.weight) &&
-          assessment.matched ==
-              parts.fold<int>(0, (sum, p) => sum + p.earned) &&
-          scored == (assessment.score != null) &&
-          (!scored ||
-              assessment.score == 100 * assessment.matched / assessment.total),
-    );
+    if (rule == null) _corrupt();
+    final assessment = _readAssessment(item, input, rule);
     if (assessment.decision == Decision.admitted) admitted.add(id);
     checks[id] = assessment;
   }
@@ -220,13 +246,13 @@ Episode _readEpisode(_Row row, List<Catalog> catalogs) {
   final positions = <int>{for (var i = 1; i <= admitted.length; i++) i};
   for (final item in _rows(row['ranked'])) {
     final id = _text(item['rule']);
-    final position = item['basePosition'] as int;
+    final position = _expect<int>(item['basePosition']);
     _check(admitted.remove(id) && positions.remove(position));
     final tally = Tally(
-      helpful: item['helpful'] as int,
-      unhelpful: item['unhelpful'] as int,
+      helpful: _expect<int>(item['helpful']),
+      unhelpful: _expect<int>(item['unhelpful']),
     );
-    final rankScore = (item['rankScore'] as num).toDouble();
+    final rankScore = _expect<num>(item['rankScore']).toDouble();
     _check(
       tally.helpful >= 0 &&
           tally.unhelpful >= 0 &&
@@ -244,7 +270,7 @@ Episode _readEpisode(_Row row, List<Catalog> catalogs) {
         ),
         tally: tally,
         basePosition: position,
-        confidence: Confidence.values.byName(_text(item['confidence'])),
+        confidence: _enum(Confidence.values, item['confidence']),
         rankScore: rankScore,
       ),
     );
@@ -252,26 +278,26 @@ Episode _readEpisode(_Row row, List<Catalog> catalogs) {
   _check(admitted.isEmpty);
   return Episode(
     id: _text(row['id']),
-    date: DateTime.parse(_text(row['date'])).toLocal(),
+    date: _date(row['date']),
     catalog: catalog,
     result: Analysis.snapshot(
       input: input,
       catalogVersion: catalog.version,
       assessments: checks.values,
       ranked: ranked,
-      ambiguous: row['ambiguous'] as bool,
+      ambiguous: _expect<bool>(row['ambiguous']),
       clarification: null,
     ),
   );
 }
 
 Adjustment _readChange(_Row row) => Adjustment(
-  date: DateTime.parse(_text(row['date'])).toLocal(),
+  date: _date(row['date']),
   vote: (
     episode: _text(row['episode']),
-    rating: Rating.values.byName(_text(row['rating'])),
+    rating: _enum(Rating.values, row['rating']),
     key: (
-      species: Species.values.byName(_text(row['species'])),
+      species: _enum(Species.values, row['species']),
       profile: _text(row['profile']),
       context: _text(row['context']),
       ruleId: _text(row['rule']),
@@ -279,21 +305,20 @@ Adjustment _readChange(_Row row) => Adjustment(
   ),
   previous: row['previous'] == null
       ? null
-      : Rating.values.byName(_text(row['previous'])),
-  before: row['before'] as int,
-  after: row['after'] as int,
+      : _enum(Rating.values, row['previous']),
+  before: _expect<int>(row['before']),
+  after: _expect<int>(row['after']),
   ruleTitle: _text(row['ruleTitle']),
   contextLabel: _text(row['contextLabel']),
 );
 
 Notebook _decode(String raw) {
-  final data = jsonDecode(raw) as _Row;
+  final data = _expect<_Row>(jsonDecode(raw));
   if (data['schema'] != 1) {
     throw const FormatException('Неизвестная версия хранилища');
   }
-  final catalogs = (data['catalogs'] as List)
-      .cast<String>()
-      .map(readCatalog)
+  final catalogs = _expect<List<Object?>>(data['catalogs'])
+      .map((item) => readCatalog(_text(item)))
       .toList();
   final episodes = [
     for (final row in _rows(data['episodes'])) _readEpisode(row, catalogs),
@@ -311,11 +336,16 @@ Notebook _decode(String raw) {
       episode == null || episode.result.ranked.any((h) => h.key == vote.key),
     );
     _check(
-      _previous(adaptation, vote) == change.previous &&
+      adaptation.ratingFor(vote.episode, vote.key) == change.previous &&
           change.previous != vote.rating &&
           adaptation.tally(vote.key).adjustment == change.before,
     );
-    adaptation = adaptation.rate(vote);
+    try {
+      adaptation = adaptation.rate(vote);
+    } on ArgumentError {
+      // Votes must still agree on the episode after its snapshot was cleared.
+      _corrupt();
+    }
     _check(adaptation.tally(vote.key).adjustment == change.after);
   }
   return Notebook._(

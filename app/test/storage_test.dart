@@ -254,7 +254,7 @@ void main() {
       final valid = disk.raw!;
       final corrupted = jsonDecode(valid);
       corrupted['episodes'][0]['ranked'][0]['rule'] = 'cat.missing';
-      for (final raw in ['{', '{"schema":2}', jsonEncode(corrupted)]) {
+      for (final raw in ['{', '[]', '{"schema":2}', jsonEncode(corrupted)]) {
         disk.raw = raw;
         await expectLater(store.read(), throwsFormatException);
         await expectLater(store.write(empty), throwsStateError);
@@ -266,6 +266,42 @@ void main() {
       expect((await open().read()).episodes, isEmpty);
     },
   );
+
+  test('Повреждённые поля эпизода блокируют перезапись истории', () async {
+    await store.write(empty.add(episode('one')));
+    final valid = disk.raw!;
+    for (final (field, value) in [
+      ('catalog', -1),
+      ('catalog', 1),
+      ('date', '2026-02-29T11:42:00.000Z'),
+      ('ambiguous', 'true'),
+      ('context', 'cat.petting'),
+      ('signals', []),
+    ]) {
+      final data = jsonDecode(valid);
+      data['episodes'].single[field] = value;
+      final damaged = jsonEncode(data);
+      disk.raw = damaged;
+      await expectLater(store.read(), throwsFormatException, reason: field);
+      await expectLater(store.write(empty), throwsStateError);
+      expect(disk.raw, damaged);
+    }
+  });
+
+  test('Отзывы одного удалённого эпизода не могут менять профиль', () async {
+    final first = episode('one');
+    final book = empty
+        .add(first)
+        .rate(first, first.result.primary!, Rating.helpful)
+        .rate(first, first.result.alternatives.single, Rating.helpful)
+        .clearHistory();
+    await store.write(book);
+    final data = jsonDecode(disk.raw!);
+    data['changes'].first['profile'] = 'another';
+    disk.raw = jsonEncode(data);
+    await expectLater(store.read(), throwsFormatException);
+    await expectLater(store.write(empty), throwsStateError);
+  });
 
   test(
     'Арифметика снимка согласована с архивными признаками и весами',

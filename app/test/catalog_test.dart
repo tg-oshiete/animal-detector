@@ -181,6 +181,10 @@ void main() {
       final rule = data['rules'][0] as _Json;
       rule['excludes'].add(rule['required'].keys.first);
     });
+    rejects('Обязательные признаки исключают друг друга', (data) {
+      final required = data['rules'][0]['required'] as _Json;
+      data['exclusive'].add(required.keys.toList());
+    });
     rejects('У источника отсутствует адрес', (data) {
       data['sources'][0].remove('url');
     });
