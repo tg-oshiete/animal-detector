@@ -11,7 +11,6 @@ import 'archive.dart';
 import 'journal.dart';
 import 'pickers.dart';
 import 'pose_gallery.dart';
-import 'pose_presets.dart';
 import 'result.dart';
 import 'save_dialog.dart';
 import 'suggestions.dart';
@@ -148,15 +147,25 @@ class _NotebookHomeState extends State<NotebookHome> {
             highlight: highlight,
           ),
           SizedBox(height: split ? 18 : 8),
-          _Shortcuts(
-            species: draft.species,
-            onPoses: _poses,
-            onExamples: _examples,
+          TextButton(
+            onPressed: _gallery,
+            style: TextButton.styleFrom(
+              backgroundColor: context.tint,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.pets_rounded, size: 20),
+                SizedBox(width: 10),
+                Expanded(child: Text('Позы и примеры')),
+                Icon(Icons.chevron_right_rounded, size: 20),
+              ],
+            ),
           ),
           if (split) ...[
             const SizedBox(height: 12),
-            Text(
-              'Готовых наблюдений — ${catalog.examples.length}. Можно изменить любой ответ.',
+            const Text(
+              'Выберите похожую позу или ситуацию. Ответы можно изменить.',
               textAlign: TextAlign.center,
               style: detail,
             ),
@@ -287,67 +296,12 @@ class _NotebookHomeState extends State<NotebookHome> {
     if (mounted && next != null) _edit(next.input, next.group);
   }
 
-  Future<void> _poses() async {
-    final next = await choosePose(context, catalog, draft);
+  Future<void> _gallery() async {
+    final next = await chooseObservation(context, catalog, draft);
     if (mounted && next != null) _edit(next);
   }
 
   void _clear() => _edit(Observation(species: draft.species));
-  Future<void> _examples() async {
-    final example = await chooseExample(context, catalog);
-    if (mounted && example != null) _edit(example);
-  }
-}
-
-class _Shortcuts extends StatelessWidget {
-  const _Shortcuts({
-    required this.species,
-    required this.onPoses,
-    required this.onExamples,
-  });
-  final Species species;
-  final VoidCallback onPoses;
-  final VoidCallback onExamples;
-
-  @override
-  Widget build(BuildContext context) {
-    final split = wide(context);
-    final examples = OutlinedButton.icon(
-      onPressed: onExamples,
-      icon: const Icon(Icons.menu_book_outlined, size: 19),
-      label: Text(split ? 'Выбрать пример' : 'Примеры'),
-    );
-    final poses = TextButton.icon(
-      onPressed: onPoses,
-      icon: const Icon(Icons.pets_rounded, size: 19),
-      label: Text(poseMenuTitle(species)),
-      style: TextButton.styleFrom(
-        backgroundColor: context.tint,
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      ),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final scaledWidth =
-            constraints.maxWidth *
-            16 /
-            MediaQuery.textScalerOf(context).scale(16);
-        if (scaledWidth < (split ? 370 : 286)) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [poses, const SizedBox(height: 8), examples],
-          );
-        }
-        return Row(
-          children: [
-            Expanded(flex: split ? 5 : 6, child: poses),
-            const SizedBox(width: 10),
-            Expanded(flex: split ? 6 : 5, child: examples),
-          ],
-        );
-      },
-    );
-  }
 }
 
 class _SpeciesBar extends StatelessWidget {

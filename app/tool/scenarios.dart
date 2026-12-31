@@ -43,9 +43,9 @@ void main() {
     )..addFont(rootBundle.load('assets/fonts/Onest.ttf'))).load();
   });
 
-  for (final (size, menu, panel) in [
-    (const Size(390, 844), 'Примеры', BottomSheet),
-    (const Size(1280, 800), 'Выбрать пример', Dialog),
+  for (final (size, panel) in [
+    (const Size(390, 844), BottomSheet),
+    (const Size(1280, 800), Dialog),
   ]) {
     for (final species in Species.values) {
       testWidgets(
@@ -74,7 +74,7 @@ void main() {
           var count = 0;
           for (final entry in catalog.examples.entries) {
             final example = entry.value;
-            await press(menu);
+            await press('Позы и примеры');
             await _press(
               tester,
               find.descendant(
@@ -82,10 +82,15 @@ void main() {
                 matching: find.text(example.title),
               ),
             );
+            if (count > 0) await press('Заменить');
             await press('Разобрать');
             var input = example.input;
             if (entry.key.endsWith('.refusal')) {
               expect(find.text('Нужно уточнение'), findsOneWidget);
+              expect(
+                find.text('Почему не подошли другие версии'),
+                findsNothing,
+              );
               expect(store.book.episodes, hasLength(count));
               expect(find.byType(ConfidenceBadge), findsNothing);
               final id = analyze(catalog, input).clarification!.signalId!;
@@ -123,7 +128,10 @@ void main() {
               expect(find.text(version.rule.title), findsOneWidget);
               final why = find.text('Почему').at(i);
               await _press(tester, why);
-              expect(find.text('Как определена уверенность'), findsOneWidget);
+              expect(
+                find.text('Что говорит в пользу этой версии'),
+                findsOneWidget,
+              );
               await _press(tester, why);
               final sources = find.text('Источники').at(i);
               await _press(tester, sources);

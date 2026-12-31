@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'data/appearance_store.dart';
 import 'data/catalog_reader.dart';
 import 'data/local_notebook_store.dart';
 import 'domain/catalog.dart';
@@ -12,7 +11,6 @@ import 'domain/notebook.dart';
 import 'domain/observation.dart';
 import 'features/home.dart';
 import 'features/journal.dart';
-import 'ui/appearance.dart';
 import 'ui/paper.dart';
 
 void main() {
@@ -26,7 +24,6 @@ void main() {
     AnimalApp(
       load: () => loadCatalogs(rootBundle.loadString),
       store: LocalNotebookStore(),
-      appearanceStore: AppearanceStore(),
       openLink: (url) => launchUrl(url, mode: LaunchMode.externalApplication),
     ),
   );
@@ -37,13 +34,11 @@ class AnimalApp extends StatefulWidget {
     super.key,
     required this.load,
     required this.store,
-    this.appearanceStore,
     required this.openLink,
   });
 
   final Future<Map<Species, Catalog>> Function() load;
   final NotebookStore store;
-  final AppearanceStore? appearanceStore;
   final Future<bool> Function(Uri) openLink;
 
   @override
@@ -51,19 +46,7 @@ class AnimalApp extends StatefulWidget {
 }
 
 class _AnimalAppState extends State<AnimalApp> {
-  Palette _palette = Palette.coast;
   Journal? _journal;
-
-  Future<void> _select(Palette next) async {
-    if (_palette == next) return;
-    setState(() => _palette = next);
-    try {
-      await widget.appearanceStore?.write(next.name);
-    } on Exception {
-      // A blocked preferences store should not prevent a session-only theme.
-    }
-  }
-
   String? _error;
 
   @override
@@ -73,18 +56,6 @@ class _AnimalAppState extends State<AnimalApp> {
   }
 
   Future<void> _load() async {
-    final preferences = widget.appearanceStore;
-    if (preferences != null) {
-      try {
-        final selected = await preferences.read();
-        if (!mounted) return;
-        _palette =
-            Palette.values.where((p) => p.name == selected).firstOrNull ??
-            Palette.coast;
-      } catch (_) {
-        // Preferences are optional. The notebook has its own recovery UI.
-      }
-    }
     late final Map<Species, Catalog> catalogs;
     try {
       catalogs = await widget.load();
@@ -131,9 +102,7 @@ class _AnimalAppState extends State<AnimalApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Переводчик животных',
     debugShowCheckedModeBanner: false,
-    theme: paperTheme(_palette),
-    builder: (context, child) =>
-        Appearance(palette: _palette, select: _select, child: child!),
+    theme: paperTheme(),
     locale: const Locale('ru'),
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     supportedLocales: const [Locale('ru')],

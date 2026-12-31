@@ -79,8 +79,46 @@ class ResultPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          if (question != null) ...[
+          if (question != null) _ObservationSummary(episode),
+          if (question != null && split) ObservationDetails(episode: episode),
+          if (primary != null) ...[
+            _Verdict(
+              primary,
+              titleStyle: compact ? section : heading,
+              onCompare: !split && result.alternatives.isNotEmpty
+                  ? compare
+                  : null,
+              otherCount: result.ranked.length - 1,
+            ),
+            SizedBox(height: split ? 12 : 4),
             _ObservationSummary(episode),
+            if (split) ...[actions, const SizedBox(height: 16)],
+            if (result.ambiguous) ...[
+              const Text(
+                'Несколько версий подходят почти одинаково. Посмотрите, что говорит в пользу каждой.',
+                style: body,
+              ),
+            ],
+            if (result.reordered) ...[
+              const SizedBox(height: 10),
+              const Text(
+                'Ваши отзывы изменили порядок версий. Уверенность осталась прежней.',
+                style: label,
+              ),
+            ],
+            if (result.ambiguous || result.reordered) const SizedBox(height: 8),
+            const Text(
+              'Чем лучше ваши наблюдения согласуются с версией, тем выше уверенность. Точно узнать, что чувствует животное, по этим признакам нельзя.',
+              style: detail,
+            ),
+            if (split) ObservationDetails(episode: episode),
+          ],
+        ],
+      );
+      final explanation = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (question != null) ...[
             Semantics(
               header: true,
               child: Text(
@@ -103,50 +141,11 @@ class ResultPage extends StatelessWidget {
               const SizedBox(height: 12),
             ],
             Text(
-              noMatch ? 'Этот разбор не добавлен в историю.' : 'Пока данных недостаточно. Этот разбор не добавлен в историю.',
+              noMatch ? 'В истории это наблюдение не сохранится.' : 'Пока данных мало. Разбор появится в истории, когда найдётся подходящее объяснение.',
               style: detail,
             ),
-          ] else if (primary != null) ...[
-            _Verdict(
-              primary,
-              titleStyle: compact ? section : heading,
-              onCompare: !split && result.alternatives.isNotEmpty
-                  ? compare
-                  : null,
-              otherCount: result.ranked.length - 1,
-            ),
-            SizedBox(height: split ? 12 : 4),
-            _ObservationSummary(episode),
-            if (split) ...[actions, const SizedBox(height: 16)],
-            if (result.ambiguous) ...[
-              const Text(
-                'Несколько версий подходят почти одинаково. Сравните их обоснования.',
-                style: body,
-              ),
-            ],
-            if (result.reordered) ...[
-              const SizedBox(height: 10),
-              const Text(
-                'Отзывы изменили порядок версий. Степень совпадения осталась прежней.',
-                style: label,
-              ),
-            ],
-            if (result.ambiguous || result.reordered) const SizedBox(height: 8),
-            const Text(
-              'Уверенность отражает совпадение с правилом. По ней нельзя судить о чувствах животного или безопасности контакта.',
-              style: detail,
-            ),
-            if (split) ObservationDetails(episode: episode),
+            if (split) ...[const SizedBox(height: 22), actions],
           ],
-          if (split && question != null) ...[
-            const SizedBox(height: 22),
-            actions,
-          ],
-        ],
-      );
-      final explanation = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
           if (primary != null) ...[
             if (split)
               Text(
@@ -160,7 +159,7 @@ class ResultPage extends StatelessWidget {
             if (result.alternatives.isEmpty) ...[
               const SizedBox(height: 14),
               const Text(
-                'Другие версии из каталога не набрали достаточно совпадений или не подходят к ситуации.',
+                'Пока это единственное объяснение, которое подходит к вашим наблюдениям.',
                 style: detail,
               ),
             ],
@@ -182,8 +181,8 @@ class ResultPage extends StatelessWidget {
             const SizedBox(height: 20),
             const Divider(),
           ],
-          if (!split || question != null) ObservationDetails(episode: episode),
-          Exclusions(episode: episode),
+          if (!split) ObservationDetails(episode: episode),
+          if (primary != null) Exclusions(episode: episode),
         ],
       );
       return NotebookPage(
@@ -234,7 +233,11 @@ class ResultPage extends StatelessWidget {
       );
     }
     if (hint != null) {
-      return ActionButton('Уточнить', () => onClarify(hint.signalId));
+      final group = episode.catalog.signals[hint.signalId]?.group;
+      return ActionButton(
+        group == null ? 'Выбрать ситуацию' : 'Открыть раздел «$group»',
+        () => onClarify(hint.signalId),
+      );
     }
     final narrow = MediaQuery.sizeOf(context).width < 380;
     final repeat = ActionButton(
@@ -417,14 +420,12 @@ class _Reasons extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = journal.book.adaptation;
     final choice = current.ratingFor(episode.id, item.key);
-    final tally = current.tally(item.key);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Evidence(
           episode: episode,
           hypothesis: item,
-          currentTally: tally,
           openLink: journal.openLink,
         ),
         const SizedBox(height: 14),
@@ -465,8 +466,7 @@ class _Reasons extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              'Отзыв сохранён. Поправка при повторе ${signed(tally.adjustment)}. '
-              'Она влияет только на порядок версий в этой ситуации.',
+              'Спасибо! При следующем разборе похожей ситуации мы учтём ваш отзыв. Уверенность от этого не изменится.',
               style: detail.copyWith(color: context.accent),
             ),
           ),

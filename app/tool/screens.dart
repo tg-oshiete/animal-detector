@@ -93,19 +93,7 @@ void main() {
       }
       await tester.pumpAndSettle();
       await save('form');
-      if (size.width == 1280) {
-        for (final (title, name) in [
-          ('Роща', 'grove'),
-          ('Терракота', 'clay'),
-          ('Побережье', 'coast'),
-        ]) {
-          await press(find.text('Настройки'));
-          await press(find.widgetWithText(ChoiceChip, title));
-          await press(find.byType(BackButton));
-          await save(name);
-        }
-      }
-      await press(find.text('Позы собак'));
+      await press(find.text('Позы и примеры'));
       await save('poses');
       await press(find.byType(CloseButton));
       await press(find.text('Поза'));
@@ -126,21 +114,25 @@ void main() {
         final catalog = catalogs[species]!;
         await press(find.text(catalog.label));
         await save('form-${species.name}');
-        await press(
-          find.text(species == Species.cat ? 'Позы кошек' : 'Позы кроликов'),
-        );
+        await press(find.text('Позы и примеры'));
         await save('poses-${species.name}');
         await press(find.byType(CloseButton));
-        await press(find.text(size.width > 880 ? 'Выбрать пример' : 'Примеры'));
+        await press(find.text('Позы и примеры'));
         await press(find.text(catalog.examples[example]!.title));
         await press(find.text('Разобрать'));
         await save(name);
         if (species == Species.cat) {
-          await press(find.byType(BackButton));
-          await press(
-            find.text(size.width > 880 ? 'Выбрать пример' : 'Примеры'),
+          await press(find.text('Почему').first);
+          await Scrollable.ensureVisible(
+            tester.element(find.text('Почему').first),
+            alignment: size.width > 880 ? .32 : .05,
           );
+          await tester.pumpAndSettle();
+          await save('why');
+          await press(find.byType(BackButton));
+          await press(find.text('Позы и примеры'));
           await press(find.text(catalog.examples['cat.close']!.title));
+          await press(find.text('Заменить'));
           await press(find.text('Разобрать'));
           await press(find.text('Полезно').last);
           await Scrollable.ensureVisible(
@@ -152,6 +144,24 @@ void main() {
         }
         await press(find.byType(BackButton));
       }
+
+      // A quiet sound and relaxed posture alone do not identify the cause.
+      final rabbit = catalogs[Species.rabbit]!;
+      await press(find.text('Очистить'));
+      await press(find.text('Ситуация'));
+      await press(find.text(rabbit.contexts['rabbit.petting']!));
+      for (final id in ['rabbit.honk', 'rabbit.stretched', 'rabbit.loose']) {
+        await press(find.text(rabbit.signals[id]!.group));
+        await press(find.byKey(ValueKey('$id.seen')));
+        await press(find.text('Готово'));
+      }
+      await press(find.text('Разобрать'));
+      expect(
+        find.text(rabbit.signals['rabbit.flop']!.question),
+        findsOneWidget,
+      );
+      expect(find.text('Почему не подошли другие версии'), findsNothing);
+      await save('rabbit-petting');
     });
   }
 }

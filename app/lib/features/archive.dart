@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../domain/notebook.dart';
 import '../domain/observation.dart';
-import '../ui/appearance.dart';
 import '../ui/paper.dart';
 import 'confidence_badge.dart';
 import 'journal.dart';
@@ -154,23 +153,13 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Оформление', style: _pageTitle(context)),
+            Text('Данные на устройстве', style: _pageTitle(context)),
             const SizedBox(height: 10),
-            const PaletteSelector(),
-            const SizedBox(height: 26),
-            const Text('Отзывы и поправки', style: section),
-            const SizedBox(height: 12),
             const Text(
-              '«Полезно» добавляет 2 балла, «Не подошло» вычитает 2. Повторная оценка заменяет предыдущую. Поправка от −6 до +6 влияет только на порядок версий для того же вида в той же ситуации.',
+              'Историю разборов и свои отзывы можно удалить по отдельности.',
               style: body,
             ),
-            const SizedBox(height: 24),
-            const Text('Данные на устройстве', style: section),
-            const SizedBox(height: 8),
-            const Text(
-              'Разборы и отзывы хранятся локально. Их можно удалить по отдельности.',
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             Wrap(
               spacing: 16,
               runSpacing: 10,
@@ -179,7 +168,7 @@ class SettingsPage extends StatelessWidget {
                   onPressed: journal.saving || book.changes.isEmpty
                       ? null
                       : () => _confirm(context, history: false),
-                  child: const Text('Сбросить поправки'),
+                  child: const Text('Сбросить отзывы'),
                 ),
                 OutlinedButton(
                   onPressed: journal.saving || book.episodes.isEmpty
@@ -189,49 +178,14 @@ class SettingsPage extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 32),
-            const Text('Журнал поправок', style: section),
-            const SizedBox(height: 12),
-            if (book.changes.isEmpty)
-              const Text(
-                'Пока нет отзывов. Оцените любую версию в разборе.',
-                style: body,
-              ),
-            for (final change in book.changes) _adjustment(context, change),
           ],
         ),
       );
     },
   );
 
-  Widget _adjustment(BuildContext context, Adjustment change) {
-    final why = ratingText(change.vote.rating);
-    final old = change.previous;
-    final reason = old == null
-        ? '«$why»'
-        : '«$why» вместо «${ratingText(old)}»';
-    final animal = journal.catalogs[change.vote.key.species]!.label;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Divider(),
-        const SizedBox(height: 16),
-        Text('$animal  ·  ${timeLabel(change.date)}'),
-        const SizedBox(height: 6),
-        Text(change.ruleTitle, style: label),
-        Text(change.contextLabel, style: body),
-        const SizedBox(height: 6),
-        Text(
-          '$reason   ${signed(change.before)} → ${signed(change.after)}',
-          style: label.copyWith(color: context.accent),
-        ),
-        const SizedBox(height: 18),
-      ],
-    );
-  }
-
   Future<void> _confirm(BuildContext context, {required bool history}) async {
-    final title = history ? 'Удалить историю' : 'Сбросить поправки';
+    final title = history ? 'Удалить историю' : 'Сбросить отзывы';
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -239,8 +193,8 @@ class SettingsPage extends StatelessWidget {
         title: Text('$title?'),
         content: Text(
           history
-              ? 'Все сохранённые разборы будут удалены без возможности восстановления. Отзывы и поправки останутся.'
-              : 'Отзывы и журнал поправок будут удалены. Новые разборы начнутся с нулевых поправок. Сохранённые разборы не изменятся.',
+              ? 'Все сохранённые разборы будут удалены навсегда. Ваши отзывы сохранятся.'
+              : 'Ваши отзывы будут удалены и больше не повлияют на порядок версий. Сохранённые разборы останутся прежними.',
         ),
         actions: [
           TextButton(
@@ -262,7 +216,7 @@ class SettingsPage extends StatelessWidget {
       if (saved && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(history ? 'История удалена' : 'Поправки сброшены'),
+            content: Text(history ? 'История удалена' : 'Отзывы сброшены'),
           ),
         );
       }

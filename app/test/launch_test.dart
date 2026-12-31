@@ -7,7 +7,6 @@ import 'package:animal_detector/domain/catalog.dart';
 import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
 import 'package:animal_detector/main.dart';
-import 'package:animal_detector/ui/appearance.dart';
 import 'package:animal_detector/ui/paper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -184,7 +183,7 @@ void main() {
   ) async {
     final store = _Store();
     await launch(tester, store, size: const Size(320, 680));
-    await _press(tester, find.text('Примеры'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(dog.examples['dog.refusal']!.title));
     await _press(tester, find.text('Разобрать'));
     expect(store.attempts, isEmpty);
@@ -207,7 +206,7 @@ void main() {
       final store = _Store();
       await launch(tester, store, size: const Size(320, 680));
       await _press(tester, find.text('Кошка'));
-      await _press(tester, find.text('Примеры'));
+      await _press(tester, find.text('Позы и примеры'));
       await _press(tester, find.text(cat.examples['cat.refusal']!.title));
       await _press(tester, find.text('Разобрать'));
       expect(find.text('Не знаю').hitTestable(), findsOneWidget);
@@ -216,7 +215,8 @@ void main() {
       await _press(tester, find.text('Разобрать'));
       await _press(tester, find.text('Нет'));
       expect(find.text('Мало данных'), findsOneWidget);
-      expect(find.text('Уточнить'), findsNothing);
+      expect(find.text('Почему не подошли другие версии'), findsNothing);
+      expect(find.text('Выбрать ситуацию'), findsNothing);
       expect(store.attempts, isEmpty);
       await _press(tester, find.text('Изменить ввод'));
       expect(find.textContaining('Нет · Сама подходит'), findsOneWidget);
@@ -225,20 +225,22 @@ void main() {
     },
   );
 
-  testWidgets('Палитра меняется без потери черновика', (tester) async {
+  testWidgets('В настройках только управление данными, черновик сохраняется', (
+    tester,
+  ) async {
     final store = _Store();
     await launch(tester, store, size: const Size(390, 844));
     await _press(tester, find.text('Кошка'));
-    await _press(tester, find.text('Примеры'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(cat.examples['cat.result']!.title));
-    for (final palette in Palette.values.reversed) {
-      await _press(tester, find.byTooltip('Настройки'));
-      await _press(tester, find.widgetWithText(ChoiceChip, palette.title));
-      await _press(tester, find.byType(BackButton));
-      final context = tester.element(find.byType(Scaffold));
-      expect(context.accent, palette.accent);
-      expect(find.text(cat.contexts['cat.reunion']!), findsOneWidget);
-    }
+    await _press(tester, find.byTooltip('Настройки'));
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.text('Оформление'), findsNothing);
+    expect(find.text('Отзывы и поправки'), findsNothing);
+    expect(find.text('Данные на устройстве'), findsOneWidget);
+    await _press(tester, find.byType(BackButton));
+    expect(tester.element(find.byType(Scaffold)).accent, coastAccent);
+    expect(find.text(cat.contexts['cat.reunion']!), findsOneWidget);
     expect(store.attempts, isEmpty);
   });
 
@@ -249,7 +251,7 @@ void main() {
     await launch(tester, store, size: const Size(390, 844));
     await _press(tester, find.text('Разобрать'));
     expect(store.attempts, isEmpty);
-    await _press(tester, find.text('Уточнить'));
+    await _press(tester, find.text('Выбрать ситуацию'));
     await _press(tester, find.text(dog.contexts['dog.pair_play']!));
     expect(find.text(dog.contexts['dog.pair_play']!), findsOneWidget);
     await _press(tester, find.byTooltip('История'));
@@ -260,7 +262,7 @@ void main() {
   testWidgets('Смена вида и очистка удаляют ответы и ситуацию', (tester) async {
     final store = _Store();
     await launch(tester, store, size: const Size(768, 1024));
-    await _press(tester, find.text('Примеры'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(dog.examples['dog.result']!.title));
     expect(find.text(dog.contexts['dog.pair_play']!), findsOneWidget);
     expect(find.textContaining(dog.signals['dog.bow']!.label), findsOneWidget);
@@ -268,7 +270,7 @@ void main() {
     expect(find.text('Что происходило?'), findsOneWidget);
     expect(find.textContaining(dog.signals['dog.bow']!.label), findsNothing);
     expect(find.text('Звуки'), findsOneWidget);
-    await _press(tester, find.text('Примеры'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(cat.examples['cat.result']!.title));
     expect(find.text(cat.contexts['cat.reunion']!), findsOneWidget);
     await _press(tester, find.text('Очистить'));
@@ -300,7 +302,7 @@ void main() {
   ) async {
     final store = _Store()..pendingWrite = Completer<void>();
     await launch(tester, store);
-    await _press(tester, find.text('Выбрать пример'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(dog.examples['dog.result']!.title));
     await tester.tap(find.text('Разобрать'));
     await tester.pump();
@@ -321,7 +323,7 @@ void main() {
   ) async {
     final store = _Store();
     await launch(tester, store);
-    await _press(tester, find.text('Выбрать пример'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(dog.examples['dog.result']!.title));
     await _press(tester, find.text('Разобрать'));
     store.pendingWrite = Completer<void>();
@@ -346,7 +348,7 @@ void main() {
       ..failWrite = true
       ..pendingWrite = Completer<void>();
     await launch(tester, store);
-    await _press(tester, find.text('Выбрать пример'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(dog.examples['dog.result']!.title));
     await tester.tap(find.text('Разобрать'));
     await tester.pump();
@@ -367,7 +369,7 @@ void main() {
   ) async {
     final store = _Store()..pendingWrite = Completer<void>();
     await launch(tester, store);
-    await _press(tester, find.text('Выбрать пример'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(dog.examples['dog.result']!.title));
     await tester.tap(find.text('Разобрать'));
     await tester.pump();
@@ -382,13 +384,11 @@ void main() {
     // Use the foreground colors, not rasterized glyph edges. At 14–15 px
     // the most frequent dark pixel in Onest can be an antialiased edge.
     for (final (dark, light) in [
-      for (final palette in Palette.values) ...[
-        (ink, palette.canvas),
-        (muted, palette.canvas),
-        (palette.accent, palette.tint),
-        (palette.accent, palette.canvas),
-        (palette.accent, Colors.white),
-      ],
+      (ink, coastCanvas),
+      (muted, coastCanvas),
+      (coastAccent, coastTint),
+      (coastAccent, coastCanvas),
+      (coastAccent, Colors.white),
     ]) {
       final ratio =
           (light.computeLuminance() + .05) / (dark.computeLuminance() + .05);
@@ -437,22 +437,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (size, scale, examples) in [
-    (const Size(320, 680), 2.0, 'Примеры'),
-    (const Size(1000, 800), 1.0, 'Выбрать пример'),
-    (const Size(1280, 800), 2.0, 'Примеры'),
+  for (final (size, scale) in [
+    (const Size(320, 680), 2.0),
+    (const Size(1000, 800), 1.0),
+    (const Size(1280, 800), 2.0),
   ]) {
     testWidgets(
       'Уточнение до результата при ширине ${size.width} и масштабе $scale',
       (tester) async {
         final store = _Store();
         await launch(tester, store, size: size, scale: scale);
-        await _press(tester, find.text(examples));
+        await _press(tester, find.text('Позы и примеры'));
         await _press(tester, find.text(dog.examples['dog.refusal']!.title));
         await _press(tester, find.text('Разобрать'));
         expect(find.text(dog.signals['dog.pause']!.question), findsOneWidget);
+        expect(find.text('Почему не подошли другие версии'), findsNothing);
         expect(store.attempts, isEmpty);
-        await _press(tester, find.text('Уточнить'));
+        await _press(
+          tester,
+          find.text('Открыть раздел «${dog.signals['dog.pause']!.group}»'),
+        );
         await _press(tester, find.byKey(const ValueKey('dog.pause.seen')));
         await _press(tester, find.text('Готово'));
         await _press(tester, find.text('Разобрать'));
@@ -480,7 +484,7 @@ void main() {
   ) async {
     final store = _Store()..failWrite = true;
     await launch(tester, store);
-    await _press(tester, find.text('Выбрать пример'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(dog.examples['dog.result']!.title));
     await _press(tester, find.text('Разобрать'), fails: true);
     expect(store.saved.episodes, isEmpty);
@@ -523,7 +527,7 @@ void main() {
       await launch(tester, store, size: const Size(390, 844));
       final catalog = catalogs[species]!;
       await _press(tester, find.text(catalog.label));
-      await _press(tester, find.text('Примеры'));
+      await _press(tester, find.text('Позы и примеры'));
       await _press(tester, find.text(catalog.examples[example]!.title));
       await _press(tester, find.text('Разобрать'));
       final initial = store.saved.episodes.single.result;
@@ -531,7 +535,7 @@ void main() {
       expect(initial.primary!.rule.id, first);
       await _press(tester, find.text('Полезно').last);
       expect(store.saved.changes.single.vote.key.ruleId, second);
-      expect(find.textContaining('Поправка при повторе +2'), findsOneWidget);
+      expect(find.textContaining('учтём ваш отзыв'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await launch(tester, store);
@@ -542,9 +546,12 @@ void main() {
       expect(find.text('Сохранённые разборы'), findsOneWidget);
       await _press(tester, find.text(initial.primary!.rule.title));
       expect(find.text('Сохранённый разбор'), findsOneWidget);
-      expect(find.textContaining('Отзывы изменили порядок'), findsNothing);
+      expect(find.textContaining('Ваши отзывы изменили порядок'), findsNothing);
       await _press(tester, find.text('Повторить'));
-      expect(find.textContaining('Отзывы изменили порядок'), findsOneWidget);
+      expect(
+        find.textContaining('Ваши отзывы изменили порядок'),
+        findsOneWidget,
+      );
       final adjusted = store.saved.episodes.first.result;
       expect(adjusted.primary!.rule.id, second);
       expect(adjusted.primary!.score, initial.alternatives.single.score);
@@ -553,11 +560,11 @@ void main() {
       await _press(tester, find.byType(BackButton));
       await _press(tester, find.byType(BackButton));
       await _press(tester, find.text('Настройки'));
-      expect(find.textContaining('0 → +2'), findsOneWidget);
-      await _press(tester, find.text('Сбросить поправки'));
+      expect(find.text('Журнал поправок'), findsNothing);
+      await _press(tester, find.text('Сбросить отзывы'));
       await _press(tester, _dialog('Отмена'));
       expect(store.saved.changes, hasLength(1));
-      await _press(tester, find.text('Сбросить поправки'));
+      await _press(tester, find.text('Сбросить отзывы'));
       await _press(tester, _dialog('Сбросить'));
       expect(store.saved.changes, isEmpty);
       expect(store.saved.episodes, hasLength(2));
@@ -602,7 +609,7 @@ void main() {
   ) async {
     final store = _Store();
     await launch(tester, store, size: const Size(320, 680), scale: 2);
-    await _press(tester, find.text('Примеры'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text(dog.examples['dog.context']!.title));
     await _press(tester, find.text('Разобрать'));
     await _press(tester, find.text('Не подошло'));

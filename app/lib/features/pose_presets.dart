@@ -1,13 +1,6 @@
-import '../domain/observation.dart';
 import '../ui/cat_picture.dart';
 import '../ui/dog_picture.dart';
 import '../ui/rabbit_picture.dart';
-
-String poseMenuTitle(Species species) => switch (species) {
-  Species.dog => 'Позы собак',
-  Species.cat => 'Позы кошек',
-  Species.rabbit => 'Позы кроликов',
-};
 
 /// Only cues visibly depicted in a pose. Context and events before or after
 /// the pose must come from the observer.

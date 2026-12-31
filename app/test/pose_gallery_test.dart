@@ -2,11 +2,8 @@ import 'package:animal_detector/data/catalog_reader.dart';
 import 'package:animal_detector/domain/catalog.dart';
 import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
+import 'package:animal_detector/features/example_picture.dart';
 import 'package:animal_detector/main.dart';
-import 'package:animal_detector/ui/cat_picture.dart';
-import 'package:animal_detector/ui/dog_picture.dart';
-import 'package:animal_detector/ui/illustration.dart';
-import 'package:animal_detector/ui/rabbit_picture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,18 +59,46 @@ void main() {
     return store;
   }
 
+  testWidgets(
+    'Поиск в галерее и замена заполненной формы только после согласия',
+    (tester) async {
+      await launch(tester);
+      await _press(tester, find.text('Позы и примеры'));
+      await _press(tester, find.byKey(const ValueKey('pose.belly')));
+      await _press(tester, find.text('Позы и примеры'));
+      await tester.enterText(find.byType(TextField), 'гавкает');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('pose.belly')), findsNothing);
+      expect(find.byKey(const ValueKey('dog.bark_at_door')), findsOneWidget);
+      await _press(tester, find.byKey(const ValueKey('dog.bark_at_door')));
+      await _press(tester, find.text('Отмена'));
+      await _press(tester, find.byType(CloseButton));
+      expect(
+        find.textContaining(dog.signals['dog.belly_up']!.label),
+        findsOneWidget,
+      );
+      await _press(tester, find.text('Позы и примеры'));
+      await _press(tester, find.byKey(const ValueKey('dog.bark_at_door')));
+      await _press(tester, find.text('Заменить'));
+      expect(
+        find.textContaining(dog.signals['dog.belly_up']!.label),
+        findsNothing,
+      );
+      expect(find.text(dog.contexts['dog.sound']!), findsOneWidget);
+    },
+  );
+
   testWidgets('Поза переносит только видимые признаки и допускает правки', (
     tester,
   ) async {
     final store = await launch(tester);
-    await _press(tester, find.text('Кошка'));
     expect(find.text('Позы собак'), findsNothing);
-    await _press(tester, find.text('Собака'));
-    await _press(tester, find.text('Позы собак'));
+    expect(find.text('Выбрать пример'), findsNothing);
+    await _press(tester, find.text('Позы и примеры'));
     expect(
       find.descendant(
         of: find.byType(BottomSheet),
-        matching: find.byType(Illustration<DogPose>),
+        matching: find.text('Поза'),
       ),
       findsNWidgets(6),
     );
@@ -112,9 +137,9 @@ void main() {
       final store = await launch(tester, size: const Size(1280, 800));
       await _press(tester, find.text('Ситуация'));
       await _press(tester, find.text(dog.contexts['dog.quiet']!));
-      await _press(tester, find.text('Позы собак'));
+      await _press(tester, find.text('Позы и примеры'));
       await _press(tester, find.byKey(const ValueKey('pose.stiff')));
-      await _press(tester, find.text('Позы собак'));
+      await _press(tester, find.text('Позы и примеры'));
       await _press(tester, find.byKey(const ValueKey('pose.relaxed')));
       expect(find.text('Замечено → Не видно'), findsOneWidget);
       await _press(tester, find.text('Отмена'));
@@ -126,7 +151,7 @@ void main() {
       await _press(tester, find.text('Уши'));
       await _press(tester, find.byKey(const ValueKey('dog.neutral_ears.seen')));
       await _press(tester, find.text('Готово'));
-      await _press(tester, find.text('Позы собак'));
+      await _press(tester, find.text('Позы и примеры'));
       await _press(tester, find.byKey(const ValueKey('pose.relaxed')));
       await _press(tester, find.text('Заменить'));
       await _press(tester, find.text('Разобрать'));
@@ -147,7 +172,7 @@ void main() {
     await _press(tester, find.text('Поза'));
     await _press(tester, find.byKey(const ValueKey('dog.bow.absent')));
     await _press(tester, find.text('Готово'));
-    await _press(tester, find.text('Позы собак'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.byKey(const ValueKey('pose.bow')));
     expect(find.text('Отсутствует → Замечено'), findsOneWidget);
     await _press(tester, find.text('Отмена'));
@@ -159,7 +184,7 @@ void main() {
     tester,
   ) async {
     await launch(tester, size: const Size(320, 680), scale: 2);
-    await _press(tester, find.text('Позы собак'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.byKey(const ValueKey('pose.sniff')));
     expect(
       find.textContaining(dog.signals['dog.sniff']!.label),
@@ -168,10 +193,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (species, menu, cases) in [
+  for (final (species, cases) in [
     (
       Species.dog,
-      'Позы собак',
       [
         ('bow', 'pair_play', ['bow']),
         ('relaxed', 'quiet', ['loose', 'soft_eyes']),
@@ -183,7 +207,6 @@ void main() {
     ),
     (
       Species.cat,
-      'Позы кошек',
       [
         ('greeting', 'reunion', ['approach', 'tail_up']),
         ('lounging', 'together', ['half_closed', 'soft_whiskers']),
@@ -195,7 +218,6 @@ void main() {
     ),
     (
       Species.rabbit,
-      'Позы кроликов',
       [
         ('watch', 'noise', ['reared', 'flat_feet', 'fixed_gaze']),
         ('tiptoe', 'food', ['reared', 'tiptoe']),
@@ -207,72 +229,70 @@ void main() {
     ),
   ]) {
     for (final (index, (pose, situation, observed)) in cases.indexed) {
-      testWidgets('$menu · $pose заполняет только показанные признаки', (
-        tester,
-      ) async {
-        final small = index.isEven;
-        final store = await launch(
-          tester,
-          size: small ? const Size(390, 844) : const Size(1280, 800),
-        );
-        final catalog = catalogs[species]!;
-        await _press(tester, find.text(catalog.label));
-        expect(find.text(menu), findsOneWidget);
-        await _press(tester, find.text(menu));
-        final panel = find.byType(small ? BottomSheet : Dialog);
-        expect(
-          find.descendant(
-            of: panel,
-            matching: find.byType(switch (species) {
-              Species.dog => Illustration<DogPose>,
-              Species.cat => Illustration<CatPose>,
-              Species.rabbit => Illustration<RabbitPose>,
-            }),
-          ),
-          findsNWidgets(6),
-        );
-        await _press(tester, find.byKey(ValueKey('pose.$pose')));
-        expect(find.text('Что происходило?'), findsOneWidget);
-        final contextId = '${species.name}.$situation';
-        await _press(tester, find.text('Ситуация'));
-        await _press(
-          tester,
-          find.descendant(
-            of: panel,
-            matching: find.text(catalog.contexts[contextId]!),
-          ),
-        );
-        await _press(tester, find.text('Разобрать'));
-        // A single posture can be ambiguous. Complete the observation
-        // using the questions, without inferring any extra cues from the pose.
-        final answers = <String>[];
-        while (find.text('Нужно уточнение').evaluate().isNotEmpty) {
-          expect(store.notebook.episodes, isEmpty);
-          final next = catalog.signals.keys.singleWhere(
-            (id) => find.byKey(ValueKey('guide.$id')).evaluate().isNotEmpty,
+      testWidgets(
+        '${species.name} · $pose заполняет только показанные признаки',
+        (tester) async {
+          final small = index.isEven;
+          final store = await launch(
+            tester,
+            size: small ? const Size(390, 844) : const Size(1280, 800),
           );
-          expect(answers, isNot(contains(next)));
-          answers.add(next);
-          await _press(tester, find.text('Да'));
-        }
-        final result = store.notebook.episodes.single.result;
-        expect(result.primary, isNotNull);
-        final input = result.input;
-        expect(input.context, contextId);
-        expect(input.species, species);
-        expect(
-          input.signals.keys,
-          unorderedEquals([
-            ...observed.map((id) => '${species.name}.$id'),
-            ...answers,
-          ]),
-        );
-        for (final entry in input.signals.entries) {
-          final fromPose = !answers.contains(entry.key);
-          expect(entry.value.origin == Origin.pose, fromPose);
-          expect(entry.value.effective, Presence.seen);
-        }
-      });
+          final catalog = catalogs[species]!;
+          await _press(tester, find.text(catalog.label));
+          expect(find.text('Позы и примеры'), findsOneWidget);
+          await _press(tester, find.text('Позы и примеры'));
+          final panel = find.byType(small ? BottomSheet : Dialog);
+          expect(
+            find.descendant(of: panel, matching: find.text('Поза')),
+            findsNWidgets(6),
+          );
+          expect(
+            find.byType(ExamplePicture),
+            findsNWidgets(catalog.examples.length),
+          );
+          await _press(tester, find.byKey(ValueKey('pose.$pose')));
+          expect(find.text('Что происходило?'), findsOneWidget);
+          final contextId = '${species.name}.$situation';
+          await _press(tester, find.text('Ситуация'));
+          await _press(
+            tester,
+            find.descendant(
+              of: panel,
+              matching: find.text(catalog.contexts[contextId]!),
+            ),
+          );
+          await _press(tester, find.text('Разобрать'));
+          // A single posture can be ambiguous. Complete the observation
+          // using the questions, without inferring any extra cues from the pose.
+          final answers = <String>[];
+          while (find.text('Нужно уточнение').evaluate().isNotEmpty) {
+            expect(store.notebook.episodes, isEmpty);
+            final next = catalog.signals.keys.singleWhere(
+              (id) => find.byKey(ValueKey('guide.$id')).evaluate().isNotEmpty,
+            );
+            expect(answers, isNot(contains(next)));
+            answers.add(next);
+            await _press(tester, find.text('Да'));
+          }
+          final result = store.notebook.episodes.single.result;
+          expect(result.primary, isNotNull);
+          final input = result.input;
+          expect(input.context, contextId);
+          expect(input.species, species);
+          expect(
+            input.signals.keys,
+            unorderedEquals([
+              ...observed.map((id) => '${species.name}.$id'),
+              ...answers,
+            ]),
+          );
+          for (final entry in input.signals.entries) {
+            final fromPose = !answers.contains(entry.key);
+            expect(entry.value.origin == Origin.pose, fromPose);
+            expect(entry.value.effective, Presence.seen);
+          }
+        },
+      );
     }
   }
 
@@ -281,7 +301,7 @@ void main() {
   ) async {
     await launch(tester);
     await _press(tester, find.text('Кошка'));
-    await _press(tester, find.text('Позы кошек'));
+    await _press(tester, find.text('Позы и примеры'));
     await _press(tester, find.text('Хвост трубой'));
     await _press(tester, find.text('Хвост'));
     await _press(tester, find.byKey(const ValueKey('cat.tail_up.unknown')));
@@ -290,8 +310,9 @@ void main() {
     expect(find.byKey(const ValueKey('marked.Движение')), findsOneWidget);
     await _press(tester, find.text('Кролик'));
     expect(find.byKey(const ValueKey('empty.Движение')), findsOneWidget);
-    expect(find.text('Позы кошек'), findsNothing);
-    expect(find.text('Позы кроликов'), findsOneWidget);
+    await _press(tester, find.text('Позы и примеры'));
+    expect(find.text('Хвост трубой'), findsNothing);
+    expect(find.text('Стойка на задних лапах'), findsOneWidget);
   });
 
   testWidgets(
@@ -302,9 +323,9 @@ void main() {
       await _press(tester, find.text('Кролик'));
       await _press(tester, find.text('Ситуация'));
       await _press(tester, find.text(rabbit.contexts['rabbit.food']!));
-      await _press(tester, find.text('Позы кроликов'));
+      await _press(tester, find.text('Позы и примеры'));
       await _press(tester, find.text('Стойка на задних лапах'));
-      await _press(tester, find.text('Позы кроликов'));
+      await _press(tester, find.text('Позы и примеры'));
       await _press(tester, find.text('Тянется на носках'));
       expect(find.text('Изменить ответы?'), findsOneWidget);
       await _press(tester, find.text('Отмена'));

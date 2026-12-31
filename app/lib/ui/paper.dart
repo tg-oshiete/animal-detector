@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../domain/adaptation.dart' show Rating;
 import '../domain/observation.dart';
-import 'appearance.dart';
 
+const coastAccent = Color(0xff244d89);
+const coastTint = Color(0xffe1edfc);
+const coastCanvas = Color(0xfff4f7fc);
 const ink = Color(0xff182738);
-
 const muted = Color(0xff536173);
 const rule = Color(0xffdfe3e9);
 
@@ -50,15 +51,13 @@ extension NotebookColors on BuildContext {
   Color get tint => Theme.of(this).colorScheme.primaryContainer;
 }
 
-ThemeData paperTheme([Palette palette = Palette.coast]) {
-  final accent = palette.accent;
-  final tint = palette.tint;
+ThemeData paperTheme() {
   const paper = Colors.white;
-  final scheme = ColorScheme.fromSeed(seedColor: accent).copyWith(
-    primary: accent,
+  final scheme = ColorScheme.fromSeed(seedColor: coastAccent).copyWith(
+    primary: coastAccent,
     onPrimary: Colors.white,
-    primaryContainer: tint,
-    onPrimaryContainer: accent,
+    primaryContainer: coastTint,
+    onPrimaryContainer: coastAccent,
     surface: paper,
     onSurface: ink,
     onSurfaceVariant: muted,
@@ -69,14 +68,14 @@ ThemeData paperTheme([Palette palette = Palette.coast]) {
   final base = ThemeData(
     colorScheme: scheme,
     fontFamily: 'Onest',
-    scaffoldBackgroundColor: palette.canvas,
-    focusColor: accent.withValues(alpha: .21),
-    hoverColor: accent.withValues(alpha: .055),
+    scaffoldBackgroundColor: coastCanvas,
+    focusColor: coastAccent.withValues(alpha: .21),
+    hoverColor: coastAccent.withValues(alpha: .055),
     splashFactory: NoSplash.splashFactory,
     dividerTheme: const DividerThemeData(space: 1, thickness: 1, color: rule),
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    iconTheme: IconThemeData(color: accent, size: 22),
+    iconTheme: const IconThemeData(color: coastAccent, size: 22),
   );
   const target = Size(48, 48);
   const corners = RoundedRectangleBorder(
@@ -94,13 +93,16 @@ ThemeData paperTheme([Palette palette = Palette.coast]) {
       style: TextButton.styleFrom(
         minimumSize: target,
         textStyle: label.copyWith(fontSize: 15),
-        foregroundColor: accent,
+        foregroundColor: coastAccent,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         shape: corners,
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(minimumSize: target, foregroundColor: accent),
+      style: IconButton.styleFrom(
+        minimumSize: target,
+        foregroundColor: coastAccent,
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -136,11 +138,6 @@ ThemeData paperTheme([Palette palette = Palette.coast]) {
   );
 }
 
-String points(num number) => number
-    .toStringAsFixed(2)
-    .replaceFirst(RegExp(r'\.?0{1,2}$'), '')
-    .replaceFirst('.', ',');
-String signed(int value) => value > 0 ? '+$value' : '$value';
 String ratingText(Rating rating) => switch (rating) {
   Rating.helpful => 'Полезно',
   Rating.unhelpful => 'Не подошло',

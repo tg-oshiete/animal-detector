@@ -159,29 +159,6 @@ Future<Observation?> chooseContext(
   ),
 );
 
-Future<Observation?> chooseExample(BuildContext context, Catalog catalog) =>
-    _panel<Observation>(
-      context,
-      _PanelBody(
-        title: 'Примеры',
-        items: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              'Пример заменит текущие ответы. Их можно изменить до разбора.',
-            ),
-          ),
-          for (final item in catalog.examples.entries)
-            _Option(
-              item.value.title,
-              () => Navigator.of(context).pop(item.value.input),
-              note:
-                  catalog.contexts[item.value.input.context] ?? 'Без ситуации',
-            ),
-        ],
-      ),
-    );
-
 typedef SignalSelection = ({Observation input, String group});
 
 Future<SignalSelection?> searchSignals(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../domain/adaptation.dart' show Tally;
 import '../domain/analysis.dart';
 import '../domain/catalog.dart';
 import '../domain/notebook.dart';
@@ -42,13 +41,11 @@ class Evidence extends StatelessWidget {
     super.key,
     required this.episode,
     required this.hypothesis,
-    this.currentTally,
     required this.openLink,
   });
 
   final Episode episode;
   final Hypothesis hypothesis;
-  final Tally? currentTally;
   final Future<bool> Function(Uri) openLink;
 
   @override
@@ -75,7 +72,7 @@ class Evidence extends StatelessWidget {
           ),
         ),
         _Section('Почему', Icons.fact_check_outlined, [
-          _Explanation(episode, hypothesis, currentTally),
+          _Explanation(episode, hypothesis),
         ]),
         _Section('Источники', Icons.menu_book_outlined, [
           for (final entry in facts.entries)
@@ -92,93 +89,103 @@ class Evidence extends StatelessWidget {
 }
 
 class _Explanation extends StatelessWidget {
-  const _Explanation(this.episode, this.hypothesis, this.currentTally);
+  const _Explanation(this.episode, this.hypothesis);
 
   final Episode episode;
   final Hypothesis hypothesis;
-  final Tally? currentTally;
+
+  String _confidence(int seen, bool complete) {
+    if (hypothesis.confidence == Confidence.high) {
+      return complete
+          ? 'Вы заметили все характерные признаки. Даже в этом случае у поведения могут быть разные причины.'
+          : 'Вы заметили главные признаки. Даже без остальных деталей эта версия хорошо объясняет поведение.';
+    }
+    return seen == 1
+        ? 'Пока в пользу этой версии говорит один признак. У него могут быть разные причины.'
+        : 'Несколько признаков подходят. Другие детали помогли бы отличить эту версию от похожих объяснений.';
+  }
 
   @override
   Widget build(BuildContext context) {
     final catalog = episode.catalog;
     final check = hypothesis.assessment;
-    final tally = hypothesis.tally;
-    final current = currentTally ?? tally;
+    final seen = [
+      for (final part in check.contributions)
+        if (part.role != Role.exclusion && part.value == Presence.seen)
+          catalog.signals[part.id]!.label,
+    ];
+    final differences = [
+      for (final part in check.absent)
+        'Вы ответили «Нет» на вопрос «${catalog.signals[part.id]!.question}»',
+    ];
+    final unknown = <String>[];
+    for (final part in check.missing) {
+      final signal = catalog.signals[part.id]!;
+      final other = blockers(
+        catalog,
+        episode.result.input,
+        part.id,
+      ).firstOrNull;
+      if (other == null) {
+        unknown.add(signal.question);
+      } else {
+        // Never suggest a cue that conflicts with the user's own observation.
+        differences.add(
+          'Вы отметили «${catalog.signals[other]!.label}». Это исключает «${signal.label}» в тот же момент.',
+        );
+      }
+    }
+    final high = hypothesis.confidence == Confidence.high;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Ситуация подходит', style: label),
-        Text(catalog.contexts[hypothesis.key.context]!, style: body),
-        for (final role in [Role.mandatory, Role.optional]) ...[
+        const Text('Что говорит в пользу этой версии', style: label),
+        const SizedBox(height: 6),
+        Text(catalog.contexts[hypothesis.key.context]!, style: detail),
+        for (final signal in seen) _Cue(Icons.check_rounded, signal),
+        const SizedBox(height: 16),
+        Text(
+          high ? 'Почему уверенность высокая' : 'Почему уверенность средняя',
+          style: label,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          _confidence(seen.length, differences.isEmpty && unknown.isEmpty),
+          style: body,
+        ),
+        for (final difference in differences)
+          _Cue(Icons.remove_rounded, difference),
+        if (unknown.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text(
-            role == Role.mandatory
-                ? 'Обязательные признаки'
-                : 'Дополнительные признаки',
-            style: label,
-          ),
-          for (final part in check.contributions.where((p) => p.role == role))
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _Detail(
-                      catalog.signals[part.id]!.label,
-                      presenceLabel(part.value),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${part.earned} / ${part.weight}',
-                    semanticsLabel: 'Вес ${part.earned} из ${part.weight}',
-                    style: label.copyWith(color: context.accent),
-                  ),
-                ],
-              ),
-            ),
+          const Text('На что ещё обратить внимание', style: label),
+          for (final question in unknown)
+            _Cue(Icons.help_outline_rounded, question),
         ],
-        const SizedBox(height: 16),
-        const Text('Как определена уверенность', style: label),
-        Text(
-          'Сумма весов совпавших признаков — ${check.matched} из ${check.total}. '
-          'Получается ${check.matched} ÷ ${check.total} × 100 = ${points(hypothesis.score)}.',
-          style: body,
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Для показа версии нужно хотя бы $minimumScore баллов. '
-          'До $highScore баллов уверенность средняя, начиная с $highScore — высокая. '
-          'Это мера совпадения с правилом. Вероятность эмоции по ней определить нельзя.',
-          style: detail,
-        ),
-        const SizedBox(height: 16),
-        const Text('Как отзывы влияют на порядок', style: label),
-        Text(
-          'На момент разбора «Полезно» — ${tally.helpful}, «Не подошло» — ${tally.unhelpful}. '
-          'Поправка ${signed(tally.adjustment)} даёт ${points(hypothesis.rankScore)} для сортировки. '
-          'Без отзывов место № ${hypothesis.basePosition}.',
-          style: body,
-        ),
-        if (current.helpful != tally.helpful ||
-            current.unhelpful != tally.unhelpful) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Сейчас «Полезно» — ${current.helpful}, «Не подошло» — ${current.unhelpful}. '
-            'При повторе для этой версии в той же ситуации поправка составит ${signed(current.adjustment)}.',
-            style: body.copyWith(color: context.accent),
-          ),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          'Веса заданы в приложении. Версия правила ${check.rule.version}, '
-          'каталога ${episode.result.catalogVersion}.',
-          style: detail,
-        ),
       ],
     );
   }
+}
+
+class _Cue extends StatelessWidget {
+  const _Cue(this.icon, this.text);
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2, right: 8),
+          child: Icon(icon, size: 18, color: context.accent),
+        ),
+        Expanded(child: Text(text, style: body)),
+      ],
+    ),
+  );
 }
 
 class _Citation extends StatefulWidget {
@@ -279,10 +286,7 @@ class _CitationState extends State<_Citation> {
           if (_openFailed)
             TextButton(onPressed: _open, child: const Text('Повторить')),
         ],
-        Text(
-          'Версия ${source.version} · Дата обращения ${source.accessed}',
-          style: detail,
-        ),
+        Text('Дата обращения ${source.accessed}', style: detail),
         for (final fact in widget.facts) ...[
           const SizedBox(height: 12),
           Text(fact.section, style: detail),
@@ -348,7 +352,7 @@ class ObservationDetails extends StatelessWidget {
         ),
       if (input.signals.length < catalog.signals.length) ...[
         const SizedBox(height: 12),
-        const Text('Для остальных признаков принято «Не видно».'),
+        const Text('Остальные признаки вы не отмечали.'),
       ],
     ]);
   }
@@ -370,19 +374,18 @@ class Exclusions extends StatelessWidget {
     return switch (check.decision) {
       Decision.contextMissing => 'Ситуация не выбрана.',
       Decision.otherContext =>
-        'Другая ситуация. Правило применимо при условии ${check.rule.contexts.map((id) => '«${catalog.contexts[id]}»').join(' или ')}.',
+        'Эта версия подходит для другой ситуации — ${check.rule.contexts.map((id) => '«${catalog.contexts[id]}»').join(' или ')}.',
       Decision.contradiction =>
         check.conflicts
             .map(
               (p) => p.role == Role.exclusion
-                  ? 'Противоречит наблюдению ${label(p.id)}.'
-                  : 'Отсутствует обязательный признак ${label(p.id)}.',
+                  ? 'С этой версией не согласуется ваш ответ ${label(p.id)}.'
+                  : 'Вы отметили, что этого не было — ${label(p.id)}.',
             )
             .join(' '),
       Decision.incomplete =>
-        'Не видно обязательных признаков — ${check.missing.where((p) => p.role == Role.mandatory).map((p) => label(p.id)).join(', ')}.',
-      Decision.belowThreshold =>
-        'Совпадение ${points(check.score!)} ниже порога $minimumScore.',
+        'Пока неизвестно, было ли такое поведение — ${check.missing.where((p) => p.role == Role.mandatory).map((p) => label(p.id)).join(', ')}.',
+      Decision.belowThreshold => 'Для этой версии не хватает наблюдений.',
       Decision.admitted => throw StateError('Версия допущена'),
     };
   }

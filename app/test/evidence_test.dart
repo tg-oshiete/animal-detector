@@ -55,11 +55,12 @@ Future<void> press(WidgetTester tester, Finder target) async {
 }
 
 void main() {
-  late Catalog dog, cat;
+  late Catalog dog, cat, rabbit;
   setUpAll(() async {
     final catalogs = await loadCatalogs((path) => File(path).readAsString());
     dog = catalogs[Species.dog]!;
     cat = catalogs[Species.cat]!;
+    rabbit = catalogs[Species.rabbit]!;
   });
 
   Episode calculate(
@@ -73,24 +74,78 @@ void main() {
     result: analyze(catalog, input, adaptation: adaptation),
   );
 
-  testWidgets('Вклады альтернативы отделяют отсутствие от пропуска', (
+  testWidgets('Объяснение отличает ответ «Нет» от неизвестного признака', (
     tester,
   ) async {
     final episode = calculate(cat, cat.examples['cat.result']!.input);
     await showDetails(tester, episode, index: 1);
-    expect(find.text('Обязательные признаки'), findsNothing);
+    expect(find.text('Что говорит в пользу этой версии'), findsNothing);
     await press(tester, find.text('Почему'));
+    expect(find.text('Что говорит в пользу этой версии'), findsOneWidget);
     expect(find.text(cat.contexts['cat.reunion']!), findsOneWidget);
     expect(find.text('Сама подходит к человеку'), findsOneWidget);
     expect(find.text('Трётся о человека'), findsOneWidget);
-    expect(find.text('2 / 2'), findsNWidgets(2));
-    expect(find.text('0 / 1'), findsNWidgets(2));
-    expect(find.text('Замечено'), findsNWidgets(2));
-    expect(find.text('Отсутствует'), findsOneWidget);
-    expect(find.text('Не видно'), findsOneWidget);
-    expect(find.textContaining('4 из 6'), findsOneWidget);
+    expect(find.text('Почему уверенность средняя'), findsOneWidget);
+    expect(find.textContaining('Вы ответили «Нет»'), findsOneWidget);
+    expect(
+      find.textContaining(cat.signals['cat.purr']!.question),
+      findsOneWidget,
+    );
+    expect(find.text(cat.signals['cat.purr']!.question), findsNothing);
+    expect(find.text('На что ещё обратить внимание'), findsOneWidget);
+    expect(find.text(cat.signals['cat.follows']!.question), findsOneWidget);
     expect(find.text('Хвост поднят вертикально'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('При полном совпадении не предлагает лишних уточнений', (
+    tester,
+  ) async {
+    final episode = calculate(cat, cat.examples['cat.result']!.input);
+    await showDetails(tester, episode);
+    await press(tester, find.text('Почему'));
+    expect(find.text('Почему уверенность высокая'), findsOneWidget);
+    expect(find.textContaining('все характерные признаки'), findsOneWidget);
+    expect(find.text('Хвост поднят вертикально'), findsOneWidget);
+    expect(find.text('На что ещё обратить внимание'), findsNothing);
+    expect(find.textContaining('Вы ответили «Нет»'), findsNothing);
+  });
+
+  testWidgets('Один признак объясняет среднюю уверенность', (tester) async {
+    final input = Observation(
+      species: Species.dog,
+      context: 'dog.sound',
+    ).answer('dog.bark', Presence.seen);
+    await showDetails(tester, calculate(dog, input));
+    await press(tester, find.text('Почему'));
+    expect(find.text('Лает'), findsOneWidget);
+    expect(find.textContaining('один признак'), findsOneWidget);
+    expect(find.text(dog.signals['dog.stiff']!.question), findsOneWidget);
+  });
+
+  testWidgets('Не предлагает уточнить несовместимое положение ушей', (
+    tester,
+  ) async {
+    final input = rabbit.examples['rabbit.stamp_sound']!.input.answer(
+      'rabbit.ears_flat',
+      Presence.seen,
+    );
+    final episode = calculate(rabbit, input);
+    final index = episode.result.ranked.indexWhere(
+      (h) => h.rule.id == 'rabbit.pause',
+    );
+    await showDetails(tester, episode, index: index);
+    await press(tester, find.text('Почему'));
+    expect(find.text('Почему уверенность высокая'), findsOneWidget);
+    expect(
+      find.textContaining(rabbit.signals['rabbit.ears_flat']!.label),
+      findsOneWidget,
+    );
+    expect(
+      find.text(rabbit.signals['rabbit.ears_forward']!.question),
+      findsNothing,
+    );
+    expect(find.text('На что ещё обратить внимание'), findsNothing);
   });
 
   testWidgets('При той же позе видно, какую версию исключила ситуация', (
@@ -105,19 +160,18 @@ void main() {
     );
     await showDetails(tester, changed);
     await press(tester, find.text('Почему'));
-    expect(find.text('Ситуация подходит'), findsOneWidget);
     expect(find.text(dog.contexts['dog.human_play']!), findsOneWidget);
     await press(tester, find.text('Почему не подошли другие версии'));
     expect(find.text(original.primary!.rule.title), findsOneWidget);
     expect(
       find.text(
-        'Другая ситуация. Правило применимо при условии «${dog.contexts['dog.pair_play']}».',
+        'Эта версия подходит для другой ситуации — «${dog.contexts['dog.pair_play']}».',
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets('Снимок сохраняет происхождение ввода и личную поправку', (
+  testWidgets('Разбор сохраняет правки и объясняет наблюдения без формул', (
     tester,
   ) async {
     final input = cat.examples['cat.close']!.input;
@@ -131,7 +185,17 @@ void main() {
     );
     await showDetails(tester, calculate(cat, edited, state));
     await press(tester, find.text('Почему'));
-    expect(find.textContaining('Поправка +2'), findsOneWidget);
+    for (final term in [
+      'Поправка',
+      'баллов',
+      'правил',
+      'каталога',
+      '÷',
+      ' / ',
+      'отзывы',
+    ]) {
+      expect(find.textContaining(term), findsNothing);
+    }
     await press(tester, find.text('Ваши наблюдения'));
     expect(find.textContaining('Замечено → Отсутствует'), findsOneWidget);
     expect(find.text('Пример · Замечено'), findsNWidgets(3));
@@ -154,9 +218,12 @@ void main() {
     }
     expect(find.textContaining(dog.contexts['dog.pair_play']!), findsOneWidget);
     await press(tester, find.textContaining('Остальные версии'));
-    expect(find.textContaining('Противоречит наблюдению'), findsNWidgets(2));
     expect(
-      find.textContaining('Отсутствует обязательный признак'),
+      find.textContaining('С этой версией не согласуется ваш ответ'),
+      findsNWidgets(2),
+    );
+    expect(
+      find.textContaining('Вы отметили, что этого не было'),
       findsOneWidget,
     );
     expect(find.text(rule.scope), findsOneWidget);
