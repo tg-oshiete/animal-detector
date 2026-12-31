@@ -105,8 +105,22 @@ void main() {
           await save(name);
         }
       }
+      await press(find.text('Позы собак'));
+      await save('poses');
+      await press(find.byType(CloseButton));
+      await press(find.text('Поза'));
+      await Scrollable.ensureVisible(
+        tester.element(find.byKey(const ValueKey('guide.dog.stiff'))),
+        alignment: .12,
+      );
+      await tester.pumpAndSettle();
+      await save('guide');
+      await press(find.byKey(const ValueKey('dog.stiff.seen')));
+      await press(find.byKey(const ValueKey('locked.dog.loose')));
+      await save('conflict');
+      await press(find.byType(CloseButton));
       for (final (species, example, name) in [
-        (Species.cat, 'cat.close', 'result'),
+        (Species.cat, 'cat.result', 'result'),
         (Species.rabbit, 'rabbit.refusal', 'clarification'),
       ]) {
         final catalog = catalogs[species]!;
