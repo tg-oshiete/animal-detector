@@ -37,6 +37,7 @@ enum CatPose {
   lounging,
   stalking,
   arch,
+  behindChair,
 }
 
 const _coat = Color(0xff9caabf);
@@ -47,6 +48,27 @@ const _ink = Sketch.outline;
 
 void drawCat(Sketch s, CatPose pose) {
   switch (pose) {
+    case CatPose.behindChair:
+      s.shadow();
+      s.path(
+        'M105 69 Q137 62 136 29 Q132 7 151 7 Q158 12 150 19 Q143 20 146 32 Q151 72 112 80Z',
+        _coat,
+      );
+      s.line(
+        'M138 28 L144 26 M138 37 L145 36 M136 46 L144 46',
+        color: _stripe,
+        width: 3,
+      );
+      s.path('M42 80 H56 L51 98 H43Z M104 80 H118 L116 98 H108Z', _ink);
+      s.path('M40 77 L35 35 Q33 20 51 18 H109 Q127 20 125 35 L120 77Z', _shade);
+      s.path(
+        'M31 49 Q25 35 38 36 Q53 35 53 57 H108 Q108 35 122 36 Q136 36 130 49 L124 78 Q123 87 111 87 H50 Q38 87 36 78Z',
+        const Color(0xff79bbc0),
+      );
+      s.line(
+        'M54 57 L51 70 H110 L108 57 M65 33 L70 38 M70 33 L65 38 M90 33 L95 38 M95 33 L90 38',
+        width: 1.55,
+      );
     case CatPose.greeting:
       s.at(-6, 9, () => _body(s, CatPose.highTail), scale: .9);
       s.arrow('M48 27 H86 M78 20 L86 27 78 34');

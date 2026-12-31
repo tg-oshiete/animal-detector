@@ -38,6 +38,8 @@ enum RabbitPose {
   lick,
   apart,
   watch,
+  alert,
+  upright,
   loaf,
 }
 
@@ -51,6 +53,8 @@ void drawRabbit(Sketch s, RabbitPose pose) {
     case RabbitPose.standing ||
         RabbitPose.tiptoe ||
         RabbitPose.paw ||
+        RabbitPose.upright ||
+        RabbitPose.alert ||
         RabbitPose.watch:
       _standing(s, pose);
     case RabbitPose.stare ||
@@ -118,19 +122,26 @@ void drawRabbit(Sketch s, RabbitPose pose) {
         scale: .49,
         mirror: true,
       );
-    case RabbitPose.groom || RabbitPose.together:
-      s.at(17, 21, () => _sitting(s, RabbitPose.sitting), scale: .7);
+    case RabbitPose.groom:
+      s.at(6, 24, () => _sitting(s, RabbitPose.sitting), scale: .67);
       s.at(
-        162,
-        27,
-        () => _sitting(s, RabbitPose.sitting),
-        scale: .7,
+        187,
+        35,
+        () => _long(s, RabbitPose.relaxed),
+        scale: .66,
         mirror: true,
       );
-      if (pose == RabbitPose.groom) {
-        s.oval(78, 66, 2.7, 5, Sketch.rose, border: 1.2);
-        s.arrow('M72 48 L80 57 M84 45 L86 55');
-      }
+      s.oval(100, 67, 2.7, 5, Sketch.rose, border: 1.2);
+      s.arrow('M111 45 L108 54 M121 51 L115 58');
+    case RabbitPose.together:
+      s.at(12, 21, () => _sitting(s, RabbitPose.sitting), scale: .62);
+      s.at(
+        169,
+        23,
+        () => _sitting(s, RabbitPose.sitting),
+        scale: .62,
+        mirror: true,
+      );
     case RabbitPose.circle || RabbitPose.leave:
       s.at(
         149,
@@ -278,6 +289,9 @@ void _standing(Sketch s, RabbitPose pose) {
     s.path('M75 81 L93 85 Q113 84 114 94 H75Z', _shadow);
     s.at(123, 30, () => _gaze(s), scale: .88, angle: -.28);
   }
+  if (pose == RabbitPose.alert) {
+    s.at(121, 34, () => _gaze(s), scale: .9, angle: -.13);
+  }
   s.oval(54, 79, 10, 10, _light, border: 2);
   s.path(
     toes
@@ -293,7 +307,8 @@ void _standing(Sketch s, RabbitPose pose) {
     width: 0,
   );
   s.line('M61 74 Q66 59 78 66 Q87 72 76 82', color: _shadow);
-  s.at(100, toes ? 34 : 40, () => _head(s, pose), scale: .73, angle: -.33);
+  final head = pose == RabbitPose.alert ? RabbitPose.forward : pose;
+  s.at(100, toes ? 34 : 40, () => _head(s, head), scale: .73, angle: -.33);
   s.path(
     paws
         ? 'M90 55 L128 48 Q140 50 129 56 L97 66'
@@ -302,7 +317,9 @@ void _standing(Sketch s, RabbitPose pose) {
   );
   if (paws) s.arrow('M133 36 L145 29 M139 48 L151 46');
   if (toes) s.arrow('M56 99 L63 88 M55 90 L63 88 65 96');
-  if (!toes && !paws) s.arrow('M65 103 H104');
+  if (pose == RabbitPose.watch || pose == RabbitPose.standing) {
+    s.arrow('M65 103 H104');
+  }
 }
 
 void _long(Sketch s, RabbitPose pose) {

@@ -34,6 +34,7 @@ enum DogPose {
   approach,
   away,
   drool,
+  howl,
 }
 
 const _coat = Color(0xffe9ad67);
@@ -55,6 +56,13 @@ void drawDog(Sketch s, DogPose pose) {
         DogPose.lick ||
         DogPose.yawn:
       s.at(88, 47, () => _head(s, pose), scale: 2.45);
+    case DogPose.howl:
+      s.path('M36 98 Q49 74 53 51 L91 39 Q95 70 122 98', _coat);
+      s.line('M42 67 Q71 83 105 67', color: Sketch.accent, width: 7);
+      s.at(74, 48, () => _head(s, pose), angle: -.73, scale: 1.65);
+      s.arrow(
+        'M122 22 Q130 23 132 32 M128 12 Q141 15 144 28 M135 4 Q151 8 155 23',
+      );
     case DogPose.drool:
       s.at(80, 40, () => _head(s, DogPose.softEyes), scale: 2);
       s.path('M115 65 Q99 87 115 89 Q130 87 115 65Z', const Color(0xff84d7ec));
@@ -148,7 +156,10 @@ void _head(Sketch s, DogPose pose) {
     s.path('M-8 -12 Q-20 -15 -22 2 L-22 8 Q-20 15 -13 13 Q-7 11 -7 -5', _dark);
     s.line('M-18 7 Q-19 -2 -14 -7', color: _shade);
   }
-  if (pose == DogPose.eyesClosed || yawn || pose == DogPose.belly) {
+  if (pose == DogPose.eyesClosed ||
+      pose == DogPose.howl ||
+      yawn ||
+      pose == DogPose.belly) {
     s.line('M-1 -2 Q3 2 7 -2');
   } else {
     final fixed = pose == DogPose.stare || pose == DogPose.stiff || teeth;
@@ -165,7 +176,9 @@ void _head(Sketch s, DogPose pose) {
     s.oval(fixed ? 5 : 3, -2, 2.65, 3, _ink);
     s.oval(fixed ? 5.8 : 3.6, -3.15, .85, .85, Colors.white);
   }
-  if (yawn) {
+  if (pose == DogPose.howl) {
+    s.path('M9 10 L24 6 Q17 17 10 15Z', _dark, width: 1.25);
+  } else if (yawn) {
     s.path('M5 8 Q10 3 22 7 L16 18 Q9 24 6 13Z', _dark);
     s.path('M8 16 Q11 11 16 15 Q13 22 8 16Z', Sketch.rose, width: 0);
   } else if (teeth) {
