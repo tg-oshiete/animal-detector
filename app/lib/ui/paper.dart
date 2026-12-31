@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../domain/adaptation.dart' show Rating;
 import '../domain/observation.dart';
 
 const paper = Color(0xfff8f7f2);
@@ -132,6 +133,10 @@ String points(num number) => number
     .replaceFirst(RegExp(r'\.?0{1,2}$'), '')
     .replaceFirst('.', ',');
 String signed(int value) => value > 0 ? '+$value' : '$value';
+String ratingText(Rating rating) => switch (rating) {
+  Rating.helpful => 'Полезно',
+  Rating.unhelpful => 'Не подошло',
+};
 String presenceLabel(Presence value) => switch (value) {
   Presence.seen => 'Замечено',
   Presence.absent => 'Отсутствует',
@@ -184,31 +189,60 @@ class ActionButton extends StatelessWidget {
   );
 }
 
-/// Keep the same reading width on tablets and on very large displays.
-class PageBody extends StatelessWidget {
-  const PageBody({super.key, required this.child, this.maxWidth = 640});
+/// Only the content scrolls. The header and main action stay visible.
+class NotebookPage extends StatelessWidget {
+  const NotebookPage({
+    super.key,
+    required this.bar,
+    required this.saving,
+    required this.child,
+    this.maxWidth = 640,
+    this.bottomAction,
+  });
+
+  final Bar bar;
+  final bool saving;
   final Widget child;
   final double maxWidth;
+  final Widget? bottomAction;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
+  Widget build(BuildContext context) {
+    final compact = shortPage(context);
+    final padding = EdgeInsets.fromLTRB(
       inset(context),
-      shortPage(context)
+      compact
           ? 12
           : wide(context)
           ? 42
           : 20,
       inset(context),
-      shortPage(context) ? 12 : 32,
-    ),
-    child: Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: child,
+      compact ? 12 : 32,
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            bar,
+            if (saving)
+              const LinearProgressIndicator(semanticsLabel: 'Сохранение'),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: padding,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxWidth),
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+            if (bottomAction != null) BottomAction(bottomAction!),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class Bar extends StatelessWidget {

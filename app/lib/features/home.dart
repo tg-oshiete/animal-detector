@@ -9,6 +9,7 @@ import 'archive.dart';
 import 'journal.dart';
 import 'pickers.dart';
 import 'result.dart';
+import 'save_dialog.dart';
 
 class NotebookHome extends StatefulWidget {
   const NotebookHome({super.key, required this.journal});
@@ -72,23 +73,31 @@ class _NotebookHomeState extends State<NotebookHome> {
     final route = ModalRoute.of(screen)!;
     final initialDraft = draft;
     final episode = journal.compute(value);
-    final saved = await journal.save(screen, journal.book.add(episode));
+    final saved = await journal.saveWithRetry(
+      screen,
+      journal.book.add(episode),
+    );
     // Saving may finish after a draft edit or during a route's exit animation.
     if (!saved || !mounted || !screen.mounted || !route.isCurrent) return;
     if (!identical(initialDraft, draft)) return;
     _open(episode, replace: replace);
   }
 
-  void _archive(bool settings) {
+  void _history() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ArchivePage(
+        builder: (_) => HistoryPage(
           journal: journal,
-          settings: settings,
           onOpen: (e) => _open(e, archived: true),
           onRepeat: (screen, input) => _calculate(screen, input),
         ),
       ),
+    );
+  }
+
+  void _settings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => SettingsPage(journal: journal)),
     );
   }
 
@@ -104,7 +113,7 @@ class _NotebookHomeState extends State<NotebookHome> {
       final selected = draft.signals.keys.where(
         (id) => draft.presence(id) != Presence.unknown,
       );
-      final hasValues = selected.isNotEmpty || draft.context != null;
+      final hasValues = draft.signals.isNotEmpty || draft.context != null;
       final action = ActionButton(
         'Разобрать',
         journal.saving ? null : () => _calculate(context, draft),
@@ -215,44 +224,32 @@ class _NotebookHomeState extends State<NotebookHome> {
             ),
         ],
       );
-      return Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Bar(
-                onHistory: () => _archive(false),
-                onSettings: () => _archive(true),
+      return NotebookPage(
+        bar: Bar(onHistory: _history, onSettings: _settings),
+        saving: journal.saving,
+        maxWidth: split ? 1032 : 590,
+        bottomAction: split ? null : action,
+        child: split
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 46, child: left),
+                  SizedBox(
+                    width: (MediaQuery.sizeOf(context).width * .065).clamp(
+                      48,
+                      88,
+                    ),
+                  ),
+                  Expanded(flex: 54, child: form),
+                ],
+              )
+            : Column(
+                children: [
+                  left,
+                  SizedBox(height: compact ? 2 : 8),
+                  form,
+                ],
               ),
-              if (journal.saving)
-                const LinearProgressIndicator(semanticsLabel: 'Сохранение'),
-              Expanded(
-                child: PageBody(
-                  maxWidth: split ? 1032 : 590,
-                  child: split
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(flex: 46, child: left),
-                            SizedBox(
-                              width: (MediaQuery.sizeOf(context).width * .065)
-                                  .clamp(48, 88),
-                            ),
-                            Expanded(flex: 54, child: form),
-                          ],
-                        )
-                      : Column(
-                          children: [
-                            left,
-                            SizedBox(height: compact ? 2 : 8),
-                            form,
-                          ],
-                        ),
-                ),
-              ),
-              if (!split) BottomAction(action),
-            ],
-          ),
-        ),
       );
     },
   );

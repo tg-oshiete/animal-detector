@@ -159,6 +159,22 @@ void main() {
     expect(store.attempts, isEmpty);
   });
 
+  testWidgets('Можно очистить исходный ответ после правки на «Не видно»', (
+    tester,
+  ) async {
+    final store = _Store();
+    await launch(tester, store);
+    for (final choice in [Presence.seen, Presence.unknown]) {
+      await _press(tester, find.text('Поза'));
+      await _press(tester, find.byKey(ValueKey('dog.bow.${choice.name}')));
+      await _press(tester, find.text('Готово'));
+    }
+    expect(find.text('Не видно'), findsNWidgets(5));
+    await _press(tester, find.text('Очистить'));
+    expect(find.text('Очистить'), findsNothing);
+    expect(store.attempts, isEmpty);
+  });
+
   testWidgets('Поздняя запись не открывает ответ после смены вида', (
     tester,
   ) async {
@@ -201,6 +217,45 @@ void main() {
     expect(find.text('Разбор'), findsNothing);
     expect(find.text(dog.contexts['dog.pair_play']!), findsOneWidget);
     expect(find.text('Разобрать'), findsOneWidget);
+  });
+
+  testWidgets('Ошибка записи на предыдущем экране не блокирует историю', (
+    tester,
+  ) async {
+    final store = _Store()
+      ..failWrite = true
+      ..pendingWrite = Completer<void>();
+    await launch(tester, store);
+    await _press(tester, find.text('Выбрать пример'));
+    await _press(tester, find.text(dog.examples['dog.result']!.title));
+    await tester.tap(find.text('Разобрать'));
+    await tester.pump();
+    await tester.tap(find.text('История'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    store.pendingWrite!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('История пуста'), findsOneWidget);
+    expect(find.text('Не удалось сохранить изменения'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(store.attempts, hasLength(1));
+  });
+
+  testWidgets('Завершение записи после закрытия приложения безопасно', (
+    tester,
+  ) async {
+    final store = _Store()..pendingWrite = Completer<void>();
+    await launch(tester, store);
+    await _press(tester, find.text('Выбрать пример'));
+    await _press(tester, find.text(dog.examples['dog.result']!.title));
+    await tester.tap(find.text('Разобрать'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    store.pendingWrite!.complete();
+    await tester.pumpAndSettle();
+    expect(store.saved.episodes, hasLength(1));
+    expect(tester.takeException(), isNull);
   });
 
   test('Контраст текста на основных фонах не ниже 4,5 к 1', () {

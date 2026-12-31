@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../data/notebook.dart';
-import '../domain/adaptation.dart';
 import '../domain/observation.dart';
 import '../ui/paper.dart';
 import 'journal.dart';
+import 'save_dialog.dart';
 
-class ArchivePage extends StatelessWidget {
-  const ArchivePage({
+class HistoryPage extends StatelessWidget {
+  const HistoryPage({
     super.key,
     required this.journal,
-    required this.settings,
     required this.onOpen,
     required this.onRepeat,
   });
+
   final Journal journal;
-  final bool settings;
   final ValueChanged<Episode> onOpen;
   final void Function(BuildContext, Observation) onRepeat;
 
@@ -23,107 +22,46 @@ class ArchivePage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: journal,
     builder: (context, _) {
-      final book = journal.book;
-      return Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Bar(title: settings ? 'Настройки' : 'История'),
-              if (journal.saving)
-                const LinearProgressIndicator(semanticsLabel: 'Сохранение'),
-              Expanded(
-                child: PageBody(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: settings
-                        ? [
-                            const Text('Отзывы и поправки', style: heading),
-                            const SizedBox(height: 12),
-                            const Text(
-                              '«Полезно» добавляет 2 балла, «Не подошло» вычитает 2. Повторная оценка заменяет предыдущую. Поправка от −6 до +6 влияет только на порядок версий для того же вида в той же ситуации.',
-                              style: body,
-                            ),
-                            const SizedBox(height: 24),
-                            const Text('Данные на устройстве', style: section),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Разборы и отзывы хранятся локально. Их можно удалить по отдельности.',
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 16,
-                              runSpacing: 10,
-                              children: [
-                                OutlinedButton(
-                                  onPressed:
-                                      journal.saving || book.changes.isEmpty
-                                      ? null
-                                      : () => _confirm(context, history: false),
-                                  child: const Text('Сбросить поправки'),
-                                ),
-                                OutlinedButton(
-                                  onPressed:
-                                      journal.saving || book.episodes.isEmpty
-                                      ? null
-                                      : () => _confirm(context, history: true),
-                                  child: const Text('Удалить историю'),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 32),
-                            const Text('Журнал поправок', style: section),
-                            const SizedBox(height: 12),
-                            if (book.changes.isEmpty)
-                              const Text(
-                                'Пока нет отзывов. Оцените любую версию в разборе.',
-                                style: body,
-                              ),
-                            for (final change in book.changes)
-                              _adjustment(change),
-                          ]
-                        : [
-                            if (book.episodes.isEmpty) ...[
-                              const SizedBox(height: 60),
-                              const Icon(
-                                Icons.history_rounded,
-                                size: 54,
-                                color: pine,
-                              ),
-                              const SizedBox(height: 20),
-                              const Text(
-                                'История пуста',
-                                style: heading,
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'Здесь появятся завершённые разборы.',
-                                style: body,
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 18),
-                              Center(
-                                child: TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: const Text('К наблюдениям'),
-                                ),
-                              ),
-                            ] else ...[
-                              const Text('Сохранённые разборы', style: heading),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'Откройте запись, чтобы увидеть исходные оценки. «Повторить» создаст новый разбор с учётом отзывов.',
-                                style: body,
-                              ),
-                              const SizedBox(height: 24),
-                              for (final e in book.episodes) _entry(context, e),
-                            ],
-                          ],
-                  ),
+      final episodes = journal.book.episodes;
+      return NotebookPage(
+        bar: const Bar(title: 'История'),
+        saving: journal.saving,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (episodes.isEmpty) ...[
+              const SizedBox(height: 60),
+              const Icon(Icons.history_rounded, size: 54, color: pine),
+              const SizedBox(height: 20),
+              const Text(
+                'История пуста',
+                style: heading,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Здесь появятся завершённые разборы.',
+                style: body,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 18),
+              Center(
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('К наблюдениям'),
                 ),
               ),
+            ] else ...[
+              const Text('Сохранённые разборы', style: heading),
+              const SizedBox(height: 10),
+              const Text(
+                'Откройте запись, чтобы увидеть исходные оценки. «Повторить» создаст новый разбор с учётом отзывов.',
+                style: body,
+              ),
+              const SizedBox(height: 24),
+              for (final episode in episodes) _entry(context, episode),
             ],
-          ),
+          ],
         ),
       );
     },
@@ -181,13 +119,76 @@ class ArchivePage extends StatelessWidget {
       ],
     );
   }
+}
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key, required this.journal});
+
+  final Journal journal;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: journal,
+    builder: (context, _) {
+      final book = journal.book;
+      return NotebookPage(
+        bar: const Bar(title: 'Настройки'),
+        saving: journal.saving,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Отзывы и поправки', style: heading),
+            const SizedBox(height: 12),
+            const Text(
+              '«Полезно» добавляет 2 балла, «Не подошло» вычитает 2. Повторная оценка заменяет предыдущую. Поправка от −6 до +6 влияет только на порядок версий для того же вида в той же ситуации.',
+              style: body,
+            ),
+            const SizedBox(height: 24),
+            const Text('Данные на устройстве', style: section),
+            const SizedBox(height: 8),
+            const Text(
+              'Разборы и отзывы хранятся локально. Их можно удалить по отдельности.',
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 16,
+              runSpacing: 10,
+              children: [
+                OutlinedButton(
+                  onPressed: journal.saving || book.changes.isEmpty
+                      ? null
+                      : () => _confirm(context, history: false),
+                  child: const Text('Сбросить поправки'),
+                ),
+                OutlinedButton(
+                  onPressed: journal.saving || book.episodes.isEmpty
+                      ? null
+                      : () => _confirm(context, history: true),
+                  child: const Text('Удалить историю'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 32),
+            const Text('Журнал поправок', style: section),
+            const SizedBox(height: 12),
+            if (book.changes.isEmpty)
+              const Text(
+                'Пока нет отзывов. Оцените любую версию в разборе.',
+                style: body,
+              ),
+            for (final change in book.changes) _adjustment(change),
+          ],
+        ),
+      );
+    },
+  );
 
   Widget _adjustment(Adjustment change) {
-    final why = ratingText(change.vote.rating == Rating.helpful);
+    final why = ratingText(change.vote.rating);
     final old = change.previous;
     final reason = old == null
         ? '«$why»'
-        : '«$why» вместо «${ratingText(old == Rating.helpful)}»';
+        : '«$why» вместо «${ratingText(old)}»';
     final animal = journal.catalogs[change.vote.key.species]!.label;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,7 +234,7 @@ class ArchivePage extends StatelessWidget {
       ),
     );
     if (yes == true && context.mounted) {
-      final saved = await journal.save(
+      final saved = await journal.saveWithRetry(
         context,
         history ? journal.book.clearHistory() : journal.book.reset(),
       );

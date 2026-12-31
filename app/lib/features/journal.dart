@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../data/notebook.dart';
 import '../domain/analysis.dart';
@@ -19,7 +19,14 @@ class Journal extends ChangeNotifier {
   Notebook get book => _book;
   bool _saving = false;
   bool get saving => _saving;
+  bool _disposed = false;
   final _random = Random.secure();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Episode compute(Observation input) {
     final catalog = catalogs[input.species]!;
@@ -44,48 +51,29 @@ class Journal extends ChangeNotifier {
     return input;
   }
 
-  Future<bool> save(BuildContext context, Notebook next) async {
-    if (_saving) return false;
+  /// Keep the same snapshot and block concurrent writes while awaiting retry.
+  Future<bool> save(
+    Notebook next, {
+    required Future<bool> Function() shouldRetry,
+  }) async {
+    if (_saving || _disposed) return false;
     if (identical(next, book)) return true;
     _saving = true;
     notifyListeners();
     try {
-      while (context.mounted) {
+      while (!_disposed) {
         try {
           await _store.write(next);
           _book = next;
           return true;
         } catch (_) {
-          if (!context.mounted) return false;
-          final retry = await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              scrollable: true,
-              title: const Text('Не удалось сохранить изменения'),
-              content: const Text(
-                'Проверьте свободное место и доступ к хранилищу. Если история изменилась в другой вкладке, откройте приложение заново.',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Отмена'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Повторить'),
-                ),
-              ],
-            ),
-          );
-          if (retry != true) return false;
+          if (_disposed || !await shouldRetry()) return false;
         }
       }
       return false;
     } finally {
       _saving = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 }
-
-String ratingText(bool helpful) => helpful ? 'Полезно' : 'Не подошло';

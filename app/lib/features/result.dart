@@ -8,6 +8,7 @@ import '../ui/animal.dart';
 import '../ui/paper.dart';
 import 'evidence.dart';
 import 'journal.dart';
+import 'save_dialog.dart';
 
 class ResultPage extends StatelessWidget {
   const ResultPage({
@@ -121,44 +122,29 @@ class ResultPage extends StatelessWidget {
           Exclusions(episode: episode),
         ],
       );
-      return Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Bar(
-                title: question != null
-                    ? 'Нужно уточнение'
-                    : archived
-                    ? 'Сохранённый разбор'
-                    : 'Разбор',
-              ),
-              if (journal.saving)
-                const LinearProgressIndicator(semanticsLabel: 'Сохранение'),
-              Expanded(
-                child: PageBody(
-                  maxWidth: split ? 1032 : 590,
-                  child: split
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(flex: 46, child: overview),
-                            const SizedBox(width: 68),
-                            Expanded(flex: 54, child: explanation),
-                          ],
-                        )
-                      : Column(
-                          children: [
-                            overview,
-                            const SizedBox(height: 12),
-                            explanation,
-                          ],
-                        ),
-                ),
-              ),
-              if (!split) BottomAction(actions),
-            ],
-          ),
+      return NotebookPage(
+        bar: Bar(
+          title: question != null
+              ? 'Нужно уточнение'
+              : archived
+              ? 'Сохранённый разбор'
+              : 'Разбор',
         ),
+        saving: journal.saving,
+        maxWidth: split ? 1032 : 590,
+        bottomAction: split ? null : actions,
+        child: split
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 46, child: overview),
+                  const SizedBox(width: 68),
+                  Expanded(flex: 54, child: explanation),
+                ],
+              )
+            : Column(
+                children: [overview, const SizedBox(height: 12), explanation],
+              ),
       );
     },
   );
@@ -248,10 +234,7 @@ class _Reasons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = journal.book.adaptation;
-    final choice = current.votes
-        .where((v) => v.episode == episode.id && v.key == item.key)
-        .firstOrNull
-        ?.rating;
+    final choice = current.ratingFor(episode.id, item.key);
     final adjustment = current.tally(item.key).adjustment;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -274,7 +257,7 @@ class _Reasons extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: journal.saving
                       ? null
-                      : () => journal.save(
+                      : () => journal.saveWithRetry(
                           context,
                           journal.book.rate(episode, item, rating),
                         ),
@@ -289,7 +272,7 @@ class _Reasons extends StatelessWidget {
                         : Icons.thumb_down_outlined,
                     size: 18,
                   ),
-                  label: Text(ratingText(rating == Rating.helpful)),
+                  label: Text(ratingText(rating)),
                 ),
               ),
           ],
