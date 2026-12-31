@@ -53,6 +53,19 @@ void main() {
     expect(versions.map((v) => v.score).toSet(), hasLength(1));
   });
 
+  test('Круги у ног допускают разные объяснения в зависимости от ситуации', () {
+    final catalog = catalogs[Species.rabbit]!;
+    final input = catalog.examples['rabbit.dinner']!.input;
+    final meal = analyze(catalog, input);
+    final food = meal.ranked.singleWhere(
+      (h) => h.rule.id == 'rabbit.expect_food',
+    );
+    expect(food.rule.facts.map((f) => f.id), contains('rabbit.circling_food'));
+    expect(meal.ranked.map((h) => h.rule.id), contains('rabbit.courtship'));
+    final atHome = analyze(catalog, input.withContext('rabbit.home'));
+    expect(atHome.ranked.map((h) => h.rule.id), ['rabbit.courtship']);
+  });
+
   for (final species in Species.values) {
     group(species.name, () {
       test('Правила используют все ситуации, признаки и факты', () {

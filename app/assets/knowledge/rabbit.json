@@ -1,6 +1,6 @@
 {
   "species": "rabbit",
-  "version": 5,
+  "version": 6,
   "label": "Кролик",
   "exclusive": [
     ["rabbit.reared", "rabbit.crouched", "rabbit.stretched"],
@@ -424,11 +424,11 @@
     },
     {
       "id": "rabbit.rabbit_org",
-      "author": "Rabbit.org Foundation",
+      "author": "Marinell Harriman",
       "title": "Rabbitspeake",
       "url": "https://rabbit.org/behavior/rabbitspeake/",
       "accessed": "2026-12-31",
-      "version": 1,
+      "version": 2,
       "facts": [
         {
           "id": "rabbit.nose_contact",
@@ -448,12 +448,27 @@
       ]
     },
     {
+      "id": "rabbit.cottontails",
+      "author": "Cottontails",
+      "title": "Why does my rabbit…?",
+      "url": "https://bunny.org.uk/why-does-my-rabbit/",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.circling_food",
+          "section": "Run around my feet, Honk",
+          "summary": "Кролик может кружить у ног, когда ждёт корм или просит ласки. Круги и тихое гудение встречаются и при ухаживании."
+        }
+      ]
+    },
+    {
       "id": "rabbit.hoffman",
       "author": "Hoffman et al. · Behavioural Brain Research, 2010",
       "title": "Scent marking by the male domestic rabbit (Oryctolagus cuniculus) is stimulated by an object’s novelty and its specific visual or tactile characteristics",
-      "url": "https://www.sciencedirect.com/science/article/pii/S0166432809006299",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19857527/",
       "accessed": "2026-12-31",
-      "version": 1,
+      "version": 2,
       "facts": [
         {
           "id": "rabbit.new_object",
@@ -653,10 +668,10 @@
     },
     {
       "id": "rabbit.expect_food",
-      "version": 2,
+      "version": 3,
       "title": "Может ожидать корм",
       "scope": "Тихое гудение во время раздачи корма иногда сопровождает просьбу о еде. Если кролик бежит кругами у ног, возможны и другие объяснения.",
-      "facts": ["rabbit.soft_calls", "rabbit.nose_contact", "rabbit.circling"],
+      "facts": ["rabbit.soft_calls", "rabbit.circling_food", "rabbit.nose_contact", "rabbit.circling"],
       "contexts": ["rabbit.food"],
       "required": { "rabbit.honk": 4 },
       "optional": { "rabbit.circle": 2, "rabbit.nudge": 1 },

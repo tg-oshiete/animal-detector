@@ -94,6 +94,29 @@ class _Explanation extends StatelessWidget {
   final Episode episode;
   final Hypothesis hypothesis;
 
+  String? _feedback() {
+    final result = episode.result;
+    if (!result.reordered) return null;
+    final place = hypothesis.basePosition;
+    if (result.ranked[place - 1] == hypothesis) return null;
+    final original = 'Без отзывов эта версия была бы на $place-м месте.';
+    final votes = hypothesis.tally;
+    if (votes.adjustment == 0) {
+      return '$original На порядок повлияли ваши отзывы о других версиях.';
+    }
+
+    String times(int n) {
+      final few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
+      return few ? '$n раза' : '$n раз';
+    }
+
+    final choices = [
+      if (votes.helpful > 0) '«Полезно» ${times(votes.helpful)}',
+      if (votes.unhelpful > 0) '«Не подошло» ${times(votes.unhelpful)}',
+    ];
+    return '$original В прошлых разборах этой ситуации вы выбрали для неё ${choices.join(' и ')}.';
+  }
+
   String _confidence(int seen, bool complete) {
     if (hypothesis.confidence == Confidence.high) {
       return complete
@@ -153,6 +176,8 @@ class _Explanation extends StatelessWidget {
           _confidence(seen.length, differences.isEmpty && unknown.isEmpty),
           style: body,
         ),
+        if (_feedback() case final explanation?)
+          _Cue(Icons.history_rounded, explanation),
         for (final difference in differences)
           _Cue(Icons.remove_rounded, difference),
         if (unknown.isNotEmpty) ...[

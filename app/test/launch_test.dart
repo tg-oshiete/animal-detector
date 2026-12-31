@@ -556,6 +556,10 @@ void main() {
       expect(adjusted.primary!.rule.id, second);
       expect(adjusted.primary!.score, initial.alternatives.single.score);
       expect(adjusted.primary!.tally.adjustment, 2);
+      final previousVote = find.textContaining('«Полезно» 1 раз');
+      await _press(tester, find.text('Почему').first);
+      expect(previousVote, findsOneWidget);
+      expect(find.textContaining('на 2-м месте'), findsOneWidget);
 
       await _press(tester, find.byType(BackButton));
       await _press(tester, find.byType(BackButton));
@@ -570,12 +574,49 @@ void main() {
       expect(store.saved.episodes, hasLength(2));
       await _press(tester, find.byType(BackButton));
       await _press(tester, find.text('История'));
+      await _press(tester, find.text(adjusted.primary!.rule.title));
+      await _press(tester, find.text('Почему').first);
+      expect(previousVote, findsOneWidget);
+      await _press(tester, find.byType(BackButton));
       await _press(tester, find.text('Повторить').first);
+      await _press(tester, find.text('Почему').first);
+      expect(previousVote, findsNothing);
       expect(store.saved.episodes.first.result.primary!.rule.id, first);
       expect(store.saved.episodes[1].result.primary!.rule.id, second);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('Отзыв об одной версии объясняет смену места у другой', (
+    tester,
+  ) async {
+    final store = _Store();
+    final input = cat.examples['cat.close']!.input;
+    final result = analyze(cat, input);
+    final ratings = [Rating.helpful, Rating.unhelpful, Rating.unhelpful];
+    for (final (i, rating) in ratings.indexed) {
+      final episode = Episode(
+        id: 'cat-$i',
+        date: DateTime.utc(2025, 1, i + 1),
+        catalog: cat,
+        result: result,
+      );
+      store.saved = store.saved
+          .add(episode)
+          .rate(episode, result.primary!, rating);
+    }
+
+    await launch(tester, store, size: const Size(390, 844));
+    await _press(tester, find.byTooltip('История'));
+    await _press(tester, find.text('Повторить').first);
+    await _press(tester, find.text('Почему').first);
+    expect(find.textContaining('отзывы о других версиях'), findsOneWidget);
+    await _press(tester, find.text('Почему').last);
+    expect(
+      find.textContaining('«Полезно» 1 раз и «Не подошло» 2 раза'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('Три близкие версии можно сравнить в сохранённом разборе', (
     tester,

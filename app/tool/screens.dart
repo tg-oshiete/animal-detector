@@ -122,6 +122,11 @@ void main() {
         await press(find.text('Разобрать'));
         await save(name);
         if (species == Species.cat) {
+          await press(find.byType(BackButton));
+          await press(find.text('Позы и примеры'));
+          await press(find.text(catalog.examples['cat.close']!.title));
+          await press(find.text('Заменить'));
+          await press(find.text('Разобрать'));
           await press(find.text('Почему').first);
           await Scrollable.ensureVisible(
             tester.element(find.text('Почему').first),
@@ -129,11 +134,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           await save('why');
-          await press(find.byType(BackButton));
-          await press(find.text('Позы и примеры'));
-          await press(find.text(catalog.examples['cat.close']!.title));
-          await press(find.text('Заменить'));
-          await press(find.text('Разобрать'));
+          await press(find.text('Почему').first);
           await press(find.text('Полезно').last);
           await Scrollable.ensureVisible(
             tester.element(find.text('Подошла эта трактовка?').first),
@@ -141,6 +142,15 @@ void main() {
           );
           await tester.pumpAndSettle();
           await save('feedback');
+          await press(find.byType(BackButton));
+          await press(find.text('Разобрать'));
+          await press(find.text('Почему').first);
+          await Scrollable.ensureVisible(
+            tester.element(find.textContaining('Без отзывов эта версия')),
+            alignment: size.width > 880 ? .8 : .58,
+          );
+          await tester.pumpAndSettle();
+          await save('reordered');
         }
         await press(find.byType(BackButton));
       }
