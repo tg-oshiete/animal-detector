@@ -125,6 +125,12 @@ void main() {
       ]) {
         final catalog = catalogs[species]!;
         await press(find.text(catalog.label));
+        await save('form-${species.name}');
+        await press(
+          find.text(species == Species.cat ? 'Позы кошек' : 'Позы кроликов'),
+        );
+        await save('poses-${species.name}');
+        await press(find.byType(CloseButton));
         await press(find.text(size.width > 880 ? 'Выбрать пример' : 'Примеры'));
         await press(find.text(catalog.examples[example]!.title));
         await press(find.text('Разобрать'));
