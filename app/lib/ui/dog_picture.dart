@@ -8,6 +8,7 @@ enum DogPose {
   stiff,
   retreat,
   belly,
+  bellyResting,
   sniff,
   block,
   bounce,
@@ -116,8 +117,8 @@ void drawDog(Sketch s, DogPose pose) {
       s.line('M163 32 V88 H149 Q145 96 153 96 H171 V32');
     default:
       s.shadow();
-      if (pose == DogPose.belly) {
-        _belly(s);
+      if (pose == DogPose.belly || pose == DogPose.bellyResting) {
+        _belly(s, eyesClosed: pose == DogPose.bellyResting);
       } else if (pose == DogPose.retreat) {
         _retreat(s);
       } else {
@@ -156,10 +157,7 @@ void _head(Sketch s, DogPose pose) {
     s.path('M-8 -12 Q-20 -15 -22 2 L-22 8 Q-20 15 -13 13 Q-7 11 -7 -5', _dark);
     s.line('M-18 7 Q-19 -2 -14 -7', color: _shade);
   }
-  if (pose == DogPose.eyesClosed ||
-      pose == DogPose.howl ||
-      yawn ||
-      pose == DogPose.belly) {
+  if (pose == DogPose.eyesClosed || pose == DogPose.howl || yawn) {
     s.line('M-1 -2 Q3 2 7 -2');
   } else {
     final fixed = pose == DogPose.stare || pose == DogPose.stiff || teeth;
@@ -323,16 +321,46 @@ void _retreat(Sketch s) {
   s.arrow('M82 28 H42 M50 20 L42 28 50 36');
 }
 
-void _belly(Sketch s) {
+void _belly(Sketch s, {required bool eyesClosed}) {
   s.path('M56 77 Q34 75 9 89 Q5 96 15 94 L60 88Z', _coat);
   s.path('M59 70 L39 50 L49 35 Q44 25 36 32 L23 54 L48 81Z', _shade);
   s.path('M99 66 L92 43 Q101 29 107 41 L116 71Z', _shade);
+  // The neck and crown rest on the same baseline as the back.
   s.path(
-    'M39 79 Q36 63 53 53 L46 38 Q45 28 55 32 L70 54 Q82 63 98 58 L107 39 Q116 34 119 42 L113 65 L134 74 L135 92 Q119 98 85 95 Q41 98 39 79Z',
+    'M39 79 Q36 63 53 53 L46 38 Q45 28 55 32 L70 54 Q82 63 98 58 '
+    'L107 39 Q116 34 119 42 L113 65 Q120 70 130 69 Q135 67 141 66 '
+    'Q148 56 160 60 Q168 63 166 70 L158 77 Q158 93 144 96 '
+    'Q136 97 126 94 Q116 96 85 95 Q41 98 39 79Z',
     _coat,
   );
   s.path('M59 56 Q80 67 98 60 L118 71 Q89 84 60 68Z', _white, width: 0);
   s.line('M64 72 L53 55 M108 73 L113 63', color: _shade);
-  s.line('M124 72 L122 92', width: 5, color: Sketch.accent);
-  s.at(142, 78, () => _head(s, DogPose.belly), angle: -.58);
+  s.line('M122 70 Q118 82 122 93', width: 5, color: Sketch.accent);
+
+  // The chin faces the paws, while the near ear spreads along the floor.
+  s.path(
+    'M133 69 Q139 68 142 67 Q149 57 160 61 L165 69 L157 77 Q157 87 150 91 '
+    'Q154 83 150 77 Q146 72 133 69Z',
+    _white,
+    width: 0,
+  );
+  s.line('M143 70 Q149 65 159 64', width: 1.65);
+  s.path(
+    'M159 68 Q162 62 166 65 Q170 69 164 72 Q161 73 159 68Z',
+    _ink,
+    width: 1,
+  );
+  s.oval(164.8, 67, 1, .6, Colors.white);
+  if (eyesClosed) {
+    s.line('M141 81 Q144 76 149 78');
+  } else {
+    s.oval(145, 80, 2.65, 3, _ink);
+    s.oval(145.8, 78.9, .85, .85, Colors.white);
+  }
+  s.path(
+    'M137 83 Q132 80 125 86 Q117 90 114 92 Q111 97 119 97 '
+    'L133 97 Q142 97 141 90 Q141 86 137 83Z',
+    _dark,
+  );
+  s.line('M122 93 Q129 89 135 89', color: _shade);
 }

@@ -39,7 +39,7 @@ class ExamplePicture extends StatelessWidget {
       s.arrow('M38 81 Q5 62 25 31 M15 35 L25 31 27 43');
     }),
     'dog.cowering' => const Illustration(DogPose.retreat, drawDog),
-    'dog.belly' => const Illustration(DogPose.belly, drawDog),
+    'dog.belly' => const Illustration(DogPose.bellyResting, drawDog),
     'dog.guard_bowl' => _dog(DogPose.block, (s) => _rumble(s, 146, 50)),
     'cat.result' => const Illustration(CatPose.greeting, _atDoor),
     'cat.changed_context' => const Illustration(CatPose.greeting, drawCat),
