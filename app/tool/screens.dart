@@ -135,6 +135,21 @@ void main() {
         await press(find.text(catalog.examples[example]!.title));
         await press(find.text('Разобрать'));
         await save(name);
+        if (species == Species.cat) {
+          await press(find.byType(BackButton));
+          await press(
+            find.text(size.width > 880 ? 'Выбрать пример' : 'Примеры'),
+          );
+          await press(find.text(catalog.examples['cat.close']!.title));
+          await press(find.text('Разобрать'));
+          await press(find.text('Полезно').last);
+          await Scrollable.ensureVisible(
+            tester.element(find.text('Подошла эта трактовка?').first),
+            alignment: .015,
+          );
+          await tester.pumpAndSettle();
+          await save('feedback');
+        }
         await press(find.byType(BackButton));
       }
     });
