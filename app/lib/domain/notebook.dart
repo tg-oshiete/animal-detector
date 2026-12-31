@@ -57,9 +57,15 @@ class Notebook {
     for (final change in changes.reversed) {
       final vote = change.vote;
       final episode = byId[vote.episode];
-      if (episode != null &&
-          !episode.result.ranked.any((item) => item.key == vote.key)) {
-        throw ArgumentError('В наблюдении нет оценённой версии');
+      if (episode != null) {
+        final target = episode.result.ranked
+            .where((item) => item.key == vote.key)
+            .firstOrNull;
+        if (target == null ||
+            target.rule.title != change.ruleTitle ||
+            episode.catalog.contexts[vote.key.context] != change.contextLabel) {
+          throw ArgumentError('Отзыв не соответствует сохранённому разбору');
+        }
       }
       final previous = adaptation.ratingFor(vote.episode, vote.key);
       if (previous != change.previous ||

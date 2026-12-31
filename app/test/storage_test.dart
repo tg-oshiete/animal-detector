@@ -311,6 +311,126 @@ void main() {
     },
   );
 
+  test(
+    'Изменённый порядок и неверные подписи отзывов блокируют запись',
+    () async {
+      final original = episode('one');
+      final vote = original.result.alternatives.single;
+      final rated = empty.add(original).rate(original, vote, Rating.helpful);
+      final repeat = episode('two', adaptation: rated.adaptation);
+      await store.write(rated.add(repeat));
+      final valid = disk.raw!;
+      for (final field in [
+        'ranked',
+        'basePosition',
+        'ruleTitle',
+        'contextLabel',
+      ]) {
+        final data = jsonDecode(valid);
+        final repeated = data['episodes'].first;
+        final rows = repeated['ranked'] as List;
+        switch (field) {
+          case 'ranked':
+            repeated['ranked'] = rows.reversed.toList();
+          case 'basePosition':
+            rows.first['basePosition'] = 1;
+            rows.last['basePosition'] = 2;
+          default:
+            data['changes'].single[field] = 'Другая подпись';
+        }
+        final damaged = jsonEncode(data);
+        disk.raw = damaged;
+        await expectLater(store.read(), throwsFormatException, reason: field);
+        await expectLater(store.write(empty), throwsStateError);
+        expect(disk.raw, damaged);
+      }
+      disk.raw = valid;
+      expect(
+        (await store.read()).episodes.first.result.primary!.rule.id,
+        'cat.greeting',
+      );
+    },
+  );
+
+  test(
+    'Старое округление ранга и точная ничья читаются без перестановки',
+    () async {
+      // 49/75 × 100 and 19/30 × 100 + 2 are equal before rounding.
+      final data = jsonDecode(
+        File('assets/knowledge/cat.json').readAsStringSync(),
+      );
+      final rules = data['rules'] as List;
+      final attention = rules.singleWhere((r) => r['id'] == 'cat.attention');
+      attention['required']['cat.rub'] = 46;
+      attention['optional']['cat.follows'] = 26;
+      final greeting = rules.singleWhere((r) => r['id'] == 'cat.greeting');
+      greeting['required']['cat.tail_up'] = 16;
+      greeting['optional']['cat.ears_forward'] = 11;
+      final catalog = readCatalog(jsonEncode(data));
+      final original = episode('one', catalog: catalog);
+      final vote = original.result.alternatives.single;
+      final rated = empty.add(original).rate(original, vote, Rating.helpful);
+      final repeat = episode(
+        'two',
+        catalog: catalog,
+        adaptation: rated.adaptation,
+      );
+      await store.write(rated.add(repeat));
+      final exact = (await open().read()).episodes.first.result;
+      expect(exact.primary!.rule.id, 'cat.attention');
+      expect(
+        exact.primary!.rankScore,
+        lessThan(exact.alternatives.single.rankScore),
+      );
+
+      final old = jsonDecode(disk.raw!);
+      final ranked = old['episodes'].first['ranked'] as List;
+      old['episodes'].first['ranked'] = ranked.reversed.toList();
+      disk.raw = jsonEncode(old);
+      final legacy = (await open().read()).episodes.first.result;
+      expect(legacy.primary!.rule.id, 'cat.greeting');
+      expect(legacy.primary!.basePosition, 2);
+    },
+  );
+
+  test(
+    'Повтор и сброс для всех видов сохраняют исходную уверенность',
+    () async {
+      var book = empty;
+      for (final catalog in catalogs.values) {
+        final id = catalog.species.name;
+        final input = catalog.examples['$id.result']!.input;
+        final first = episode(id, catalog: catalog, input: input);
+        book = book
+            .add(first)
+            .rate(first, first.result.alternatives.single, Rating.helpful);
+      }
+      await store.write(book);
+      final reopened = await store.read();
+      for (final saved in reopened.episodes) {
+        final prior = saved.result.alternatives.single;
+        final repeated = episode(
+          'repeat-${saved.id}',
+          catalog: saved.catalog,
+          input: saved.result.input,
+          adaptation: reopened.adaptation,
+        );
+        final adjusted = repeated.result.ranked.singleWhere(
+          (h) => h.key == prior.key,
+        );
+        expect(adjusted.tally.adjustment, 2);
+        expect(adjusted.score, prior.score);
+        expect(adjusted.confidence, prior.confidence);
+        book = book.add(repeated);
+      }
+      await store.write(book.reset());
+      final reset = await open().read();
+      expect(reset.adaptation.votes, isEmpty);
+      expect(reset.changes, isEmpty);
+      expect(reset.episodes, hasLength(catalogs.length * 2));
+    },
+  );
+
   test('Повреждённые поля эпизода блокируют перезапись истории', () async {
     await store.write(empty.add(episode('one')));
     final valid = disk.raw!;

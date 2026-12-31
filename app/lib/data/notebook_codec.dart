@@ -221,6 +221,34 @@ Assessment _readAssessment(_Row item, Observation input, Rule rule) {
   return assessment;
 }
 
+// Earlier schema 1 builds sorted by double. A mathematical tie can have two
+// different rankScore values after rounding. Keep either valid historical
+// ordering intact, without applying today's thresholds or later votes.
+bool _ordered(List<Hypothesis> items, {required bool adjusted}) {
+  var exact = true;
+  var legacy = true;
+  for (var i = 1; i < items.length; i++) {
+    final a = items[i - 1];
+    final b = items[i];
+    final tie = adjusted
+        ? a.basePosition < b.basePosition
+        : a.rule.id.compareTo(b.rule.id) < 0;
+    bool precedes(int difference) => difference > 0 || difference == 0 && tie;
+    final comparison = compareScores(
+      a.assessment,
+      b.assessment,
+      adjustmentA: adjusted ? a.tally.adjustment : 0,
+      adjustmentB: adjusted ? b.tally.adjustment : 0,
+    );
+    final rounded = adjusted
+        ? a.rankScore.compareTo(b.rankScore)
+        : a.score.compareTo(b.score);
+    exact = exact && precedes(comparison);
+    legacy = legacy && precedes(rounded);
+  }
+  return exact || legacy;
+}
+
 Episode _readEpisode(_Row row, List<Catalog> catalogs) {
   final index = _expect<int>(row['catalog']);
   _check(index >= 0 && index < catalogs.length);
@@ -283,6 +311,11 @@ Episode _readEpisode(_Row row, List<Catalog> catalogs) {
     );
   }
   _check(admitted.isEmpty);
+  final baseline = [...ranked]
+    ..sort((a, b) => a.basePosition.compareTo(b.basePosition));
+  _check(
+    _ordered(baseline, adjusted: false) && _ordered(ranked, adjusted: true),
+  );
   return Episode(
     id: _text(row['id']),
     date: _date(row['date']),
