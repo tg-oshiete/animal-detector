@@ -66,10 +66,10 @@ void main() {
       expect(result.clarification, isNull);
       expect(result.ambiguous, species == Species.dog);
       for (final item in result.ranked) {
-        expect(item.rule.version, 1);
+        expect(item.rule.version, greaterThanOrEqualTo(1));
         expect(item.rule.facts, isNotEmpty);
         expect(
-          item.rule.facts.every((fact) => fact.source.version == 1),
+          item.rule.facts.every((fact) => fact.source.version >= 1),
           isTrue,
         );
       }
@@ -178,7 +178,18 @@ void main() {
     expect(check.absent.single.id, 'cat.purr');
     expect(check.missing.single.id, 'cat.follows');
     expect(check.conflicts, isEmpty);
-    expect(check.contributions.map((p) => p.earned), [2, 2, 0, 0, 0, 0, 0, 0]);
+    expect(check.contributions.map((p) => p.earned), [
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ]);
     expect(check.total, 6);
     expect(check.matched, 4);
     expect(input.presence('cat.follows'), Presence.unknown);

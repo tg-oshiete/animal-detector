@@ -39,6 +39,15 @@ class Observation {
 
   Presence presence(String id) => signals[id]?.effective ?? Presence.unknown;
 
+  Observation answer(String id, Presence value) {
+    final prior = signals[id];
+    if (prior == null && value == Presence.unknown) return this;
+    final next = prior == null
+        ? SignalValue(value)
+        : prior.corrected(prior.original == value ? null : value);
+    return withSignal(id, next);
+  }
+
   Observation changeSpecies(Species next) =>
       next == species ? this : Observation(species: next);
 

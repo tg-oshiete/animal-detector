@@ -1,11 +1,14 @@
 {
   "species": "dog",
-  "version": 2,
+  "version": 3,
   "label": "Собака",
   "exclusive": [
     ["dog.loose", "dog.stiff"],
-    ["dog.neutral_ears", "dog.ears_back"],
-    ["dog.neutral_tail", "dog.tucked"]
+    ["dog.neutral_ears", "dog.ears_back", "dog.ears_forward"],
+    ["dog.neutral_tail", "dog.tucked"],
+    ["dog.low_wag", "dog.wag"],
+    ["dog.bow", "dog.belly_up"],
+    ["dog.stare", "dog.soft_eyes", "dog.eyes_closed"]
   ],
   "signals": [
     {
@@ -33,6 +36,18 @@
       "question": "Собака отклоняется назад от человека или другой собаки?"
     },
     {
+      "id": "dog.belly_up",
+      "label": "Лежит на спине животом вверх",
+      "group": "Поза",
+      "question": "Собака перевернулась на спину и открыла живот?"
+    },
+    {
+      "id": "dog.blocks",
+      "label": "Закрывает собой миску или игрушку",
+      "group": "Поза",
+      "question": "Собака встала над предметом или перекрыла к нему доступ своим телом?"
+    },
+    {
       "id": "dog.soft_eyes",
       "label": "Мягкий взгляд, белки глаз не видны",
       "group": "Морда",
@@ -57,6 +72,36 @@
       "question": "Собака приподняла губы и обнажила зубы?"
     },
     {
+      "id": "dog.turns_away",
+      "label": "Отворачивает голову",
+      "group": "Морда",
+      "question": "При попытке контакта собака отводит морду в сторону?"
+    },
+    {
+      "id": "dog.lick",
+      "label": "Облизывает губы или нос",
+      "group": "Морда",
+      "question": "Собака проводит языком по губам или носу?"
+    },
+    {
+      "id": "dog.yawn",
+      "label": "Зевает",
+      "group": "Морда",
+      "question": "Вы заметили зевок во время этого эпизода?"
+    },
+    {
+      "id": "dog.eyes_closed",
+      "label": "Глаза закрыты",
+      "group": "Морда",
+      "question": "Собака держит глаза закрытыми дольше обычного моргания?"
+    },
+    {
+      "id": "dog.drool",
+      "label": "Течёт слюна",
+      "group": "Морда",
+      "question": "Заметно, что с губ собаки капает слюна?"
+    },
+    {
       "id": "dog.ears_back",
       "label": "Уши отведены назад и прижаты",
       "group": "Уши",
@@ -69,6 +114,12 @@
       "question": "Собака держит уши как обычно в покое?"
     },
     {
+      "id": "dog.ears_forward",
+      "label": "Насторожила уши",
+      "group": "Уши",
+      "question": "По сравнению с обычной позой собака приподняла уши или подала их вперёд?"
+    },
+    {
       "id": "dog.tucked",
       "label": "Хвост поджат между лапами",
       "group": "Хвост",
@@ -79,6 +130,18 @@
       "label": "Хвост в привычном положении",
       "group": "Хвост",
       "question": "Собака держит хвост на обычной для неё высоте в покое?"
+    },
+    {
+      "id": "dog.wag",
+      "label": "Свободно виляет хвостом",
+      "group": "Хвост",
+      "question": "Хвост движется свободно, широкими взмахами из стороны в сторону?"
+    },
+    {
+      "id": "dog.low_wag",
+      "label": "Медленно виляет опущенным хвостом",
+      "group": "Хвост",
+      "question": "Хвост заметно ниже привычного положения и медленно покачивается?"
     },
     {
       "id": "dog.pause",
@@ -103,13 +166,90 @@
       "label": "Подпрыгивает, движения размашистые",
       "group": "Движение",
       "question": "В этом эпизоде собака пружинисто подпрыгивает и делает размашистые движения?"
+    },
+    {
+      "id": "dog.retreat",
+      "label": "Отходит или прячется",
+      "group": "Движение",
+      "question": "Собака отходит от участника встречи или пытается скрыться за чем-то?"
+    },
+    {
+      "id": "dog.runs_up",
+      "label": "Подбегает к человеку",
+      "group": "Движение",
+      "question": "Собака сама подбегает к человеку?"
+    },
+    {
+      "id": "dog.toy",
+      "label": "Предлагает игрушку",
+      "group": "Движение",
+      "question": "Собака приносит или протягивает игрушку другому участнику?"
+    },
+    {
+      "id": "dog.nudges",
+      "label": "Толкает носом",
+      "group": "Движение",
+      "question": "Собака касается человека или другой собаки носом и слегка подталкивает?"
+    },
+    {
+      "id": "dog.sniff",
+      "label": "Обнюхивает землю или траву",
+      "group": "Движение",
+      "question": "Собака опускает нос к земле и обнюхивает поверхность?"
+    },
+    {
+      "id": "dog.sniff_pause",
+      "label": "Задерживается у одного запаха",
+      "group": "Движение",
+      "question": "Во время прогулки собака задержалась, чтобы обнюхать одно и то же место?"
+    },
+    {
+      "id": "dog.turns_to_sound",
+      "label": "Поворачивается на звук",
+      "group": "Движение",
+      "question": "Собака повернула голову или корпус туда, откуда доносится звук?"
+    },
+    {
+      "id": "dog.bark",
+      "label": "Лает",
+      "group": "Звуки",
+      "question": "Слышны отдельные или повторяющиеся отрывистые звуки лая?"
+    },
+    {
+      "id": "dog.whine",
+      "label": "Скулит",
+      "group": "Звуки",
+      "question": "Собака издаёт тонкие жалобные звуки?"
+    },
+    {
+      "id": "dog.growl",
+      "label": "Рычит",
+      "group": "Звуки",
+      "question": "Слышно низкое гортанное рычание?"
+    },
+    {
+      "id": "dog.howl",
+      "label": "Воет",
+      "group": "Звуки",
+      "question": "Собака издаёт протяжный, почти непрерывный вой?"
+    },
+    {
+      "id": "dog.stops_howling",
+      "label": "Замолкает, когда стихает звук",
+      "group": "Звуки",
+      "question": "Вой прекращается вскоре после того, как стихает внешний звук?"
     }
   ],
   "contexts": [
     {"id": "dog.pair_play", "label": "Две взрослые собаки уже играют друг с другом"},
     {"id": "dog.human_play", "label": "Игра с человеком"},
     {"id": "dog.approach", "label": "К собаке приближаются"},
-    {"id": "dog.quiet", "label": "Спокойная обстановка дома"}
+    {"id": "dog.quiet", "label": "Спокойная обстановка дома"},
+    {"id": "dog.reunion", "label": "Встреча со знакомым человеком"},
+    {"id": "dog.sound", "label": "Раздался звук или шум"},
+    {"id": "dog.walk", "label": "На прогулке"},
+    {"id": "dog.meal", "label": "Рядом готовят еду"},
+    {"id": "dog.resource", "label": "Подходят к собаке у миски или игрушки"}
   ],
   "sources": [
     {
@@ -159,6 +299,41 @@
           "id": "dog.distance_cues",
           "section": "Signs a dog needs space immediately / Ready to act",
           "summary": "Если собака напряжена, смотрит в упор и обнажает зубы, при дальнейшем сближении возможен конфликт. Dogs Trust советует прекратить взаимодействие и спокойно увеличить дистанцию."
+        },
+        {
+          "id": "dog.wag_cues",
+          "section": "2. The whole body / Relaxed features",
+          "summary": "Хвост может двигаться и при возбуждении, и при беспокойстве. В расслабленной позе хвост и корпус обычно движутся свободно."
+        },
+        {
+          "id": "dog.meal_cues",
+          "section": "3. The context",
+          "summary": "При подготовке еды собака в ожидании пищи может облизываться и пускать слюну. В других условиях те же реакции могут сопровождать беспокойство."
+        },
+        {
+          "id": "dog.toy_cues",
+          "section": "Signs of excitement and play",
+          "summary": "Собака может предложить партнёру игрушку или подтолкнуть его носом, вовлекая в игру."
+        },
+        {
+          "id": "dog.avert_cues",
+          "section": "Yawning or blinking / Lip licking",
+          "summary": "Когда что-то беспокоит собаку, она может отвернуться, зевнуть без усталости или облизываться вдали от еды. Также бывает, что она прижимает уши и отклоняется назад."
+        },
+        {
+          "id": "dog.mixed_cues",
+          "section": "Conflicted approach",
+          "summary": "Собака может одновременно интересоваться контактом и тревожиться. Бывает, что она подходит, виляя хвостом, и тут же отходит."
+        },
+        {
+          "id": "dog.rest_cues",
+          "section": "Signs your dog is relaxed / Loose and floppy",
+          "summary": "У спокойно отдыхающей на спине собаки мышцы могут быть расслаблены, а глаза закрыты."
+        },
+        {
+          "id": "dog.roll_cues",
+          "section": "Signs a dog needs space immediately / Appeasement roll",
+          "summary": "Лежащей на спине собаке с напряжённым корпусом, поджатым хвостом и отведёнными назад ушами может требоваться дистанция. Эту позу легко принять за просьбу погладить живот."
         }
       ]
     },
@@ -184,6 +359,151 @@
           "id": "dog.warning_cues",
           "section": "Signs of aggression in dogs",
           "summary": "Скованность и прямой пристальный взгляд могут служить предупреждением. Среди других возможных признаков описаны обнажённые зубы и прижатые уши."
+        },
+        {
+          "id": "dog.alert_cues",
+          "section": "Signs your dog is happy / Floppy ears",
+          "summary": "Приподнятые, направленные вперёд уши могут указывать на сосредоточенность. По положению ушей сложно судить о настроении."
+        },
+        {
+          "id": "dog.low_tail_cues",
+          "section": "Signs your dog is unhappy / Low or tucked tail",
+          "summary": "Низкие или медленные взмахи хвостом возможны при неуверенности или испуге."
+        },
+        {
+          "id": "dog.withdrawal_cues",
+          "section": "Signs your dog is unhappy / They turn away from you, Hiding and walking away",
+          "summary": "Если при попытке контакта собака отворачивается, уходит или прячется, PDSA рекомендует не следовать за ней и дать ей передышку."
+        },
+        {
+          "id": "dog.growl_cues",
+          "section": "Signs of aggression in dogs / Baring teeth",
+          "summary": "Рычание и обнажённые зубы могут служить предупреждением. Если собака не может уйти и угроза сохраняется, возможен укус."
+        }
+      ]
+    },
+    {
+      "id": "dog.aspca_barking",
+      "author": "ASPCA",
+      "title": "Barking",
+      "url": "https://www.aspca.org/pet-care/dog-care/common-dog-behavior-issues/barking",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.bark_alarm",
+          "section": "Why Dogs Bark / Alarm Barking",
+          "summary": "Собаки могут лаять в ответ на звуки в разных местах. При таком лае поза часто более напряжённая, чем при приветствии."
+        },
+        {
+          "id": "dog.bark_hello",
+          "section": "Why Dogs Bark / Greeting Barking",
+          "summary": "При встрече с человеком собака может лаять, оставаясь расслабленной, вилять хвостом и иногда скулить."
+        },
+        {
+          "id": "dog.bark_attention",
+          "section": "Why Dogs Bark / Attention-Seeking Barking",
+          "summary": "Собаки могут обращаться к человеку лаем, чтобы получить внимание, еду или игрушку."
+        }
+      ]
+    },
+    {
+      "id": "dog.aspca_whining",
+      "author": "ASPCA",
+      "title": "Whining",
+      "url": "https://www.aspca.org/pet-care/dog-care/common-dog-behavior-issues/whining",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.whine_hello",
+          "section": "Why Do Dogs Whine? / Greeting Behavior, Seeking Attention, Anxiety",
+          "summary": "Скуление при встрече бывает связано с возбуждением. В других обстоятельствах собака может скулить, чтобы привлечь внимание, или в ответ на стресс."
+        }
+      ]
+    },
+    {
+      "id": "dog.aspca_howling",
+      "author": "ASPCA",
+      "title": "Howling",
+      "url": "https://www.aspca.org/pet-care/dog-care/common-dog-behavior-issues/howling",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.howl_response",
+          "section": "What to Do About Excessive Howling / Howling in Responds to Sounds",
+          "summary": "Вой бывает ответом на сирену или вой другой собаки. Тогда он часто прекращается вслед за внешним звуком. Возможна и попытка привлечь внимание."
+        }
+      ]
+    },
+    {
+      "id": "dog.trust_barking",
+      "author": "Dogs Trust",
+      "title": "Barking: causes, triggers and how to help",
+      "url": "https://www.dogstrust.org.uk/dog-advice/training/unwanted-behaviours/stop-your-dog-barking",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.meal_bark",
+          "section": "Attention-seeking or whining",
+          "summary": "Собака может лаять при приготовлении еды в ожидании угощения или внимания. Если в ответ ей дают еду, такой лай может повторяться."
+        },
+        {
+          "id": "dog.play_sounds",
+          "section": "Excitement and play",
+          "summary": "Во время игры собаки могут лаять и рычать. Иногда те же звуки связаны с охраной игрушки или с попыткой остановить взаимодействие."
+        }
+      ]
+    },
+    {
+      "id": "dog.trust_guarding",
+      "author": "Dogs Trust",
+      "title": "Resource guarding in dogs: how to keep everyone safe",
+      "url": "https://www.dogstrust.org.uk/dog-advice/training/unwanted-behaviours/resource-guarding-food-and-toys",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.guard_cues",
+          "section": "Recognising signs of resource guarding",
+          "summary": "Собака может закрывать предмет телом, напрягаться, смотреть в упор и рычать при приближении к её еде или игрушке."
+        },
+        {
+          "id": "dog.guard_safety",
+          "section": "What should I do if my dog growls when I go near their bowl?",
+          "summary": "При рычании у миски Dogs Trust советует остановиться и спокойно отойти."
+        }
+      ]
+    },
+    {
+      "id": "dog.blue_cross",
+      "author": "Blue Cross",
+      "title": "Life on a lead: keeping walks fun for your dog",
+      "url": "https://www.bluecross.org.uk/advice/dog/behaviour-and-training/life-on-a-lead",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.sniff_walk",
+          "section": "Sniff walks",
+          "summary": "На прогулке собаки исследуют запахи. На обнюхивание одного участка травы или пня иногда уходит несколько минут."
+        }
+      ]
+    },
+    {
+      "id": "dog.mitchell",
+      "author": "Robert W. Mitchell",
+      "title": "Dog talk: Dogs and humans barking and growling during interspecies play",
+      "url": "https://www.benjamins.com/catalog/is.00020.mit",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.play_study",
+          "section": "Abstract",
+          "summary": "В исследовании игры с человеком 9 из 24 собак лаяли или рычали. Эти звуки встречались в том числе в борьбе за предмет и при помехах со стороны человека."
         }
       ]
     }
@@ -213,14 +533,14 @@
     },
     {
       "id": "dog.relaxed",
-      "version": 1,
+      "version": 2,
       "title": "Похоже, собака расслаблена",
       "scope": "При спокойном наблюдении или приближении. Учитывайте обычную позу конкретной собаки. Расслабленная поза сама по себе не означает готовность к прикосновению.",
-      "facts": ["dog.calm_cues", "dog.relaxed_cues", "dog.worry_cues", "dog.warning_cues"],
+      "facts": ["dog.calm_cues", "dog.relaxed_cues", "dog.worry_cues", "dog.warning_cues", "dog.growl_cues", "dog.withdrawal_cues", "dog.low_tail_cues", "dog.guard_cues"],
       "contexts": ["dog.quiet", "dog.approach"],
       "required": {"dog.loose": 3, "dog.soft_eyes": 2},
       "optional": {"dog.soft_face": 1, "dog.neutral_ears": 1, "dog.neutral_tail": 1},
-      "excludes": ["dog.stiff", "dog.tucked", "dog.ears_back", "dog.stare", "dog.teeth"]
+      "excludes": ["dog.stiff", "dog.tucked", "dog.ears_back", "dog.stare", "dog.teeth", "dog.growl", "dog.retreat", "dog.low_wag", "dog.blocks"]
     },
     {
       "id": "dog.uneasy",
@@ -243,6 +563,226 @@
       "required": {"dog.stiff": 3, "dog.stare": 2},
       "optional": {"dog.teeth": 2, "dog.ears_back": 1},
       "excludes": ["dog.loose", "dog.soft_eyes"]
+    },
+    {
+      "id": "dog.rest_posture",
+      "version": 1,
+      "title": "Уши и хвост выглядят как в покое",
+      "scope": "Так собака может выглядеть в спокойном состоянии. Сравните с её обычной позой и проверьте, нет ли напряжения в мышцах морды и корпуса.",
+      "facts": ["dog.calm_cues", "dog.worry_cues", "dog.growl_cues", "dog.withdrawal_cues"],
+      "contexts": ["dog.quiet", "dog.walk", "dog.approach"],
+      "required": {"dog.neutral_ears": 3, "dog.neutral_tail": 2},
+      "optional": {"dog.soft_face": 2, "dog.loose": 1},
+      "excludes": ["dog.stiff", "dog.tucked", "dog.ears_back", "dog.stare", "dog.teeth", "dog.growl", "dog.retreat", "dog.low_wag"]
+    },
+    {
+      "id": "dog.friendly_motion",
+      "version": 1,
+      "title": "Похоже на дружелюбное виляние хвостом",
+      "scope": "При встрече это может быть приветствием. Виляние хвостом само по себе бывает и при тревоге. Дайте собаке самой выбрать дистанцию.",
+      "facts": ["dog.wag_cues", "dog.bark_hello", "dog.mixed_cues", "dog.worry_cues", "dog.growl_cues"],
+      "contexts": ["dog.reunion", "dog.approach", "dog.walk", "dog.quiet", "dog.human_play", "dog.pair_play"],
+      "required": {"dog.wag": 3, "dog.loose": 3},
+      "optional": {"dog.soft_face": 2, "dog.soft_eyes": 2},
+      "excludes": ["dog.stiff", "dog.tucked", "dog.ears_back", "dog.stare", "dog.teeth", "dog.growl", "dog.retreat", "dog.low_wag", "dog.blocks"]
+    },
+    {
+      "id": "dog.tail_lowered",
+      "version": 1,
+      "title": "Собака может пытаться казаться меньше",
+      "scope": "Поджатый хвост важен, если обычно собака держит его иначе. Посмотрите, не отклоняется ли она назад. По одному хвосту нельзя установить причину.",
+      "facts": ["dog.retreat_cues", "dog.worry_cues"],
+      "contexts": ["dog.approach", "dog.walk", "dog.sound", "dog.reunion", "dog.quiet", "dog.resource"],
+      "required": {"dog.tucked": 3, "dog.ears_back": 2},
+      "optional": {"dog.leans_back": 2, "dog.stiff": 1},
+      "excludes": ["dog.neutral_tail", "dog.loose"]
+    },
+    {
+      "id": "dog.listen",
+      "version": 1,
+      "title": "Возможно, собака прислушивается",
+      "scope": "Только если уши изменили положение при звуке. Проверьте, повернулась ли собака в ту же сторону. Интерес и испуг по ушам не различить.",
+      "facts": ["dog.alert_cues", "dog.bark_alarm"],
+      "contexts": ["dog.sound"],
+      "required": {"dog.ears_forward": 6},
+      "optional": {"dog.turns_to_sound": 3, "dog.bark": 1},
+      "excludes": ["dog.neutral_ears", "dog.ears_back"]
+    },
+    {
+      "id": "dog.lean_away",
+      "version": 1,
+      "title": "Собака, возможно, избегает сближения",
+      "scope": "Обратите внимание, от кого собака отклоняется. Даже если хвост движется, его низкое положение вместе с прижатыми ушами может говорить о неуверенности.",
+      "facts": ["dog.avert_cues", "dog.low_tail_cues", "dog.withdrawal_cues"],
+      "contexts": ["dog.approach", "dog.reunion", "dog.walk", "dog.resource", "dog.human_play", "dog.pair_play"],
+      "required": {"dog.ears_back": 3, "dog.leans_back": 3},
+      "optional": {"dog.low_wag": 2, "dog.lick": 1, "dog.turns_away": 1},
+      "excludes": ["dog.ears_forward", "dog.neutral_ears", "dog.runs_up"]
+    },
+    {
+      "id": "dog.avoid_contact",
+      "version": 1,
+      "title": "Возможно, пора сделать паузу в общении",
+      "scope": "Если собака отворачивается именно при сближении, дайте ей возможность отойти. Зевок бывает от усталости, а облизывание может быть связано с едой.",
+      "facts": ["dog.withdrawal_cues", "dog.avert_cues", "dog.meal_cues"],
+      "contexts": ["dog.approach", "dog.reunion"],
+      "required": {"dog.turns_away": 5},
+      "optional": {"dog.lick": 2, "dog.yawn": 2, "dog.ears_back": 1},
+      "excludes": ["dog.stare", "dog.toy"]
+    },
+    {
+      "id": "dog.moving_away",
+      "version": 1,
+      "title": "Похоже, сейчас собаке нужна дистанция",
+      "scope": "Даже если собака сначала подбежала и виляла хвостом, дайте ей уйти. Не следуйте за ней. При игровой погоне движение от партнёра имеет и другие объяснения.",
+      "facts": ["dog.withdrawal_cues", "dog.mixed_cues", "dog.play_sequence"],
+      "contexts": ["dog.approach", "dog.reunion", "dog.resource", "dog.walk"],
+      "required": {"dog.retreat": 6},
+      "optional": {"dog.turns_away": 2, "dog.ears_back": 1, "dog.tucked": 1},
+      "excludes": ["dog.chase", "dog.toy"]
+    },
+    {
+      "id": "dog.tense_roll",
+      "version": 1,
+      "title": "Собаке на спине может быть некомфортно",
+      "scope": "Если собака перевернулась и застыла, прекратите сближение. Не воспринимайте эту позу как приглашение погладить живот.",
+      "facts": ["dog.roll_cues", "dog.rest_cues"],
+      "contexts": ["dog.approach", "dog.reunion", "dog.quiet", "dog.human_play", "dog.pair_play"],
+      "required": {"dog.belly_up": 3, "dog.stiff": 3},
+      "optional": {"dog.tucked": 2, "dog.ears_back": 2},
+      "excludes": ["dog.loose", "dog.bow"]
+    },
+    {
+      "id": "dog.resting_back",
+      "version": 1,
+      "title": "Похоже, собака отдыхает на спине",
+      "scope": "У расслабленной собаки мышцы остаются мягкими. Открытый живот сам по себе не означает, что она хочет прикосновений.",
+      "facts": ["dog.rest_cues", "dog.roll_cues", "dog.growl_cues"],
+      "contexts": ["dog.quiet", "dog.approach"],
+      "required": {"dog.belly_up": 3, "dog.loose": 3},
+      "optional": {"dog.eyes_closed": 2, "dog.soft_face": 2},
+      "excludes": ["dog.stiff", "dog.tucked", "dog.ears_back", "dog.stare", "dog.teeth", "dog.growl"]
+    },
+    {
+      "id": "dog.offer_play",
+      "version": 1,
+      "title": "Возможно, приглашает поиграть с игрушкой",
+      "scope": "Важно, что собака сама предлагает предмет. Если она закрывает его телом или рычит, не пытайтесь забрать игрушку.",
+      "facts": ["dog.toy_cues", "dog.play_cues", "dog.guard_cues"],
+      "contexts": ["dog.quiet", "dog.approach", "dog.reunion", "dog.human_play", "dog.pair_play", "dog.walk"],
+      "required": {"dog.toy": 6},
+      "optional": {"dog.nudges": 2, "dog.bounces": 1, "dog.bow": 1},
+      "excludes": ["dog.blocks", "dog.growl", "dog.stiff", "dog.teeth", "dog.tucked", "dog.stare", "dog.retreat"]
+    },
+    {
+      "id": "dog.play_bark",
+      "version": 1,
+      "title": "Лай может быть частью игры",
+      "scope": "Лай может сопровождать игру. В игре с человеком собака иногда так просит игрушку. Если собака напрягается или отворачивается, сделайте паузу.",
+      "facts": ["dog.play_sounds", "dog.play_study", "dog.play_cues", "dog.guard_cues"],
+      "contexts": ["dog.human_play", "dog.pair_play"],
+      "required": {"dog.bark": 3, "dog.bounces": 2},
+      "optional": {"dog.loose": 2, "dog.toy": 1},
+      "excludes": ["dog.stiff", "dog.blocks", "dog.teeth", "dog.tucked", "dog.stare", "dog.retreat", "dog.turns_away"]
+    },
+    {
+      "id": "dog.game_growl",
+      "version": 1,
+      "title": "Рычание бывает и в игре",
+      "scope": "Свободные движения совместимы с игрой, но рычание может означать, что взаимодействие стало слишком интенсивным. Сделайте паузу и не тянитесь к игрушке.",
+      "facts": ["dog.play_sounds", "dog.play_cues", "dog.guard_cues"],
+      "contexts": ["dog.human_play", "dog.pair_play"],
+      "required": {"dog.growl": 3, "dog.loose": 3},
+      "optional": {"dog.bounces": 2, "dog.toy": 1, "dog.soft_face": 1},
+      "excludes": ["dog.stiff", "dog.blocks", "dog.teeth", "dog.tucked", "dog.stare", "dog.retreat", "dog.turns_away"]
+    },
+    {
+      "id": "dog.sound_bark",
+      "version": 1,
+      "title": "Собака могла отреагировать лаем на шум",
+      "scope": "Сравните начало лая с моментом звука. Скованность и поворот к источнику шума уточняют картину. По лаю нельзя определить, была ли опасность.",
+      "facts": ["dog.bark_alarm", "dog.bark_hello", "dog.alert_cues"],
+      "contexts": ["dog.sound"],
+      "required": {"dog.bark": 6},
+      "optional": {"dog.stiff": 2, "dog.turns_to_sound": 2},
+      "excludes": ["dog.toy", "dog.nudges"]
+    },
+    {
+      "id": "dog.hello_whine",
+      "version": 1,
+      "title": "Скуление может сопровождать приветствие",
+      "scope": "Если звук появился при встрече, проверьте, подходит ли собака сама. Так она может и искать внимания. Скуление в других ситуациях требует отдельной оценки.",
+      "facts": ["dog.whine_hello", "dog.bark_hello", "dog.mixed_cues"],
+      "contexts": ["dog.reunion"],
+      "required": {"dog.whine": 5},
+      "optional": {"dog.runs_up": 2, "dog.wag": 1, "dog.loose": 1, "dog.bark": 1},
+      "excludes": ["dog.retreat", "dog.stiff", "dog.tucked", "dog.growl", "dog.teeth"]
+    },
+    {
+      "id": "dog.attention_bark",
+      "version": 1,
+      "title": "Возможно, собака лаем привлекает внимание",
+      "scope": "При встрече лай может быть частью приветствия, во время готовки — способом получить еду. Если в ответ собаке давали угощение, поведение могло закрепиться.",
+      "facts": ["dog.meal_bark", "dog.meal_cues", "dog.bark_hello", "dog.bark_attention"],
+      "contexts": ["dog.meal", "dog.reunion"],
+      "required": {"dog.bark": 5},
+      "optional": {"dog.lick": 1, "dog.drool": 1, "dog.runs_up": 2, "dog.wag": 1},
+      "excludes": ["dog.blocks", "dog.growl", "dog.retreat", "dog.teeth", "dog.tucked", "dog.stiff"]
+    },
+    {
+      "id": "dog.meal_wait",
+      "version": 1,
+      "title": "Возможно, собака ждёт еду",
+      "scope": "Облизывание при приготовлении еды может быть обычной реакцией на пищу. Обратите внимание, случается ли то же самое вдали от еды.",
+      "facts": ["dog.meal_cues", "dog.avert_cues", "dog.guard_cues"],
+      "contexts": ["dog.meal"],
+      "required": {"dog.lick": 6},
+      "optional": {"dog.drool": 4},
+      "excludes": ["dog.leans_back", "dog.retreat", "dog.blocks", "dog.growl", "dog.stiff"]
+    },
+    {
+      "id": "dog.protect_object",
+      "version": 1,
+      "title": "Возможно, собака охраняет миску или игрушку",
+      "scope": "Если собака перекрывает доступ, остановитесь и спокойно отойдите. Не проверяйте догадку, забирая предмет.",
+      "facts": ["dog.guard_cues", "dog.guard_safety", "dog.toy_cues"],
+      "contexts": ["dog.resource"],
+      "required": {"dog.blocks": 5},
+      "optional": {"dog.stiff": 2, "dog.stare": 1, "dog.growl": 2},
+      "excludes": ["dog.toy"]
+    },
+    {
+      "id": "dog.scent_exploration",
+      "version": 1,
+      "title": "Похоже, собака изучает запахи",
+      "scope": "Во время прогулки обнюхивание помогает исследовать среду. Даже долгая остановка у одного места не показывает, чей след заинтересовал собаку.",
+      "facts": ["dog.sniff_walk", "dog.withdrawal_cues"],
+      "contexts": ["dog.walk"],
+      "required": {"dog.sniff": 6},
+      "optional": {"dog.sniff_pause": 4},
+      "excludes": ["dog.retreat", "dog.chase"]
+    },
+    {
+      "id": "dog.answer_howl",
+      "version": 1,
+      "title": "Возможно, собака отвечает воем на звук",
+      "scope": "Сравните начало и конец воя с внешним звуком, например сиреной. Одного совпадения недостаточно, чтобы подтвердить причину.",
+      "facts": ["dog.howl_response", "dog.alert_cues"],
+      "contexts": ["dog.sound"],
+      "required": {"dog.howl": 6},
+      "optional": {"dog.stops_howling": 3, "dog.turns_to_sound": 1},
+      "excludes": ["dog.toy", "dog.nudges"]
+    },
+    {
+      "id": "dog.growl_warning",
+      "version": 1,
+      "title": "Рычание может предупреждать о нежелательном сближении",
+      "scope": "Прекратите приближаться и спокойно отойдите. Возле миски или игрушки собака может охранять предмет. Не пытайтесь проверить это, протягивая руку.",
+      "facts": ["dog.growl_cues", "dog.guard_safety", "dog.guard_cues", "dog.distance_cues"],
+      "contexts": ["dog.approach", "dog.resource", "dog.reunion", "dog.walk"],
+      "required": {"dog.growl": 6},
+      "optional": {"dog.stiff": 2, "dog.teeth": 1, "dog.stare": 1},
+      "excludes": ["dog.chase"]
     }
   ],
   "examples": [
@@ -277,6 +817,78 @@
       "title": "Не видно, что было перед наклоном",
       "context": "dog.pair_play",
       "signals": {"dog.bow": "seen", "dog.facing": "seen", "dog.pause": "unknown"}
+    },
+    {
+      "id": "dog.happy_return",
+      "title": "Подбегает, лает и виляет хвостом",
+      "context": "dog.reunion",
+      "signals": {
+        "dog.runs_up": "seen",
+        "dog.bark": "seen",
+        "dog.wag": "seen",
+        "dog.loose": "seen",
+        "dog.soft_face": "seen"
+      }
+    },
+    {
+      "id": "dog.greeting_whine",
+      "title": "Скулит, когда встречает хозяина",
+      "context": "dog.reunion",
+      "signals": {"dog.whine": "seen", "dog.runs_up": "seen", "dog.wag": "seen"}
+    },
+    {
+      "id": "dog.toy_offer",
+      "title": "Приносит мяч и толкает носом",
+      "context": "dog.quiet",
+      "signals": {"dog.toy": "seen", "dog.nudges": "seen", "dog.bounces": "seen"}
+    },
+    {
+      "id": "dog.bark_at_door",
+      "title": "Лает на стук в дверь",
+      "context": "dog.sound",
+      "signals": {"dog.bark": "seen", "dog.ears_forward": "seen", "dog.turns_to_sound": "seen"}
+    },
+    {
+      "id": "dog.siren",
+      "title": "Воет в ответ на сирену",
+      "context": "dog.sound",
+      "signals": {"dog.howl": "seen", "dog.stops_howling": "seen"}
+    },
+    {
+      "id": "dog.street_scents",
+      "title": "На прогулке долго нюхает траву",
+      "context": "dog.walk",
+      "signals": {"dog.sniff": "seen", "dog.sniff_pause": "seen"}
+    },
+    {
+      "id": "dog.dinner",
+      "title": "Облизывается, пока готовится ужин",
+      "context": "dog.meal",
+      "signals": {"dog.lick": "seen", "dog.drool": "seen", "dog.bark": "seen"}
+    },
+    {
+      "id": "dog.visitor",
+      "title": "Отворачивается и облизывается при подходе",
+      "context": "dog.approach",
+      "signals": {"dog.turns_away": "seen", "dog.lick": "seen", "dog.yawn": "seen"}
+    },
+    {
+      "id": "dog.cowering",
+      "title": "Поджимает хвост и прижимает уши",
+      "context": "dog.approach",
+      "signals": {"dog.tucked": "seen", "dog.ears_back": "seen", "dog.leans_back": "seen"}
+    },
+    {
+      "id": "dog.belly",
+      "title": "Лежит на спине с закрытыми глазами",
+      "context": "dog.quiet",
+      "signals": {"dog.belly_up": "seen", "dog.loose": "seen", "dog.eyes_closed": "seen"}
+    },
+    {
+      "id": "dog.guard_bowl",
+      "title": "Заслоняет миску и рычит",
+      "context": "dog.resource",
+      "signals": {"dog.blocks": "seen", "dog.growl": "seen", "dog.stiff": "seen"}
     }
   ]
 }

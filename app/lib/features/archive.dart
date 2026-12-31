@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/notebook.dart';
 import '../domain/observation.dart';
+import '../ui/appearance.dart';
 import '../ui/paper.dart';
 import 'journal.dart';
 import 'save_dialog.dart';
@@ -31,7 +32,7 @@ class HistoryPage extends StatelessWidget {
           children: [
             if (episodes.isEmpty) ...[
               const SizedBox(height: 60),
-              const Icon(Icons.history_rounded, size: 54, color: pine),
+              Icon(Icons.history_rounded, size: 54, color: context.accent),
               const SizedBox(height: 20),
               const Text(
                 'История пуста',
@@ -137,7 +138,11 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Отзывы и поправки', style: heading),
+            const Text('Оформление', style: heading),
+            const SizedBox(height: 10),
+            const PaletteSelector(),
+            const SizedBox(height: 26),
+            const Text('Отзывы и поправки', style: section),
             const SizedBox(height: 12),
             const Text(
               '«Полезно» добавляет 2 балла, «Не подошло» вычитает 2. Повторная оценка заменяет предыдущую. Поправка от −6 до +6 влияет только на порядок версий для того же вида в той же ситуации.',
@@ -176,14 +181,14 @@ class SettingsPage extends StatelessWidget {
                 'Пока нет отзывов. Оцените любую версию в разборе.',
                 style: body,
               ),
-            for (final change in book.changes) _adjustment(change),
+            for (final change in book.changes) _adjustment(context, change),
           ],
         ),
       );
     },
   );
 
-  Widget _adjustment(Adjustment change) {
+  Widget _adjustment(BuildContext context, Adjustment change) {
     final why = ratingText(change.vote.rating);
     final old = change.previous;
     final reason = old == null
@@ -202,7 +207,7 @@ class SettingsPage extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           '$reason   ${signed(change.before)} → ${signed(change.after)}',
-          style: label.copyWith(color: pine),
+          style: label.copyWith(color: context.accent),
         ),
         const SizedBox(height: 18),
       ],

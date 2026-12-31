@@ -6,6 +6,7 @@ import 'package:animal_detector/domain/catalog.dart';
 import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
 import 'package:animal_detector/main.dart';
+import 'package:animal_detector/ui/appearance.dart';
 import 'package:animal_detector/ui/paper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -52,6 +53,11 @@ Future<void> _press(
     await tester.pumpAndSettle();
   }
 }
+
+final _markedGroups = find.byWidgetPredicate((widget) {
+  final key = widget.key;
+  return key is ValueKey<String> && key.value.startsWith('marked.');
+});
 
 Finder _dialog(String label) =>
     find.descendant(of: find.byType(AlertDialog), matching: find.text(label));
@@ -143,6 +149,68 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Поиск по синониму и выбор ситуации дают осторожную версию', (
+    tester,
+  ) async {
+    final store = _Store();
+    await launch(tester, store, size: const Size(390, 844));
+    await _press(tester, find.text('Найти признак'));
+    await tester.enterText(find.byType(TextField), 'лепечет');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ничего не нашли'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'ГАВКАЕТ!');
+    await tester.pumpAndSettle();
+    await _press(tester, find.text(dog.signals['dog.bark']!.label));
+    expect(store.attempts, isEmpty);
+    await _press(tester, find.byKey(const ValueKey('suggest.dog.sound')));
+    expect(find.textContaining('Есть совпадение'), findsOneWidget);
+    await _press(tester, find.text('Разобрать'));
+    final result = store.saved.episodes.single.result;
+    expect(result.primary!.rule.id, 'dog.sound_bark');
+    expect(result.primary!.score, 60);
+    expect(result.input.signals.keys, ['dog.bark']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ответ прямо на экране уточнения сохраняет исходный пример', (
+    tester,
+  ) async {
+    final store = _Store();
+    await launch(tester, store, size: const Size(320, 680));
+    await _press(tester, find.text('Примеры'));
+    await _press(tester, find.text(dog.examples['dog.refusal']!.title));
+    await _press(tester, find.text('Разобрать'));
+    expect(store.attempts, isEmpty);
+    await _press(tester, find.text('Да'));
+    final result = store.saved.episodes.single.result;
+    expect(result.primary!.rule.id, 'dog.resume_play');
+    final pause = result.input.signals['dog.pause']!;
+    expect(pause.original, Presence.unknown);
+    expect(pause.correction, Presence.seen);
+    await _press(tester, find.byType(BackButton));
+    expect(
+      find.textContaining(dog.signals['dog.pause']!.label),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Палитра меняется без потери черновика', (tester) async {
+    final store = _Store();
+    await launch(tester, store, size: const Size(390, 844));
+    await _press(tester, find.text('Кошка'));
+    await _press(tester, find.text('Примеры'));
+    await _press(tester, find.text(cat.examples['cat.result']!.title));
+    for (final palette in Palette.values.reversed) {
+      await _press(tester, find.byTooltip('Настройки'));
+      await _press(tester, find.widgetWithText(ChoiceChip, palette.title));
+      await _press(tester, find.byType(BackButton));
+      final context = tester.element(find.byType(Scaffold));
+      expect(context.accent, palette.accent);
+      expect(find.text(cat.contexts['cat.reunion']!), findsOneWidget);
+    }
+    expect(store.attempts, isEmpty);
+  });
+
   testWidgets('Пустой ввод просит ситуацию и не заполняет историю', (
     tester,
   ) async {
@@ -174,9 +242,9 @@ void main() {
     expect(find.text(cat.contexts['cat.reunion']!), findsOneWidget);
     await _press(tester, find.text('Очистить'));
     expect(find.text('Что происходило?'), findsOneWidget);
-    expect(find.text('Не видно'), findsNWidgets(5));
+    expect(_markedGroups, findsNothing);
     await _press(tester, find.text('Собака'));
-    expect(find.text('Не видно'), findsNWidgets(5));
+    expect(_markedGroups, findsNothing);
     expect(store.attempts, isEmpty);
   });
 
@@ -190,7 +258,7 @@ void main() {
       await _press(tester, find.byKey(ValueKey('dog.bow.${choice.name}')));
       await _press(tester, find.text('Готово'));
     }
-    expect(find.text('Не видно'), findsNWidgets(5));
+    expect(_markedGroups, findsNothing);
     await _press(tester, find.text('Очистить'));
     expect(find.text('Очистить'), findsNothing);
     expect(store.attempts, isEmpty);
@@ -283,11 +351,13 @@ void main() {
     // Use the foreground colors, not rasterized glyph edges. At 14–15 px
     // the most frequent dark pixel in Onest can be an antialiased edge.
     for (final (dark, light) in [
-      (ink, paper),
-      (muted, paper),
-      (pine, paper),
-      (pine, wash),
-      (pine, Colors.white),
+      for (final palette in Palette.values) ...[
+        (ink, palette.canvas),
+        (muted, palette.canvas),
+        (palette.accent, palette.tint),
+        (palette.accent, palette.canvas),
+        (palette.accent, Colors.white),
+      ],
     ]) {
       final ratio =
           (light.computeLuminance() + .05) / (dark.computeLuminance() + .05);

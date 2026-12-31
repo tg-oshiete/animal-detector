@@ -93,6 +93,18 @@ void main() {
       }
       await tester.pumpAndSettle();
       await save('form');
+      if (size.width == 1280) {
+        for (final (title, name) in [
+          ('Роща', 'grove'),
+          ('Терракота', 'clay'),
+          ('Побережье', 'coast'),
+        ]) {
+          await press(find.text('Настройки'));
+          await press(find.widgetWithText(ChoiceChip, title));
+          await press(find.byType(BackButton));
+          await save(name);
+        }
+      }
       for (final (species, example, name) in [
         (Species.cat, 'cat.close', 'result'),
         (Species.rabbit, 'rabbit.refusal', 'clarification'),

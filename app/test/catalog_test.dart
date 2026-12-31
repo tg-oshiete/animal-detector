@@ -57,6 +57,76 @@ void main() {
         );
       });
 
+      test(
+        'Один признак требует контекста и даёт только среднее соответствие',
+        () {
+          final catalog = catalogs[species]!;
+          final pairs = <(String, String)>{};
+          for (final id in catalog.signals.keys) {
+            final input = Observation(species: species)
+                .answer(id, Presence.seen);
+            final empty = analyze(catalog, input);
+            expect(empty.ranked, isEmpty);
+            final options = suggestedContexts(catalog, empty);
+            for (final context in catalog.contexts.keys) {
+              final result = analyze(catalog, input.withContext(context));
+              if (result.ranked.isEmpty) continue;
+              pairs.add((id, context));
+              expect(options, contains(context));
+              for (final h in result.ranked) {
+                expect(h.confidence, Confidence.medium);
+                expect(h.rule.requiredSignals.keys, [id]);
+                expect(h.rule.facts, isNotEmpty);
+              }
+            }
+          }
+          expect(
+            pairs.length,
+            greaterThanOrEqualTo(switch (species) {
+              Species.dog => 25,
+              Species.cat => 42,
+              Species.rabbit => 29,
+            }),
+          );
+        },
+      );
+
+      test('Подсказки не предлагают отмеченный или несовместимый признак', () {
+        final catalog = catalogs[species]!;
+        for (final group in catalog.exclusive) {
+          for (final id in group) {
+            final input = Observation(species: species)
+                .answer(id, Presence.seen);
+            for (final context in catalog.contexts.keys) {
+              final result = analyze(catalog, input.withContext(context));
+              final suggestions = suggestedSignals(catalog, result);
+              expect(
+                suggestions.where(group.contains),
+                isEmpty,
+                reason: '$id, $context',
+              );
+              expect(
+                group.contains(result.clarification?.signalId),
+                isFalse,
+                reason: '$id, $context',
+              );
+            }
+          }
+        }
+      });
+
+      test('Готовые наблюдения дают ответ, кроме примера для уточнения', () {
+        final catalog = catalogs[species]!;
+        for (final entry in catalog.examples.entries) {
+          final result = analyze(catalog, entry.value.input);
+          expect(
+            result.primary == null,
+            entry.key.endsWith('.refusal'),
+            reason: entry.key,
+          );
+        }
+      });
+
       test('Полное совпадение даёт 100 в каждой разрешённой ситуации', () {
         final catalog = catalogs[species]!;
         for (final rule in catalog.rules) {
@@ -173,9 +243,9 @@ void main() {
     rejects('Вместо факта указан ID источника', (data) {
       data['rules'][0]['facts'][0] = data['sources'][0]['id'];
     });
-    rejects('Правило опирается на один обязательный признак', (data) {
+    rejects('Один признак без дополнений не может дать высокую оценку', (data) {
       final weights = data['rules'][0]['required'] as _Json;
-      data['rules'][0]['required'] = {weights.keys.first: 1};
+      data['rules'][0]['required'] = {weights.keys.first: 100};
     });
     rejects('Обязательный признак одновременно исключает правило', (data) {
       final rule = data['rules'][0] as _Json;

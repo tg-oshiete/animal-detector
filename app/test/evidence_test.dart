@@ -153,7 +153,8 @@ void main() {
       await press(tester, find.text(section));
     }
     expect(find.textContaining(dog.contexts['dog.pair_play']!), findsOneWidget);
-    expect(find.textContaining('Противоречит наблюдению'), findsOneWidget);
+    await press(tester, find.textContaining('Остальные версии'));
+    expect(find.textContaining('Противоречит наблюдению'), findsNWidgets(2));
     expect(
       find.textContaining('Отсутствует обязательный признак'),
       findsOneWidget,

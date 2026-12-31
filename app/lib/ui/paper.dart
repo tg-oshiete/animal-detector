@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../domain/adaptation.dart' show Rating;
 import '../domain/observation.dart';
+import 'appearance.dart';
 
-const paper = Color(0xfff8f7f2);
-const ink = Color(0xff202824);
-const pine = Color(0xff245b48);
-const muted = Color(0xff58665f);
-const rule = Color(0xffd8ddd5);
-const wash = Color(0xffe6eee6);
+const ink = Color(0xff182738);
+
+const muted = Color(0xff536173);
+const rule = Color(0xffdfe3e9);
+
 const heading = TextStyle(
   fontFamily: 'Onest',
   fontSize: 30,
@@ -45,12 +45,20 @@ const label = TextStyle(
   color: ink,
 );
 
-ThemeData paperTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: pine).copyWith(
-    primary: pine,
+extension NotebookColors on BuildContext {
+  Color get accent => Theme.of(this).colorScheme.primary;
+  Color get tint => Theme.of(this).colorScheme.primaryContainer;
+}
+
+ThemeData paperTheme([Palette palette = Palette.coast]) {
+  final accent = palette.accent;
+  final tint = palette.tint;
+  const paper = Colors.white;
+  final scheme = ColorScheme.fromSeed(seedColor: accent).copyWith(
+    primary: accent,
     onPrimary: Colors.white,
-    primaryContainer: wash,
-    onPrimaryContainer: pine,
+    primaryContainer: tint,
+    onPrimaryContainer: accent,
     surface: paper,
     onSurface: ink,
     onSurfaceVariant: muted,
@@ -61,14 +69,14 @@ ThemeData paperTheme() {
   final base = ThemeData(
     colorScheme: scheme,
     fontFamily: 'Onest',
-    scaffoldBackgroundColor: paper,
-    focusColor: pine.withValues(alpha: .21),
-    hoverColor: pine.withValues(alpha: .055),
+    scaffoldBackgroundColor: palette.canvas,
+    focusColor: accent.withValues(alpha: .21),
+    hoverColor: accent.withValues(alpha: .055),
     splashFactory: NoSplash.splashFactory,
     dividerTheme: const DividerThemeData(space: 1, thickness: 1, color: rule),
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    iconTheme: const IconThemeData(color: pine, size: 22),
+    iconTheme: IconThemeData(color: accent, size: 22),
   );
   const target = Size(48, 48);
   const corners = RoundedRectangleBorder(
@@ -86,13 +94,13 @@ ThemeData paperTheme() {
       style: TextButton.styleFrom(
         minimumSize: target,
         textStyle: label.copyWith(fontSize: 15),
-        foregroundColor: pine,
+        foregroundColor: accent,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         shape: corners,
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(minimumSize: target, foregroundColor: pine),
+      style: IconButton.styleFrom(minimumSize: target, foregroundColor: accent),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -106,7 +114,7 @@ ThemeData paperTheme() {
       style: OutlinedButton.styleFrom(
         minimumSize: target,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-        side: const BorderSide(color: Color(0xff9aafa3)),
+        side: const BorderSide(color: Color(0xffa6b0bd)),
         shape: corners,
         textStyle: label.copyWith(fontSize: 15),
       ),
@@ -149,7 +157,7 @@ String timeLabel(DateTime date) {
 }
 
 bool wide(BuildContext context) =>
-    MediaQuery.sizeOf(context).width >= 880 &&
+    MediaQuery.sizeOf(context).width >= 900 &&
     MediaQuery.textScalerOf(context).scale(16) < 23;
 bool shortPage(BuildContext context) => MediaQuery.sizeOf(context).height < 755;
 double inset(BuildContext context) =>
@@ -264,6 +272,7 @@ class Bar extends StatelessWidget {
         : IconButton(tooltip: name, onPressed: onTap, icon: Icon(icon));
     return DecoratedBox(
       decoration: const BoxDecoration(
+        color: Colors.white,
         border: Border(bottom: BorderSide(color: rule)),
       ),
       child: Padding(
@@ -281,10 +290,10 @@ class Bar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Transform.rotate(
                       angle: -.22,
-                      child: const Icon(
+                      child: Icon(
                         Icons.pets_rounded,
                         size: 29,
-                        color: pine,
+                        color: context.accent,
                       ),
                     ),
                   ),
@@ -328,7 +337,7 @@ class BottomAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: const BoxDecoration(
-      color: paper,
+      color: Colors.white,
       border: Border(top: BorderSide(color: rule)),
     ),
     padding: EdgeInsets.symmetric(horizontal: inset(context), vertical: 12),

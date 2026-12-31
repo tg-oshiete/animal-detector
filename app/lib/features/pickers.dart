@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../domain/catalog.dart';
 import '../domain/observation.dart';
 import '../ui/paper.dart';
+import 'signal_search.dart';
 
 Future<T?> _panel<T>(BuildContext context, Widget content) {
   if (wide(context)) {
@@ -99,7 +100,9 @@ class _Option extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: selected ? label.copyWith(color: pine) : body,
+                    style: selected
+                        ? label.copyWith(color: context.accent)
+                        : body,
                   ),
                   if (note != null) ...[
                     const SizedBox(height: 4),
@@ -113,7 +116,7 @@ class _Option extends StatelessWidget {
               selected
                   ? Icons.check_circle_rounded
                   : Icons.chevron_right_rounded,
-              color: selected ? pine : muted,
+              color: selected ? context.accent : muted,
             ),
           ],
         ),
@@ -162,16 +165,74 @@ Future<Observation?> chooseExample(BuildContext context, Catalog catalog) =>
             _Option(
               item.value.title,
               () => Navigator.of(context).pop(item.value.input),
-              note: switch (item.key.split('.').last) {
-                'close' => 'Две близкие версии',
-                'refusal' => 'Нужно уточнение',
-                'context' || 'changed_context' => 'Другая ситуация',
-                _ => 'Разбор с альтернативой',
-              },
+              note:
+                  catalog.contexts[item.value.input.context] ?? 'Без ситуации',
             ),
         ],
       ),
     );
+
+Future<String?> searchSignals(BuildContext context, Catalog catalog) {
+  var query = '';
+  return _panel<String>(
+    context,
+    StatefulBuilder(
+      builder: (context, update) {
+        final matches = searchCatalog(catalog, query);
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 4, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        autofocus: true,
+                        style: body,
+                        onChanged: (value) => update(() => query = value),
+                        decoration: const InputDecoration(
+                          hintText: 'Найти признак',
+                          prefixIcon: Icon(Icons.search_rounded),
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const CloseButton(),
+                  ],
+                ),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  key: ValueKey(query),
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        matches.isEmpty
+                            ? 'Ничего не нашли. Попробуйте часть слова, например «уш» или «хвост».'
+                            : 'Нажмите на признак, чтобы отметить его как замеченный.',
+                        style: detail,
+                      ),
+                      for (final entry in matches)
+                        _Option(
+                          entry.value.label,
+                          () => Navigator.pop(context, entry.key),
+                          note: entry.value.group,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
 
 Future<Observation?> chooseGroup(
   BuildContext context,
@@ -202,7 +263,9 @@ Future<Observation?> chooseGroup(
                   focus == id
                       ? catalog.signals[id]!.question
                       : catalog.signals[id]!.label,
-                  style: label.copyWith(color: focus == id ? pine : ink),
+                  style: label.copyWith(
+                    color: focus == id ? context.accent : ink,
+                  ),
                 ),
               ),
               _Decisions(
@@ -210,13 +273,7 @@ Future<Observation?> chooseGroup(
                 description: catalog.signals[id]!.label,
                 selected: value.presence(id),
                 onSelect: (answer) {
-                  final prior = draft.signals[id];
-                  final next = prior == null
-                      ? SignalValue(answer)
-                      : prior.corrected(
-                          prior.original == answer ? null : answer,
-                        );
-                  update(() => value = value.withSignal(id, next));
+                  update(() => value = value.answer(id, answer));
                 },
               ),
               const SizedBox(height: 16),
@@ -260,7 +317,7 @@ class _Decisions extends StatelessWidget {
         button: true,
         label: description,
         child: Material(
-          color: active ? wash : Colors.transparent,
+          color: active ? context.tint : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             key: ValueKey('$id.${choice.name}'),
@@ -273,7 +330,7 @@ class _Decisions extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (active) ...[
-                    const Icon(Icons.check_rounded, size: 17, color: pine),
+                    Icon(Icons.check_rounded, size: 17, color: context.accent),
                     const SizedBox(width: 3),
                   ],
                   Flexible(
@@ -282,7 +339,7 @@ class _Decisions extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: detail.copyWith(
                         fontSize: 15,
-                        color: active ? pine : ink,
+                        color: active ? context.accent : ink,
                         fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                       ),
                     ),

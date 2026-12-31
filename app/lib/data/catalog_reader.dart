@@ -134,7 +134,14 @@ Catalog readCatalog(String json) {
     final mandatory = _weights(row, 'required', signals);
     final optional = _weights(row, 'optional', signals);
     final excludes = _refs(row, 'excludes', signals);
-    if (mandatory.length < 2) _invalid('Мало обязательных признаков в $id');
+    // A distinctive action can be informative in the right context, but
+    // a single signal alone must never give high confidence.
+    if (mandatory.length == 1) {
+      final extra = optional.values.fold(0, (a, b) => a + b);
+      if (mandatory.values.single >= 3 * extra) {
+        _invalid('Слишком большой вес одиночного признака в $id');
+      }
+    }
     final all = [...mandatory.keys, ...optional.keys, ...excludes];
     if (all.length != all.toSet().length) _invalid('Конфликт признаков в $id');
     for (final group in exclusive) {

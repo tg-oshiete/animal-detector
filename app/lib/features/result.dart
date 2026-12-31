@@ -9,6 +9,7 @@ import '../ui/paper.dart';
 import 'evidence.dart';
 import 'journal.dart';
 import 'save_dialog.dart';
+import 'suggestions.dart';
 
 class ResultPage extends StatelessWidget {
   const ResultPage({
@@ -48,10 +49,14 @@ class ResultPage extends StatelessWidget {
           ],
           Text(
             subtitle,
-            style: detail.copyWith(color: pine, fontWeight: FontWeight.w600),
+            style: detail.copyWith(
+              color: context.accent,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 8),
           if (question != null) ...[
+            _ObservationSummary(episode),
             Semantics(
               header: true,
               child: Text(
@@ -60,9 +65,17 @@ class ResultPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
+            if (input != null) ...[
+              _QuickAnswers(
+                episode: episode,
+                input: input,
+                onAnswer: journal.saving ? null : onRepeat,
+              ),
+              const SizedBox(height: 12),
+            ],
             const Text(
               'Пока данных недостаточно. Этот разбор не добавлен в историю.',
-              style: body,
+              style: detail,
             ),
           ] else if (primary != null) ...[
             _Verdict(primary, main: true),
@@ -97,17 +110,24 @@ class ResultPage extends StatelessWidget {
               Text(
                 'Основная версия',
                 style: detail.copyWith(
-                  color: pine,
+                  color: context.accent,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             _Reasons(episode, primary, journal),
+            if (result.alternatives.isEmpty) ...[
+              const SizedBox(height: 14),
+              const Text(
+                'Другие версии из каталога не набрали достаточно совпадений или не подходят к ситуации.',
+                style: detail,
+              ),
+            ],
             for (final alt in result.alternatives) ...[
               const SizedBox(height: 26),
               Text(
                 'Другая версия',
                 style: detail.copyWith(
-                  color: pine,
+                  color: context.accent,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -188,6 +208,81 @@ class ResultPage extends StatelessWidget {
   }
 }
 
+class _ObservationSummary extends StatelessWidget {
+  const _ObservationSummary(this.episode);
+
+  final Episode episode;
+
+  @override
+  Widget build(BuildContext context) {
+    final input = episode.result.input;
+    final situation = episode.catalog.contexts[input.context];
+    final seen = [
+      for (final id in input.signals.keys)
+        if (input.presence(id) == Presence.seen)
+          episode.catalog.signals[id]!.label,
+    ];
+    if (situation == null && seen.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Text([?situation, ...seen].join(' · '), style: body),
+    );
+  }
+}
+
+class _QuickAnswers extends StatelessWidget {
+  const _QuickAnswers({
+    required this.episode,
+    required this.input,
+    required this.onAnswer,
+  });
+  final Episode episode;
+  final Observation input;
+  final ValueChanged<Observation>? onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = episode.result.clarification!.signalId;
+    final answer = onAnswer;
+    if (id == null) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final key in suggestedContexts(
+            episode.catalog,
+            episode.result,
+          ).take(4))
+            SuggestionButton(
+              label: episode.catalog.contexts[key]!,
+              onTap: answer == null
+                  ? null
+                  : () => answer(input.withContext(key)),
+            ),
+        ],
+      );
+    }
+    // Never auto-correct an explicit observation or a contradictory pair.
+    if (input.presence(id) != Presence.unknown) return const SizedBox.shrink();
+    return Wrap(
+      spacing: 10,
+      runSpacing: 6,
+      children: [
+        for (final (title, value) in [
+          ('Да', Presence.seen),
+          ('Нет', Presence.absent),
+        ])
+          OutlinedButton(
+            onPressed: answer == null
+                ? null
+                : () => answer(input.answer(id, value)),
+            child: Text(title),
+          ),
+      ],
+    );
+  }
+}
+
 class _Verdict extends StatelessWidget {
   const _Verdict(this.item, {this.main = false});
   final Hypothesis item;
@@ -209,8 +304,23 @@ class _Verdict extends StatelessWidget {
         Text(
           '$confidence соответствие  ·  ${points(item.score)}\u00a0из\u00a0100',
           style: label.copyWith(
-            color: pine,
+            color: context.accent,
             fontSize: MediaQuery.sizeOf(context).width < 370 ? 14 : 16,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            width: double.infinity,
+            child: ColoredBox(
+              color: context.tint,
+              child: FractionallySizedBox(
+                widthFactor: item.score / 100,
+                alignment: Alignment.centerLeft,
+                child: Container(height: 7, color: context.accent),
+              ),
+            ),
           ),
         ),
         if (shift != 0) ...[
@@ -262,7 +372,7 @@ class _Reasons extends StatelessWidget {
                           journal.book.rate(episode, item, rating),
                         ),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: choice == rating ? wash : null,
+                    backgroundColor: choice == rating ? context.tint : null,
                   ),
                   icon: Icon(
                     choice == rating
@@ -284,7 +394,7 @@ class _Reasons extends StatelessWidget {
             child: Text(
               'Отзыв сохранён. В той же ситуации поправка для этой версии составит ${signed(adjustment)}. '
               'При повторе для сортировки — ${points(item.score + adjustment)}, совпадение — ${points(item.score)}.',
-              style: detail.copyWith(color: pine),
+              style: detail.copyWith(color: context.accent),
             ),
           ),
         ],

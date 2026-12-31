@@ -100,7 +100,8 @@ void main() {
       }
       await store.write(book);
       final restored = await open().read();
-      expect(restored.episodes, hasLength(6));
+      expect(restored.episodes, hasLength(book.episodes.length));
+      expect(restored.episodes.length, greaterThanOrEqualTo(6));
       expect(jsonDecode(disk.raw!)['catalogs'], hasLength(3));
       for (final (index, old) in book.episodes.indexed) {
         final saved = restored.episodes[index];
@@ -136,16 +137,23 @@ void main() {
   );
 
   test(
-    'Две версии правил и источников одного вида, профиль и правка сохраняются',
+    'Три редакции каталога сохраняют версии правил, источники и правки',
     () async {
       final asset = File('assets/knowledge/cat.json').readAsStringSync();
-      final legacy = jsonDecode(asset) as Map<String, dynamic>;
-      legacy['version'] = 1;
-      legacy.remove('exclusive');
-      final original = readCatalog(jsonEncode(legacy));
-      final changed = readCatalog(
-        asset.replaceAll('"version": 1', '"version": 2'),
-      );
+      Catalog revision(int version) {
+        final data = jsonDecode(asset) as Map<String, dynamic>;
+        data['version'] = version;
+        if (version == 1) data.remove('exclusive');
+        for (final section in ['rules', 'sources']) {
+          for (final entry in data[section]) {
+            entry['version'] = version;
+          }
+        }
+        return readCatalog(jsonEncode(data));
+      }
+
+      final original = revision(1);
+      final changed = revision(2);
       final example = cat.examples['cat.close']!.input;
       final input =
           Observation(
@@ -160,13 +168,22 @@ void main() {
       await store.write(
         empty
             .add(episode('old', input: input, catalog: original))
-            .add(episode('new', catalog: changed)),
+            .add(episode('new', catalog: changed))
+            .add(episode('current', catalog: cat)),
       );
       final restored = await open().read();
-      expect(restored.episodes.map((e) => e.catalog.version), [2, 1]);
+      expect(restored.episodes.map((e) => e.catalog.version), [
+        cat.version,
+        2,
+        1,
+      ]);
       expect(restored.episodes.last.catalog.exclusive, isEmpty);
       expect(restored.episodes.first.catalog.exclusive, cat.exclusive);
-      for (final saved in restored.episodes) {
+      final recent = restored.episodes.first.result.primary!.rule;
+      final current = cat.rules.singleWhere((r) => r.id == recent.id);
+      expect(recent.version, current.version);
+      expect(recent.facts, current.facts);
+      for (final saved in restored.episodes.skip(1)) {
         final rule = saved.result.primary!.rule;
         expect(rule.version, saved.catalog.version);
         expect(rule.facts.first.source.version, saved.catalog.version);

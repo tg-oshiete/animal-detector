@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../domain/analysis.dart';
 import '../domain/catalog.dart';
 import '../domain/notebook.dart';
 import '../domain/observation.dart';
 import '../ui/animal.dart';
+import '../ui/landscape.dart';
 import '../ui/paper.dart';
 import 'archive.dart';
 import 'journal.dart';
 import 'pickers.dart';
 import 'result.dart';
 import 'save_dialog.dart';
+import 'suggestions.dart';
 
 class NotebookHome extends StatefulWidget {
   const NotebookHome({super.key, required this.journal});
@@ -51,7 +54,12 @@ class _NotebookHomeState extends State<NotebookHome> {
         episode: episode,
         archived: archived,
         onEdit: _backToForm,
-        onRepeat: (value) => _calculate(screen, value, replace: true),
+        onRepeat: (value) => _calculate(
+          screen,
+          value,
+          replace: true,
+          updateDraft: episode.result.clarification != null,
+        ),
         onClarify: (id) =>
             _backToForm(episode.result.input, clarify: true, focus: id),
       ),
@@ -68,6 +76,7 @@ class _NotebookHomeState extends State<NotebookHome> {
     BuildContext screen,
     Observation value, {
     bool replace = false,
+    bool updateDraft = false,
   }) async {
     if (journal.saving) return;
     final route = ModalRoute.of(screen)!;
@@ -80,6 +89,7 @@ class _NotebookHomeState extends State<NotebookHome> {
     // Saving may finish after a draft edit or during a route's exit animation.
     if (!saved || !mounted || !screen.mounted || !route.isCurrent) return;
     if (!identical(initialDraft, draft)) return;
+    if (updateDraft) _edit(value);
     _open(episode, replace: replace);
   }
 
@@ -107,152 +117,185 @@ class _NotebookHomeState extends State<NotebookHome> {
     builder: (context, _) {
       final split = wide(context);
       final small = MediaQuery.sizeOf(context).width < 370;
-      final height = MediaQuery.sizeOf(context).height;
       final compact = !split && shortPage(context);
       final groups = catalog.signals.values.map((s) => s.group).toSet();
       final selected = draft.signals.keys.where(
         (id) => draft.presence(id) != Presence.unknown,
       );
       final hasValues = draft.signals.isNotEmpty || draft.context != null;
+      final preview = analyze(catalog, draft);
       final action = ActionButton(
         'Разобрать',
         journal.saving ? null : () => _calculate(context, draft),
       );
       final left = Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _SpeciesBar(journal.catalogs, draft.species, (s) {
             if (s != draft.species) _edit(draft.changeSpecies(s));
           }),
-          SizedBox(
-            height: split
-                ? 42
-                : compact
-                ? 6
-                : 12,
-          ),
-          Animal(
+          SizedBox(height: split ? 18 : 8),
+          Landscape(
             draft.species,
             height: split
-                ? 320
+                ? 355
                 : compact
-                ? (height - 590).clamp(80, 140)
-                : (height * .19).clamp(96, 186),
+                ? 86
+                : 148,
             highlight: highlight,
           ),
           if (split) ...[
-            const SizedBox(height: 32),
-            TextButton.icon(
+            const SizedBox(height: 18),
+            OutlinedButton.icon(
               icon: const Icon(Icons.menu_book_rounded, size: 20),
               label: const Text('Выбрать пример'),
               onPressed: _examples,
             ),
+            const SizedBox(height: 12),
+            Text(
+              'Готовых наблюдений — ${catalog.examples.length}. Можно изменить любой ответ.',
+              textAlign: TextAlign.center,
+              style: detail,
+            ),
           ],
         ],
+      );
+      final clear = TextButton.icon(
+        onPressed: _clear,
+        icon: const Icon(Icons.refresh_rounded, size: 20),
+        label: const Text('Очистить'),
       );
       final form = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Wrap(
-              runAlignment: WrapAlignment.center,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'Что заметили?',
-                    style: heading.copyWith(fontSize: small ? 26 : 30),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  'Что заметили?',
+                  style: heading.copyWith(
+                    fontSize: split
+                        ? 34
+                        : small
+                        ? 22
+                        : 26,
                   ),
                 ),
-                if (!split)
-                  TextButton.icon(
-                    onPressed: _examples,
-                    icon: const Icon(Icons.menu_book_outlined, size: 19),
-                    label: const Text('Примеры'),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                    ),
-                  ),
-                if (split && hasValues)
-                  TextButton.icon(
-                    onPressed: _clear,
-                    icon: const Icon(Icons.refresh_rounded, size: 20),
-                    label: const Text('Очистить'),
-                  ),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: split
-                ? 24
-                : compact
-                ? 6
-                : 12,
-          ),
-          _Situation(value: catalog.contexts[draft.context], onTap: _pick),
-          SizedBox(
-            height: split
-                ? 20
-                : compact
-                ? 4
-                : 10,
-          ),
-          for (final group in groups)
-            _GroupRow(
-              group: group,
-              selected: [
-                for (final id in selected)
-                  if (catalog.signals[id]!.group == group)
-                    (catalog.signals[id]!.label, draft.presence(id)),
-              ],
-              onTap: () => _pick(group: group),
-            ),
-          if (split) ...[
-            const SizedBox(height: 28),
-            action,
-          ] else if (hasValues)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: _clear,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Очистить'),
               ),
+              if (!split)
+                TextButton.icon(
+                  onPressed: _examples,
+                  icon: const Icon(Icons.menu_book_outlined, size: 18),
+                  label: const Text('Примеры'),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                  ),
+                )
+              else if (hasValues)
+                clear,
+            ],
+          ),
+          if (split) ...[
+            const SizedBox(height: 6),
+            const Text(
+              'Выберите ситуацию и отметьте то, что видели или слышали.',
+              style: body,
             ),
+          ],
+          SizedBox(height: split ? 18 : 4),
+          _Situation(value: catalog.contexts[draft.context], onTap: _pick),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+              final columns = constraints.maxWidth / scale >= 285 ? 2 : 1;
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final group in groups)
+                    SizedBox(
+                      width: (constraints.maxWidth + 10) / columns - 10,
+                      child: _GroupRow(
+                        group: group,
+                        selected: [
+                          for (final id in selected)
+                            if (catalog.signals[id]!.group == group)
+                              (catalog.signals[id]!.label, draft.presence(id)),
+                        ],
+                        onTap: () => _pick(group: group),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TextButton.icon(
+                onPressed: _search,
+                icon: const Icon(Icons.search_rounded),
+                label: const Text('Найти признак'),
+              ),
+              if (hasValues && !split) clear,
+            ],
+          ),
+          if (preview.primary == null) ...[
+            const Divider(),
+            const SizedBox(height: 12),
+            Suggestions(catalog: catalog, analysis: preview, onChange: _edit),
+          ] else
+            Row(
+              children: [
+                Icon(
+                  Icons.check_circle_outline_rounded,
+                  size: 19,
+                  color: context.accent,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Есть совпадение. Можно разобрать.',
+                    style: detail.copyWith(color: context.accent),
+                  ),
+                ),
+              ],
+            ),
+          if (split) ...[const SizedBox(height: 12), action],
         ],
       );
       return NotebookPage(
         bar: Bar(onHistory: _history, onSettings: _settings),
         saving: journal.saving,
-        maxWidth: split ? 1032 : 590,
+        maxWidth: split ? 1060 : 590,
         bottomAction: split ? null : action,
         child: split
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 46, child: left),
-                  SizedBox(
-                    width: (MediaQuery.sizeOf(context).width * .065).clamp(
-                      48,
-                      88,
-                    ),
-                  ),
-                  Expanded(flex: 54, child: form),
+                  Expanded(flex: 43, child: left),
+                  const SizedBox(width: 56),
+                  Expanded(flex: 57, child: form),
                 ],
               )
-            : Column(
-                children: [
-                  left,
-                  SizedBox(height: compact ? 2 : 8),
-                  form,
-                ],
-              ),
+            : Column(children: [left, const SizedBox(height: 4), form]),
       );
     },
   );
+
+  Future<void> _search() async {
+    final id = await searchSignals(context, catalog);
+    if (mounted && id != null) {
+      _edit(draft.answer(id, Presence.seen), catalog.signals[id]!.group);
+    }
+  }
 
   void _clear() => _edit(Observation(species: draft.species));
   Future<void> _examples() async {
@@ -277,7 +320,7 @@ class _SpeciesBar extends StatelessWidget {
         selected: active,
         button: true,
         child: Material(
-          color: active ? pine : Colors.transparent,
+          color: active ? context.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             onTap: () => onSelect(species),
@@ -320,7 +363,7 @@ class _SpeciesBar extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: const Color(0xffedeee7),
+        color: context.tint,
       ),
       child: stacked
           ? Column(
@@ -344,9 +387,9 @@ class _Situation extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     child: Material(
-      color: const Color(0xfffdfdf9),
+      color: Colors.white,
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: Color(0xffb5c3b9)),
+        side: BorderSide(color: context.accent.withValues(alpha: .45)),
         borderRadius: BorderRadius.circular(14),
       ),
       child: InkWell(
@@ -359,6 +402,8 @@ class _Situation extends StatelessWidget {
           ),
           child: Row(
             children: [
+              Icon(Icons.place_outlined, color: context.accent),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,7 +412,7 @@ class _Situation extends StatelessWidget {
                       'Ситуация',
                       style: detail.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: pine,
+                        color: context.accent,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -379,7 +424,7 @@ class _Situation extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.expand_more_rounded, color: pine),
+              Icon(Icons.expand_more_rounded, color: context.accent),
             ],
           ),
         ),
@@ -399,65 +444,65 @@ class _GroupRow extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final empty = selected.isEmpty;
-    final text = empty
-        ? 'Не видно'
-        : selected
-              .map(
-                (item) =>
-                    '${item.$2 == Presence.seen ? "Да" : "Нет"} · ${item.$1}',
-              )
-              .join('\n');
-    final stacked =
-        MediaQuery.textScalerOf(context).scale(16) > 19 ||
-        (!empty && MediaQuery.sizeOf(context).width < 450);
-    final title = Text(
-      group,
-      style: body.copyWith(fontWeight: FontWeight.w500),
-    );
-    final summary = Text(
-      text,
-      textAlign: stacked ? TextAlign.left : TextAlign.right,
-      style: detail.copyWith(
-        color: empty ? muted : pine,
-        fontSize: empty ? 15 : 14,
-      ),
-    );
+    final narrow = MediaQuery.sizeOf(context).width < 400;
+    final active = selected.isNotEmpty;
+    final corners = BorderRadius.circular(14);
     return Semantics(
+      key: ValueKey(active ? 'marked.$group' : 'empty.$group'),
       button: true,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: shortPage(context) ? 9 : 12),
-          constraints: BoxConstraints(
-            minHeight: wide(context)
-                ? 62
-                : shortPage(context)
-                ? 48
-                : 54,
-          ),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: rule)),
-          ),
-          child: Row(
-            children: [
-              GroupIcon(group),
-              const SizedBox(width: 12),
-              if (stacked)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [title, summary],
+      child: Material(
+        color: active ? context.tint : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: corners,
+          side: BorderSide(color: active ? context.accent : rule),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: corners,
+          child: Container(
+            constraints: BoxConstraints(
+              minHeight: shortPage(context) ? 48 : 58,
+            ),
+            padding: EdgeInsets.symmetric(
+              horizontal: narrow ? 7 : 12,
+              vertical: 8,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    GroupIcon(group),
+                    SizedBox(width: narrow ? 5 : 10),
+                    Expanded(
+                      child: Text(
+                        group,
+                        style: label.copyWith(
+                          fontSize: narrow ? 14 : 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      active
+                          ? Icons.check_circle_rounded
+                          : Icons.chevron_right_rounded,
+                      size: 18,
+                      color: active ? context.accent : muted,
+                    ),
+                  ],
+                ),
+                for (final (name, value) in selected)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Text(
+                      '${value == Presence.seen ? "Да" : "Нет"} · $name',
+                      style: detail.copyWith(color: context.accent),
+                    ),
                   ),
-                )
-              else ...[
-                title,
-                const SizedBox(width: 10),
-                Expanded(child: summary),
               ],
-              const SizedBox(width: 6),
-              const Icon(Icons.chevron_right_rounded, size: 21, color: muted),
-            ],
+            ),
           ),
         ),
       ),

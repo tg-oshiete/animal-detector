@@ -3,8 +3,8 @@
     "short_name": "Наблюдения",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F8F7F2",
-    "theme_color": "#245B48",
+    "background_color": "#F4F7FC",
+    "theme_color": "#244D89",
     "description": "Локальный разбор наблюдаемых признаков.",
     "prefer_related_applications": false,
     "icons": [

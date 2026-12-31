@@ -37,7 +37,8 @@ class Animal extends StatelessWidget {
   Widget build(BuildContext context) {
     final index = switch (highlight) {
       'Уши' => 0,
-      'Морда' || 'Мордочка' || 'Звуки' => 1,
+      'Морда' || 'Мордочка' => 1,
+      'Звуки' when species != Species.rabbit => 1,
       'Хвост' => 2,
       'Поза' => 3,
       'Движение' || 'Действия' => 4,
@@ -69,8 +70,11 @@ class Animal extends StatelessWidget {
                           height: height > 210 ? 48 : 30,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: pine.withValues(alpha: .16),
-                            border: Border.all(color: pine, width: 1.5),
+                            color: context.accent.withValues(alpha: .16),
+                            border: Border.all(
+                              color: context.accent,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -93,14 +97,18 @@ class GroupIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (group) {
     'Движение' ||
-    'Действия' => const Icon(Icons.pets_outlined, color: pine, size: 21),
-    'Звуки' => const Icon(Icons.graphic_eq_rounded, color: pine, size: 22),
-    _ => CustomPaint(size: const Size.square(24), painter: _LineIcon(group)),
+    'Действия' => Icon(Icons.pets_outlined, color: context.accent, size: 21),
+    'Звуки' => Icon(Icons.graphic_eq_rounded, color: context.accent, size: 22),
+    _ => CustomPaint(
+      size: const Size.square(24),
+      painter: _LineIcon(group, context.accent),
+    ),
   };
 }
 
 class _LineIcon extends CustomPainter {
-  const _LineIcon(this.group);
+  const _LineIcon(this.group, this.color);
+  final Color color;
   final String group;
   @override
   void paint(Canvas canvas, Size size) {
@@ -109,7 +117,7 @@ class _LineIcon extends CustomPainter {
       ..strokeWidth = 1.65
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..color = pine;
+      ..color = color;
     final p = Path();
     switch (group) {
       case 'Уши':
@@ -160,5 +168,6 @@ class _LineIcon extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LineIcon oldDelegate) => group != oldDelegate.group;
+  bool shouldRepaint(_LineIcon oldDelegate) =>
+      group != oldDelegate.group || color != oldDelegate.color;
 }

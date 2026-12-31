@@ -22,8 +22,8 @@ class _Section extends StatelessWidget {
       collapsedShape: border,
       tilePadding: EdgeInsets.zero,
       minTileHeight: 56,
-      iconColor: pine,
-      collapsedIconColor: pine,
+      iconColor: context.accent,
+      collapsedIconColor: context.accent,
       leading: Icon(icon, size: 20),
       title: Text(title, style: label),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,13 +54,17 @@ class Evidence extends StatelessWidget {
     }
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(rule.scope, style: body),
+          ),
+        ),
         _Section('Почему', Icons.fact_check_outlined, [
           _Explanation(episode, hypothesis),
         ]),
         _Section('Источники', Icons.menu_book_outlined, [
-          const Text('Границы трактовки', style: label),
-          const SizedBox(height: 4),
-          Text(rule.scope, style: body),
           for (final entry in facts.entries)
             _Citation(
               key: ValueKey(entry.key),
@@ -114,7 +118,7 @@ class _Explanation extends StatelessWidget {
                   Text(
                     '${part.earned} / ${part.weight}',
                     semanticsLabel: 'Вес ${part.earned} из ${part.weight}',
-                    style: label.copyWith(color: pine),
+                    style: label.copyWith(color: context.accent),
                   ),
                 ],
               ),
@@ -212,7 +216,7 @@ class _CitationState extends State<_Citation> {
                     child: Text(
                       source.title,
                       style: body.copyWith(
-                        color: pine,
+                        color: context.accent,
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -224,7 +228,7 @@ class _CitationState extends State<_Citation> {
             IconButton(
               tooltip: 'Скопировать ссылку',
               onPressed: _copy,
-              color: pine,
+              color: context.accent,
               icon: const Icon(Icons.copy_outlined, size: 20),
             ),
           ],
@@ -319,6 +323,11 @@ class Exclusions extends StatelessWidget {
 
   final Episode episode;
 
+  Widget _entry(Assessment check) => Padding(
+    padding: const EdgeInsets.only(top: 8, bottom: 4),
+    child: _Detail(check.rule.title, _reason(check)),
+  );
+
   String _reason(Assessment check) {
     final catalog = episode.catalog;
     String label(String id) => '«${catalog.signals[id]!.label}»';
@@ -344,18 +353,28 @@ class Exclusions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final excluded = episode.result.assessments.where(
-      (a) => a.decision != Decision.admitted,
-    );
+    final excluded =
+        episode.result.assessments
+            .where((a) => a.decision != Decision.admitted)
+            .toList()
+          ..sort((a, b) {
+            // Put near matches first and keep all other checks available below.
+            final byMatch = (b.matched * a.total).compareTo(
+              a.matched * b.total,
+            );
+            return byMatch != 0 ? byMatch : a.rule.id.compareTo(b.rule.id);
+          });
     if (excluded.isEmpty) return const SizedBox.shrink();
     return _Section(
       'Почему не подошли другие версии',
       Icons.filter_alt_outlined,
       [
-        for (final check in excluded)
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
-            child: _Detail(check.rule.title, _reason(check)),
+        for (final check in excluded.take(5)) _entry(check),
+        if (excluded.length > 5)
+          _Section(
+            'Остальные версии (${excluded.length - 5})',
+            Icons.list_alt_rounded,
+            [for (final check in excluded.skip(5)) _entry(check)],
           ),
       ],
     );

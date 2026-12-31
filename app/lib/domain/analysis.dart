@@ -202,16 +202,9 @@ int _byMatch(Assessment a, Assessment b) {
 bool _closeScores(Assessment first, Assessment second) =>
     _compareScores(first, second, adjustmentB: _ambiguityMargin) <= 0;
 
-Clarification _clarify(Catalog catalog, List<Assessment> assessments) {
-  if (assessments.first.decision == Decision.contextMissing) {
-    return (
-      signalId: null,
-      question: 'Что происходило в момент наблюдения? Выберите ситуацию.',
-    );
-  }
-
-  // Prefer a plausible rule with the fewest missing prerequisites. A confirmed
-  // conflict is worth rechecking only when no unblocked rule can be completed.
+/// Order questions by relevance to actual observations before asking about
+/// an unrelated behaviour that just happens to need fewer answers.
+List<Assessment> _candidates(Iterable<Assessment> assessments) {
   final options = assessments
       .where((a) => a.decision != Decision.otherContext)
       .toList();
@@ -221,17 +214,106 @@ Clarification _clarify(Catalog catalog, List<Assessment> assessments) {
     if (a.canComplete != b.canComplete) return a.canComplete ? -1 : 1;
     final byConflicts = a.conflicts.length.compareTo(b.conflicts.length);
     if (byConflicts != 0) return byConflicts;
+    if ((a.matched > 0) != (b.matched > 0)) return a.matched > 0 ? -1 : 1;
     final byGaps = gaps(a).compareTo(gaps(b));
     if (byGaps != 0) return byGaps;
     return _byMatch(a, b);
   });
+  return options;
+}
+
+/// Selected mutually exclusive observations are kept in the draft. A
+/// follow-up should never ask the user to confirm an incompatible posture.
+Set<String> _unavailable(Catalog catalog, Observation input) => {
+  for (final group in catalog.exclusive)
+    if (group.any((id) => input.presence(id) == Presence.seen))
+      for (final id in group)
+        if (input.presence(id) != Presence.seen) id,
+};
+
+bool _possible(Assessment option, Set<String> unavailable) =>
+    option.canComplete &&
+    !option.rule.requiredSignals.keys.any(unavailable.contains);
+
+/// Shortcuts only. Suggestions never change the input or the score.
+List<String> suggestedSignals(Catalog catalog, Analysis analysis) {
+  final unavailable = _unavailable(catalog, analysis.input);
+  final options = _candidates(analysis.assessments)
+      .where((a) => _possible(a, unavailable));
+  final choices = <String>{};
+  final usedGroups = <String>{};
+  // Give an empty form a mix of actions, sounds and postures. Once the user
+  // has entered a signal, prioritise the missing parts of that observation.
+  final starting = !options.any((a) => a.matched > 0);
+  if (!starting) {
+    final id = analysis.clarification?.signalId;
+    if (id != null && analysis.input.presence(id) == Presence.unknown) {
+      choices.add(id);
+    }
+  }
   for (final option in options) {
+    final missing = option.missing.where((p) => !unavailable.contains(p.id));
+    for (final part in missing.where((p) => p.role == Role.mandatory)) {
+      if (!starting || usedGroups.add(catalog.signals[part.id]!.group)) {
+        choices.add(part.id);
+      }
+    }
+  }
+  for (final option in options) {
+    for (final part in option.missing) {
+      if (!unavailable.contains(part.id)) choices.add(part.id);
+    }
+  }
+  return choices.toList();
+}
+
+/// A situation must always be confirmed explicitly, including for a single
+/// distinctive signal that would already meet the score threshold.
+List<String> suggestedContexts(Catalog catalog, Analysis analysis) {
+  final unavailable = _unavailable(catalog, analysis.input);
+  final related =
+      analysis.assessments
+          .where((a) => a.matched > 0 && _possible(a, unavailable))
+          .toList()
+        ..sort(_byMatch);
+  return <String>{for (final a in related) ...a.rule.contexts}.toList();
+}
+
+Clarification _clarify(
+  Catalog catalog,
+  Observation input,
+  List<Assessment> assessments,
+) {
+  if (assessments.first.decision == Decision.contextMissing) {
+    return (
+      signalId: null,
+      question: 'Что происходило в момент наблюдения? Выберите ситуацию.',
+    );
+  }
+  final unavailable = _unavailable(catalog, input);
+  final options = _candidates(assessments);
+  if (!options.any((a) => a.matched > 0 && _possible(a, unavailable)) &&
+      assessments.any(
+        (a) =>
+            a.decision == Decision.otherContext &&
+            a.matched > 0 &&
+            _possible(a, unavailable),
+      )) {
+    return (
+      signalId: null,
+      question: 'В этой ситуации совпадения нет. Что происходило в момент наблюдения?',
+    );
+  }
+  for (final option in options) {
+    if (option.rule.requiredSignals.keys.any(unavailable.contains)) continue;
     final candidates = option.canComplete
-        ? option.missing
+        ? option.missing.where((p) => !unavailable.contains(p.id))
         : option.conflicts.isNotEmpty
         ? option.conflicts
         : option.absent;
-    final part = candidates.firstOrNull;
+    final part =
+        candidates.where((p) => p.role == Role.mandatory).firstOrNull ??
+        candidates.firstOrNull;
     if (part != null) {
       final prompt = catalog.signals[part.id]!.question;
       final recheck = part.value != Presence.unknown;
@@ -309,6 +391,6 @@ Analysis analyze(
     assessments: checks,
     ranked: ranked,
     ambiguous: admitted.length > 1 && _closeScores(admitted[0], admitted[1]),
-    clarification: admitted.isEmpty ? _clarify(catalog, checks) : null,
+    clarification: admitted.isEmpty ? _clarify(catalog, input, checks) : null,
   );
 }

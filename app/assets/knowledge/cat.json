@@ -1,9 +1,20 @@
 {
   "species": "cat",
-  "version": 2,
+  "version": 3,
   "label": "Кошка",
   "exclusive": [
-    ["cat.ears_forward", "cat.ears_flat"]
+    ["cat.ears_forward", "cat.ears_flat"],
+    ["cat.tail_up", "cat.tucked"],
+    ["cat.half_closed", "cat.wide_eyes"],
+    ["cat.whiskers_ahead", "cat.soft_whiskers"],
+    ["cat.quiet", "cat.meow"],
+    ["cat.quiet", "cat.hiss"],
+    ["cat.quiet", "cat.growl"],
+    ["cat.quiet", "cat.chirrup"],
+    ["cat.quiet", "cat.chatter"],
+    ["cat.quiet", "cat.purr"],
+    ["cat.approach", "cat.retreat"],
+    ["cat.sway", "cat.tail_flick"]
   ],
   "signals": [
     {
@@ -31,6 +42,72 @@
       "question": "Кошка попыталась спрятаться?"
     },
     {
+      "id": "cat.retreat",
+      "label": "Отходит от человека",
+      "group": "Движение",
+      "question": "Кошка отступает, когда человек тянется к ней?"
+    },
+    {
+      "id": "cat.nudge",
+      "label": "Снова подставляет голову под руку",
+      "group": "Движение",
+      "question": "После паузы кошка сама подталкивает руку головой?"
+    },
+    {
+      "id": "cat.knead",
+      "label": "Перебирает лапами на мягком",
+      "group": "Движение",
+      "question": "Кошка по очереди нажимает передними лапами на плед или колени?"
+    },
+    {
+      "id": "cat.bowl",
+      "label": "Идёт к миске",
+      "group": "Движение",
+      "question": "Кошка направилась к своей миске?"
+    },
+    {
+      "id": "cat.crouch",
+      "label": "Пригибается к полу",
+      "group": "Движение",
+      "question": "Кошка согнула лапы и опустила корпус почти к полу?"
+    },
+    {
+      "id": "cat.wiggle",
+      "label": "Переминается задними лапами",
+      "group": "Движение",
+      "question": "Задняя часть тела покачивается из стороны в сторону, пока кошка остаётся на месте?"
+    },
+    {
+      "id": "cat.pounce",
+      "label": "Бросается на игрушку",
+      "group": "Движение",
+      "question": "Кошка прыгает на движущуюся игрушку?"
+    },
+    {
+      "id": "cat.chase",
+      "label": "Бежит за игрушкой",
+      "group": "Движение",
+      "question": "Кошка преследует игрушку, когда её двигают?"
+    },
+    {
+      "id": "cat.swap",
+      "label": "В погоне меняются ролями",
+      "group": "Движение",
+      "question": "Кошки по очереди догоняют друг друга?"
+    },
+    {
+      "id": "cat.pauses",
+      "label": "Обе кошки делают паузы",
+      "group": "Движение",
+      "question": "Обе кошки ненадолго останавливаются между погонями?"
+    },
+    {
+      "id": "cat.swipes",
+      "label": "Быстро бьют друг друга лапами",
+      "group": "Движение",
+      "question": "Кошки встали на задние лапы и быстро наносят удары передними?"
+    },
+    {
       "id": "cat.tail_up",
       "label": "Хвост поднят вертикально",
       "group": "Хвост",
@@ -47,6 +124,18 @@
       "label": "Хвост начал резко подёргиваться",
       "group": "Хвост",
       "question": "Хвост начал подёргиваться короткими резкими движениями?"
+    },
+    {
+      "id": "cat.tucked",
+      "label": "Хвост поджат под живот",
+      "group": "Хвост",
+      "question": "Кошка поджала хвост под живот?"
+    },
+    {
+      "id": "cat.sway",
+      "label": "Плавно водит хвостом из стороны в сторону",
+      "group": "Хвост",
+      "question": "Хвост медленно ходит из стороны в сторону?"
     },
     {
       "id": "cat.ears_forward",
@@ -73,6 +162,30 @@
       "question": "Усы расслаблены и расположены близко к щекам?"
     },
     {
+      "id": "cat.wide_eyes",
+      "label": "Глаза раскрыты, зрачки расширены",
+      "group": "Морда",
+      "question": "Глаза открыты, а зрачки крупнее обычного при том же освещении?"
+    },
+    {
+      "id": "cat.whiskers_ahead",
+      "label": "Усы направлены вперёд",
+      "group": "Морда",
+      "question": "Усы заметно выступают вперёд от щёк?"
+    },
+    {
+      "id": "cat.stare",
+      "label": "Не отводит взгляд от цели",
+      "group": "Морда",
+      "question": "Кошка пристально следит за одним объектом?"
+    },
+    {
+      "id": "cat.slow_blink",
+      "label": "Медленно моргает в ответ",
+      "group": "Морда",
+      "question": "После вашего медленного моргания кошка тоже медленно прикрыла и открыла глаза?"
+    },
+    {
       "id": "cat.purr",
       "label": "Мурлычет",
       "group": "Звуки",
@@ -83,12 +196,47 @@
       "label": "Шипит",
       "group": "Звуки",
       "question": "Кошка зашипела?"
+    },
+    {
+      "id": "cat.meow",
+      "label": "Мяукает, глядя на человека",
+      "group": "Звуки",
+      "question": "Кошка поворачивается к человеку и мяукает?"
+    },
+    {
+      "id": "cat.chirrup",
+      "label": "Издаёт короткую трель при виде человека",
+      "group": "Звуки",
+      "question": "Кошка коротко «муркнула», когда увидела человека?"
+    },
+    {
+      "id": "cat.growl",
+      "label": "Глухо рычит",
+      "group": "Звуки",
+      "question": "Слышно низкое протяжное рычание?"
+    },
+    {
+      "id": "cat.chatter",
+      "label": "Стрекочет, щёлкая челюстями",
+      "group": "Звуки",
+      "question": "Кошка быстро открывает и закрывает рот с серией тихих щелчков?"
+    },
+    {
+      "id": "cat.quiet",
+      "label": "Обе кошки молчат",
+      "group": "Звуки",
+      "question": "Обе кошки молчат на протяжении всей погони?"
     }
   ],
   "contexts": [
     {"id": "cat.reunion", "label": "Человек только что вернулся домой"},
     {"id": "cat.together", "label": "Человек уже некоторое время дома"},
-    {"id": "cat.petting", "label": "Кошку гладят"}
+    {"id": "cat.petting", "label": "Кошку гладят"},
+    {"id": "cat.mealtime", "label": "Готовят корм для кошки"},
+    {"id": "cat.toy", "label": "Человек двигает игрушку"},
+    {"id": "cat.window", "label": "За окном видна птица"},
+    {"id": "cat.visitor", "label": "В дом пришёл незнакомый человек"},
+    {"id": "cat.other_cat", "label": "Рядом другая кошка"}
   ],
   "sources": [
     {
@@ -162,7 +310,7 @@
       "title": "Cat Body Language",
       "url": "https://www.cats.org.uk/help-and-advice/cat-behaviour/cat-body-language",
       "accessed": "2026-12-31",
-      "version": 1,
+      "version": 2,
       "facts": [
         {
           "id": "cat.purr_ambiguity",
@@ -178,6 +326,16 @@
           "id": "cat.warning_signs",
           "section": "Signs that your cat is unhappy, What is my cat feeling? — Stressed",
           "summary": "При стрессе кошка может прижимать уши и искать укрытие. Шипение и вздыбленная шерсть тоже могут указывать на дискомфорт."
+        },
+        {
+          "id": "cat.curious_face",
+          "section": "What is my cat feeling? — Curious",
+          "summary": "Кошка, которую что-то заинтересовало, может раскрыть глаза и направить уши и усы вперёд."
+        },
+        {
+          "id": "cat.alert_face",
+          "section": "What is my cat feeling? — Stressed, Anxious",
+          "summary": "У встревоженной кошки уши могут быть прижаты, а глаза открыты и зрачки расширены. Оценивать эти признаки следует вместе с позой."
         }
       ]
     },
@@ -187,12 +345,182 @@
       "title": "What is your cat’s tail telling you?",
       "url": "https://www.bluecross.org.uk/advice/cat/behaviour-and-training/what-is-your-cats-tail-telling-you",
       "accessed": "2026-12-31",
-      "version": 1,
+      "version": 2,
       "facts": [
         {
           "id": "cat.pet_warning",
           "section": "Tail twitching",
           "summary": "Подёргивания хвоста, начавшиеся во время поглаживания, могут быть ранним признаком того, что кошке неприятны прикосновения."
+        },
+        {
+          "id": "cat.tail_tucked",
+          "section": "Tucked",
+          "summary": "Кошка может поджать хвост, если она напугана или испытывает стресс."
+        },
+        {
+          "id": "cat.tail_sway",
+          "section": "Swishing tail",
+          "summary": "Прежде чем прыгнуть на игрушку или добычу, кошка иногда медленно водит хвостом по сторонам."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_sounds",
+      "author": "Cats Protection",
+      "title": "Why do cats meow?",
+      "url": "https://www.cats.org.uk/cats-blog/how-to-speak-cat-why-do-cats-meow",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.human_meow",
+          "section": "What your cat's noises mean — Meow",
+          "summary": "Мяуканьем кошки часто привлекают внимание человека. Так они могут просить, например, еду или возможность выйти. Значение звука зависит от привычек конкретной кошки."
+        },
+        {
+          "id": "cat.human_trill",
+          "section": "What your cat's noises mean — Chirrup",
+          "summary": "Короткой трелью кошка может приветствовать человека. Кошки также издают похожий звук, когда зовут котят."
+        },
+        {
+          "id": "cat.distance_warning",
+          "section": "What your cat's noises mean — Growl, Hiss",
+          "summary": "Низкое рычание и шипение могут служить предупреждением при сближении. Кошке стоит оставить пространство."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_chatter",
+      "author": "Cats Protection",
+      "title": "Why do cats chatter and chirp at birds?",
+      "url": "https://www.cats.org.uk/cats-blog/why-do-cats-chatter-and-chirp-at-birds",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.watching_birds",
+          "section": "What is cat chattering and chirping?",
+          "summary": "При виде птицы кошка может стрекотать, пристально смотреть, пригибаться и направлять уши вперёд."
+        },
+        {
+          "id": "cat.chatter_causes",
+          "section": "Possible reasons why cats chirp and chatter at birds",
+          "summary": "Причина стрекота точно не установлена. Среди версий есть возбуждение при виде добычи и досада из-за преграды."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_knead",
+      "author": "Cats Protection",
+      "title": "Why do cats knead?",
+      "url": "https://www.cats.org.uk/cats-blog/why-do-cats-knead",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.knead_texture",
+          "section": "1. It feels good, 2. It's an automatic response",
+          "summary": "Кошки могут мять мягкую поверхность передними лапами. Такое движение знакомо им с кормления в детстве. Его могут вызвать и приятные ощущения, и сама фактура ткани."
+        }
+      ]
+    },
+    {
+      "id": "cat.humphrey",
+      "author": "Tasmin Humphrey, Leanne Proops, Jemma Forman, Rebecca Spooner, Karen McComb",
+      "title": "The role of cat eye narrowing movements in cat–human communication",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33020542/",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.blink_exchange",
+          "section": "Abstract, experiments 1 and 2",
+          "summary": "Кошки чаще прищуривались в ответ на медленное моргание хозяина. После такого сигнала от экспериментатора они чаще подходили к нему. Это наблюдали на уровне группы."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_play",
+      "author": "Cats Protection",
+      "title": "Cats and play",
+      "url": "https://www.cats.org.uk/help-and-advice/cat-behaviour/cats-and-play",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.toy_hunt",
+          "section": "Why cats play, How to play with your cat",
+          "summary": "Подкрадывание, погоня и прыжок на движущуюся игрушку воспроизводят элементы охоты даже у сытых кошек."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_hiding",
+      "author": "Cats Protection",
+      "title": "Cats hiding",
+      "url": "https://www.cats.org.uk/help-and-advice/cat-behaviour/cats-hiding",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.shelter",
+          "section": "Why do cats hide? Is it normal for my cat to hide away?",
+          "summary": "Кошка может искать укрытие из-за перемены в обстановке. Там же она может просто спать или поджидать игрушку."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_pounce",
+      "author": "Cats Protection",
+      "title": "Why does my cat wiggle before pouncing?",
+      "url": "https://www.cats.org.uk/cats-blog/why-does-my-cat-wiggle-before-pouncing",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.jump_prep",
+          "section": "Three theories why cats wiggle their butts before pouncing",
+          "summary": "Некоторые кошки перед прыжком переминаются задними лапами. Зачем именно они это делают, пока не установлено."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_fighting",
+      "author": "Cats Protection",
+      "title": "Cats and fighting",
+      "url": "https://www.cats.org.uk/help-and-advice/cat-behaviour/cats-and-fighting",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.play_chase",
+          "section": "How can I tell if my cats are fighting or playing? — playing",
+          "summary": "В игре кошки часто делают короткие паузы, догоняют друг друга по очереди и почти не шумят."
+        },
+        {
+          "id": "cat.fight_clues",
+          "section": "How can I tell if my cats are fighting or playing? — fighting",
+          "summary": "Частые удары передними лапами в стойке на задних, шипение или рычание указывают на возможный конфликт. Прижатые уши тоже могут говорить о напряжении."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_petting",
+      "author": "Cats Protection",
+      "title": "How to pet a cat",
+      "url": "https://www.cats.org.uk/cats-blog/how-to-pet-a-cat",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.more_pets",
+          "section": "6. Learn what they like",
+          "summary": "Если в паузе кошка подталкивает руку, она может приглашать продолжить поглаживания."
+        },
+        {
+          "id": "cat.stop_pets",
+          "section": "7. Know when to stop",
+          "summary": "Если кошка отходит, рычит или шипит, поглаживания стоит прекратить и позволить ей уйти."
         }
       ]
     }
@@ -200,44 +528,44 @@
   "rules": [
     {
       "id": "cat.greeting",
-      "version": 1,
+      "version": 2,
       "title": "Возможно, приветствует человека",
       "scope": "Только при встрече после разлуки. Даже дружелюбное сближение не означает, что кошка готова к прикосновениям.",
-      "facts": ["cat.human_approaches", "cat.tail_signs", "cat.rub_motives", "cat.tail_alarm", "cat.warning_signs"],
+      "facts": ["cat.human_approaches", "cat.tail_signs", "cat.rub_motives", "cat.tail_alarm", "cat.warning_signs", "cat.distance_warning", "cat.tail_tucked"],
       "contexts": ["cat.reunion"],
       "required": {"cat.approach": 2, "cat.tail_up": 2},
       "optional": {"cat.rub": 1, "cat.ears_forward": 1},
-      "excludes": ["cat.puffed_tail", "cat.ears_flat", "cat.hiss", "cat.hides"]
+      "excludes": ["cat.puffed_tail", "cat.ears_flat", "cat.hiss", "cat.hides", "cat.growl", "cat.tucked"]
     },
     {
       "id": "cat.attention",
-      "version": 1,
+      "version": 2,
       "title": "Возможно, привлекает внимание",
       "scope": "Кошка сама начинает общение. Это может совпасть с приветствием. Что ей нужно дальше, по этим признакам определить трудно.",
-      "facts": ["cat.rub_motives", "cat.follow_motives", "cat.purr_ambiguity", "cat.warning_signs"],
+      "facts": ["cat.rub_motives", "cat.follow_motives", "cat.purr_ambiguity", "cat.warning_signs", "cat.distance_warning", "cat.tail_tucked"],
       "contexts": ["cat.reunion", "cat.together"],
       "required": {"cat.approach": 2, "cat.rub": 2},
       "optional": {"cat.follows": 1, "cat.purr": 1},
-      "excludes": ["cat.puffed_tail", "cat.ears_flat", "cat.hiss", "cat.hides"]
+      "excludes": ["cat.puffed_tail", "cat.ears_flat", "cat.hiss", "cat.hides", "cat.growl", "cat.tucked"]
     },
     {
       "id": "cat.rest",
-      "version": 1,
+      "version": 2,
       "title": "Кошка выглядит расслабленной",
       "scope": "Для бодрствующей кошки в привычной обстановке. Одно мурлыканье не позволяет судить о самочувствии.",
-      "facts": ["cat.relaxed_face", "cat.purr_ambiguity", "cat.warning_signs", "cat.pet_warning"],
+      "facts": ["cat.relaxed_face", "cat.purr_ambiguity", "cat.warning_signs", "cat.pet_warning", "cat.distance_warning", "cat.tail_tucked", "cat.stop_pets"],
       "contexts": ["cat.together", "cat.petting"],
       "required": {"cat.half_closed": 2, "cat.soft_whiskers": 2},
       "optional": {"cat.ears_forward": 1, "cat.purr": 1},
-      "excludes": ["cat.ears_flat", "cat.tail_flick", "cat.hiss", "cat.puffed_tail", "cat.hides"]
+      "excludes": ["cat.ears_flat", "cat.tail_flick", "cat.hiss", "cat.puffed_tail", "cat.hides", "cat.growl", "cat.tucked", "cat.retreat"]
     },
     {
       "id": "cat.fear",
-      "version": 1,
+      "version": 2,
       "title": "Возможно, кошка испугалась",
       "scope": "Для эпизода с заметным распушением всего хвоста. По позе нельзя определить причину испуга.",
       "facts": ["cat.tail_alarm", "cat.warning_signs"],
-      "contexts": ["cat.reunion", "cat.together", "cat.petting"],
+      "contexts": ["cat.reunion", "cat.together", "cat.petting", "cat.mealtime", "cat.toy", "cat.window", "cat.visitor", "cat.other_cat"],
       "required": {"cat.puffed_tail": 2, "cat.ears_flat": 2},
       "optional": {"cat.hides": 1, "cat.hiss": 1},
       "excludes": ["cat.ears_forward"]
@@ -252,6 +580,226 @@
       "required": {"cat.tail_flick": 2, "cat.ears_flat": 2},
       "optional": {"cat.hiss": 1},
       "excludes": ["cat.ears_forward"]
+    },
+    {
+      "id": "cat.give_space",
+      "version": 1,
+      "title": "Шипением кошка может просить отойти",
+      "scope": "Оставьте кошке свободный путь. По шипению нельзя определить, что именно её насторожило и последует ли удар лапой.",
+      "facts": ["cat.distance_warning", "cat.warning_signs"],
+      "contexts": ["cat.reunion", "cat.together", "cat.petting", "cat.mealtime", "cat.toy", "cat.window", "cat.visitor", "cat.other_cat"],
+      "required": {"cat.hiss": 3},
+      "optional": {"cat.ears_flat": 1, "cat.puffed_tail": 1},
+      "excludes": ["cat.quiet"]
+    },
+    {
+      "id": "cat.growl_warning",
+      "version": 1,
+      "title": "Рычание может быть предупреждением",
+      "scope": "Избегайте дальнейшего сближения. По одному звуку нельзя понять, кому адресовано предупреждение.",
+      "facts": ["cat.distance_warning", "cat.warning_signs"],
+      "contexts": ["cat.reunion", "cat.together", "cat.petting", "cat.mealtime", "cat.toy", "cat.window", "cat.visitor", "cat.other_cat"],
+      "required": {"cat.growl": 3},
+      "optional": {"cat.ears_flat": 1, "cat.hiss": 1},
+      "excludes": ["cat.quiet"]
+    },
+    {
+      "id": "cat.take_cover",
+      "version": 1,
+      "title": "Кошка могла искать укрытие от гостя",
+      "scope": "Дайте кошке самой выбрать, когда выйти. Если она уже отдыхала в укрытии, визит мог на неё не повлиять.",
+      "facts": ["cat.shelter", "cat.warning_signs", "cat.stop_pets"],
+      "contexts": ["cat.visitor"],
+      "required": {"cat.hides": 2},
+      "optional": {"cat.retreat": 1, "cat.ears_flat": 1},
+      "excludes": ["cat.approach"]
+    },
+    {
+      "id": "cat.uneasy",
+      "version": 1,
+      "title": "Кошка может быть настороже",
+      "scope": "Прижатые уши и расширенные зрачки встречаются при напряжении. Сравнивайте размер зрачков при одинаковом освещении.",
+      "facts": ["cat.alert_face", "cat.warning_signs", "cat.stop_pets"],
+      "contexts": ["cat.reunion", "cat.together", "cat.petting", "cat.mealtime", "cat.toy", "cat.window", "cat.visitor", "cat.other_cat"],
+      "required": {"cat.ears_flat": 2, "cat.wide_eyes": 2},
+      "optional": {"cat.hides": 1, "cat.retreat": 1},
+      "excludes": ["cat.ears_forward"]
+    },
+    {
+      "id": "cat.keep_distance",
+      "version": 1,
+      "title": "Кошке может понадобиться больше пространства",
+      "scope": "Поджатый хвост при появлении гостя или другой кошки даёт повод остановиться. Даже в этой ситуации причина позы остаётся неизвестной.",
+      "facts": ["cat.tail_tucked", "cat.shelter", "cat.warning_signs"],
+      "contexts": ["cat.visitor", "cat.other_cat"],
+      "required": {"cat.tucked": 2},
+      "optional": {"cat.hides": 1, "cat.ears_flat": 1},
+      "excludes": ["cat.tail_up"]
+    },
+    {
+      "id": "cat.calling",
+      "version": 1,
+      "title": "Возможно, зовёт человека",
+      "scope": "По одному «мяу» просьбу не угадать. Посмотрите, куда кошка идёт дальше и что обычно происходит после такого звука.",
+      "facts": ["cat.human_meow", "cat.follow_motives", "cat.rub_motives", "cat.distance_warning"],
+      "contexts": ["cat.reunion", "cat.together", "cat.petting", "cat.mealtime", "cat.toy"],
+      "required": {"cat.meow": 2},
+      "optional": {"cat.approach": 1, "cat.rub": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat", "cat.puffed_tail", "cat.tucked", "cat.hides", "cat.retreat"]
+    },
+    {
+      "id": "cat.trill",
+      "version": 1,
+      "title": "Короткая трель похожа на приветствие",
+      "scope": "Домашние кошки иногда издают такой звук при виде человека. Похожей трелью кошка может звать котят.",
+      "facts": ["cat.human_trill", "cat.human_approaches", "cat.distance_warning"],
+      "contexts": ["cat.reunion", "cat.together", "cat.visitor"],
+      "required": {"cat.chirrup": 3},
+      "optional": {"cat.approach": 1, "cat.ears_forward": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat", "cat.puffed_tail", "cat.tucked", "cat.hides", "cat.retreat"]
+    },
+    {
+      "id": "cat.company",
+      "version": 1,
+      "title": "Возможно, хочет побыть рядом",
+      "scope": "Если кошка просто ходит следом, ей может быть интересно само общение. Перед кормлением она может следовать за человеком в ожидании еды.",
+      "facts": ["cat.follow_motives", "cat.purr_ambiguity", "cat.rub_motives", "cat.distance_warning"],
+      "contexts": ["cat.together", "cat.reunion", "cat.mealtime"],
+      "required": {"cat.follows": 2},
+      "optional": {"cat.rub": 1, "cat.purr": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat", "cat.puffed_tail", "cat.tucked", "cat.hides", "cat.retreat"]
+    },
+    {
+      "id": "cat.anticipate_food",
+      "version": 1,
+      "title": "Возможно, ждёт кормления",
+      "scope": "Пока готовят корм, кошка мяукает и идёт к миске. Это может быть реакцией на знакомый распорядок. По такому поведению нельзя оценить голод.",
+      "facts": ["cat.human_meow", "cat.follow_motives", "cat.rub_motives", "cat.distance_warning"],
+      "contexts": ["cat.mealtime"],
+      "required": {"cat.meow": 2, "cat.bowl": 2},
+      "optional": {"cat.follows": 1, "cat.rub": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat", "cat.puffed_tail", "cat.tucked", "cat.hides", "cat.retreat"]
+    },
+    {
+      "id": "cat.soft_purr",
+      "version": 1,
+      "title": "Мурлыканье может сопровождать отдых",
+      "scope": "Присмотритесь к векам и усам кошки. Если они расслаблены, эта версия подходит лучше. Мурлыканье бывает и при стрессе или попытке привлечь внимание.",
+      "facts": ["cat.purr_ambiguity", "cat.relaxed_face", "cat.warning_signs", "cat.pet_warning"],
+      "contexts": ["cat.together", "cat.petting"],
+      "required": {"cat.purr": 2},
+      "optional": {"cat.half_closed": 1, "cat.soft_whiskers": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat", "cat.puffed_tail", "cat.tucked", "cat.hides", "cat.retreat", "cat.tail_flick"]
+    },
+    {
+      "id": "cat.pause_pet",
+      "version": 1,
+      "title": "Кошке может понадобиться пауза",
+      "scope": "Если хвост начал резко дёргаться именно при прикосновении, остановитесь и посмотрите, возобновит ли кошка контакт сама.",
+      "facts": ["cat.pet_warning", "cat.stop_pets"],
+      "contexts": ["cat.petting"],
+      "required": {"cat.tail_flick": 2},
+      "optional": {"cat.retreat": 1, "cat.growl": 1},
+      "excludes": ["cat.ears_flat"]
+    },
+    {
+      "id": "cat.seek_contact",
+      "version": 1,
+      "title": "Возможно, просит продолжить поглаживания",
+      "scope": "После паузы кошка сама возвращается к руке. Если она отстраняется или резко дёргает хвостом, дайте ей отойти.",
+      "facts": ["cat.more_pets", "cat.stop_pets", "cat.relaxed_face", "cat.pet_warning"],
+      "contexts": ["cat.petting"],
+      "required": {"cat.nudge": 3},
+      "optional": {"cat.purr": 1, "cat.half_closed": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat", "cat.puffed_tail", "cat.tucked", "cat.hides", "cat.retreat", "cat.tail_flick"]
+    },
+    {
+      "id": "cat.blink_reply",
+      "version": 1,
+      "title": "Может отвечать на медленное моргание",
+      "scope": "Правило относится к морганию в ответ на человека. Полуприкрытые во время дремоты глаза такого обмена не показывают.",
+      "facts": ["cat.blink_exchange", "cat.relaxed_face", "cat.distance_warning"],
+      "contexts": ["cat.together", "cat.reunion", "cat.petting", "cat.visitor"],
+      "required": {"cat.slow_blink": 2},
+      "optional": {"cat.approach": 1, "cat.soft_whiskers": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat", "cat.puffed_tail", "cat.tucked", "cat.hides", "cat.retreat"]
+    },
+    {
+      "id": "cat.soft_surface",
+      "version": 1,
+      "title": "Возможно, устраивается поудобнее",
+      "scope": "Перебирание лапами на пледе или коленях может быть привычной реакцией на мягкую ткань. Само движение не доказывает, что кошке приятно.",
+      "facts": ["cat.knead_texture", "cat.purr_ambiguity", "cat.relaxed_face"],
+      "contexts": ["cat.together", "cat.petting"],
+      "required": {"cat.knead": 2},
+      "optional": {"cat.purr": 1, "cat.half_closed": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat", "cat.puffed_tail", "cat.tucked", "cat.hides", "cat.retreat"]
+    },
+    {
+      "id": "cat.orient",
+      "version": 1,
+      "title": "Что-то могло привлечь внимание кошки",
+      "scope": "Уши и усы направлены вперёд. Проследите за взглядом кошки, чтобы понять, что она рассматривает.",
+      "facts": ["cat.curious_face", "cat.watching_birds", "cat.warning_signs", "cat.alert_face"],
+      "contexts": ["cat.reunion", "cat.together", "cat.petting", "cat.mealtime", "cat.toy", "cat.window", "cat.visitor", "cat.other_cat"],
+      "required": {"cat.ears_forward": 2, "cat.whiskers_ahead": 2},
+      "optional": {"cat.stare": 1},
+      "excludes": ["cat.ears_flat", "cat.hiss", "cat.growl", "cat.tucked", "cat.puffed_tail", "cat.wide_eyes"]
+    },
+    {
+      "id": "cat.birdwatch",
+      "version": 1,
+      "title": "Стрекот может быть реакцией на птицу",
+      "scope": "За стеклом кошка видит потенциальную добычу. По звуку трудно отличить возбуждение от досады из-за преграды.",
+      "facts": ["cat.watching_birds", "cat.chatter_causes"],
+      "contexts": ["cat.window"],
+      "required": {"cat.chatter": 3},
+      "optional": {"cat.stare": 1, "cat.crouch": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.hides"]
+    },
+    {
+      "id": "cat.target",
+      "version": 1,
+      "title": "Возможно, готовится к прыжку",
+      "scope": "Кошка следит за движением и плавно водит хвостом. Она может остаться на месте, особенно если цель за стеклом.",
+      "facts": ["cat.tail_sway", "cat.jump_prep", "cat.watching_birds", "cat.toy_hunt"],
+      "contexts": ["cat.toy", "cat.window"],
+      "required": {"cat.stare": 2, "cat.sway": 2},
+      "optional": {"cat.crouch": 1, "cat.wiggle": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.ears_flat"]
+    },
+    {
+      "id": "cat.toy_hunting",
+      "version": 1,
+      "title": "В игре повторяет охотничьи движения",
+      "scope": "Прыжки на игрушку и погоня за ней входят в обычную игру. Сытым кошкам тоже свойственно такое поведение.",
+      "facts": ["cat.toy_hunt", "cat.jump_prep"],
+      "contexts": ["cat.toy"],
+      "required": {"cat.pounce": 3},
+      "optional": {"cat.chase": 1, "cat.wiggle": 1},
+      "excludes": ["cat.hiss", "cat.growl", "cat.retreat"]
+    },
+    {
+      "id": "cat.play_together",
+      "version": 1,
+      "title": "Погоня похожа на совместную игру",
+      "scope": "Смена ролей и короткие паузы характерны для игры. Если одна кошка всё время убегает и прячется, эта версия подходит хуже.",
+      "facts": ["cat.play_chase", "cat.fight_clues"],
+      "contexts": ["cat.other_cat"],
+      "required": {"cat.swap": 2, "cat.pauses": 2},
+      "optional": {"cat.quiet": 2},
+      "excludes": ["cat.swipes", "cat.hiss", "cat.growl", "cat.hides", "cat.ears_flat"]
+    },
+    {
+      "id": "cat.conflict",
+      "version": 1,
+      "title": "Возможен конфликт между кошками",
+      "scope": "Сочетание быстрых ударов лапами и прижатых ушей требует внимания. Даже по этим признакам нельзя определить, какая кошка начала конфликт.",
+      "facts": ["cat.fight_clues", "cat.play_chase"],
+      "contexts": ["cat.other_cat"],
+      "required": {"cat.swipes": 2, "cat.ears_flat": 2},
+      "optional": {"cat.hiss": 1, "cat.growl": 1},
+      "excludes": ["cat.ears_forward"]
     }
   ],
   "examples": [
@@ -259,42 +807,85 @@
       "id": "cat.result",
       "title": "Встречает у двери",
       "context": "cat.reunion",
-      "signals": {
-        "cat.approach": "seen",
-        "cat.tail_up": "seen",
-        "cat.rub": "seen",
-        "cat.ears_forward": "seen",
-        "cat.purr": "absent"
-      }
+      "signals": {"cat.approach": "seen", "cat.tail_up": "seen", "cat.rub": "seen", "cat.ears_forward": "seen", "cat.purr": "absent"}
     },
     {
       "id": "cat.changed_context",
       "title": "Подходит, когда все давно дома",
       "context": "cat.together",
-      "signals": {
-        "cat.approach": "seen",
-        "cat.tail_up": "seen",
-        "cat.rub": "seen",
-        "cat.ears_forward": "seen",
-        "cat.purr": "absent"
-      }
+      "signals": {"cat.approach": "seen", "cat.tail_up": "seen", "cat.rub": "seen", "cat.ears_forward": "seen", "cat.purr": "absent"}
     },
     {
       "id": "cat.close",
       "title": "Трётся о ноги и мурлычет при встрече",
       "context": "cat.reunion",
-      "signals": {
-        "cat.approach": "seen",
-        "cat.tail_up": "seen",
-        "cat.rub": "seen",
-        "cat.purr": "seen"
-      }
+      "signals": {"cat.approach": "seen", "cat.tail_up": "seen", "cat.rub": "seen", "cat.purr": "seen"}
     },
     {
       "id": "cat.refusal",
       "title": "Из-за кресла виден только поднятый хвост",
       "context": "cat.reunion",
       "signals": {"cat.tail_up": "seen", "cat.approach": "unknown"}
+    },
+    {
+      "id": "cat.dinner",
+      "title": "Мяукает у миски перед кормлением",
+      "context": "cat.mealtime",
+      "signals": {"cat.meow": "seen", "cat.bowl": "seen", "cat.follows": "seen"}
+    },
+    {
+      "id": "cat.sofa",
+      "title": "Мнёт плед и мурлычет",
+      "context": "cat.together",
+      "signals": {"cat.knead": "seen", "cat.purr": "seen", "cat.half_closed": "seen"}
+    },
+    {
+      "id": "cat.hand",
+      "title": "Подталкивает руку после паузы",
+      "context": "cat.petting",
+      "signals": {"cat.nudge": "seen", "cat.purr": "seen", "cat.tail_flick": "absent"}
+    },
+    {
+      "id": "cat.swishing",
+      "title": "Дёргает хвостом, когда её гладят",
+      "context": "cat.petting",
+      "signals": {"cat.tail_flick": "seen"}
+    },
+    {
+      "id": "cat.sparrow",
+      "title": "Стрекочет, глядя на воробья",
+      "context": "cat.window",
+      "signals": {"cat.chatter": "seen", "cat.stare": "seen", "cat.crouch": "seen", "cat.sway": "seen"}
+    },
+    {
+      "id": "cat.feather",
+      "title": "Догоняет и ловит игрушку",
+      "context": "cat.toy",
+      "signals": {"cat.chase": "seen", "cat.pounce": "seen", "cat.wiggle": "seen"}
+    },
+    {
+      "id": "cat.guest",
+      "title": "Прячется от гостя и шипит",
+      "context": "cat.visitor",
+      "signals": {"cat.hides": "seen", "cat.ears_flat": "seen", "cat.hiss": "seen", "cat.tucked": "seen"}
+    },
+    {
+      "id": "cat.tag",
+      "title": "Две кошки по очереди догоняют друг друга",
+      "context": "cat.other_cat",
+      "signals": {"cat.swap": "seen", "cat.pauses": "seen", "cat.quiet": "seen"}
+    },
+    {
+      "id": "cat.argument",
+      "title": "Кошки рычат и бьют друг друга лапами",
+      "context": "cat.other_cat",
+      "signals": {"cat.swipes": "seen", "cat.growl": "seen", "cat.ears_flat": "seen"}
+    },
+    {
+      "id": "cat.blink",
+      "title": "Медленно моргает в ответ и подходит",
+      "context": "cat.together",
+      "signals": {"cat.slow_blink": "seen", "cat.approach": "seen"}
     }
   ]
 }

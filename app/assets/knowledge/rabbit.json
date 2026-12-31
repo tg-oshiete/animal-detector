@@ -1,11 +1,12 @@
 {
   "species": "rabbit",
-  "version": 2,
+  "version": 3,
   "label": "Кролик",
   "exclusive": [
     ["rabbit.reared", "rabbit.crouched", "rabbit.stretched"],
     ["rabbit.loose", "rabbit.tense"],
-    ["rabbit.ears_forward", "rabbit.ears_flat"]
+    ["rabbit.ears_forward", "rabbit.ears_flat", "rabbit.ears_rest"],
+    ["rabbit.flat_feet", "rabbit.tiptoe"]
   ],
   "signals": [
     {
@@ -45,6 +46,18 @@
       "question": "Видно, как кролик напряг мышцы тела?"
     },
     {
+      "id": "rabbit.tiptoe",
+      "label": "В стойке приподнялся на пальцах",
+      "group": "Поза",
+      "question": "В стойке на задних лапах кролик оторвал пятки от пола?"
+    },
+    {
+      "id": "rabbit.tucked",
+      "label": "Подобрал лапы под себя",
+      "group": "Поза",
+      "question": "Когда кролик сел, он спрятал лапы под животом?"
+    },
+    {
       "id": "rabbit.ears_forward",
       "label": "Уши направлены вперёд",
       "group": "Уши",
@@ -55,6 +68,12 @@
       "label": "Уши плотно прижаты к спине",
       "group": "Уши",
       "question": "Кролик плотно прижал уши к спине?"
+    },
+    {
+      "id": "rabbit.ears_rest",
+      "label": "Уши свободно отведены назад",
+      "group": "Уши",
+      "question": "Уши лежат свободно, без плотного прижатия к спине?"
     },
     {
       "id": "rabbit.fixed_gaze",
@@ -69,6 +88,36 @@
       "question": "Видно, что нос кролика продолжает ритмично двигаться?"
     },
     {
+      "id": "rabbit.chin_rub",
+      "label": "Трётся подбородком о предмет",
+      "group": "Мордочка",
+      "question": "Кролик провёл нижней стороной подбородка по предмету?"
+    },
+    {
+      "id": "rabbit.nudge",
+      "label": "Слегка ткнул человека носом",
+      "group": "Мордочка",
+      "question": "Кролик мягко коснулся носом руки или ноги человека?"
+    },
+    {
+      "id": "rabbit.lick",
+      "label": "Лижет человека",
+      "group": "Мордочка",
+      "question": "Кролик облизывает руку или другую часть тела человека?"
+    },
+    {
+      "id": "rabbit.hay",
+      "label": "Ворошит сено носом",
+      "group": "Мордочка",
+      "question": "Кролик опускает нос в сено и раздвигает стебли?"
+    },
+    {
+      "id": "rabbit.chew_hay",
+      "label": "Выбирает и жуёт стебли сена",
+      "group": "Мордочка",
+      "question": "Кролик достаёт из сена отдельные стебли и начинает их жевать?"
+    },
+    {
       "id": "rabbit.thump",
       "label": "Топнул задней лапой",
       "group": "Действия",
@@ -81,16 +130,105 @@
       "question": "Когда человек приближался, кролик бил передними лапами в его сторону?"
     },
     {
+      "id": "rabbit.digging",
+      "label": "Роет передними лапами",
+      "group": "Действия",
+      "question": "Кролик поочерёдно гребёт передними лапами, отбрасывая материал под себя?"
+    },
+    {
+      "id": "rabbit.toss",
+      "label": "Подбрасывает игрушку",
+      "group": "Действия",
+      "question": "Кролик берёт игрушку зубами и подбрасывает её?"
+    },
+    {
+      "id": "rabbit.sniff",
+      "label": "Обнюхивает предмет",
+      "group": "Действия",
+      "question": "Кролик подносит нос к предмету и обнюхивает его?"
+    },
+    {
+      "id": "rabbit.groom",
+      "label": "Вылизывает другого кролика",
+      "group": "Действия",
+      "question": "Кролик лижет шерсть другого кролика?"
+    },
+    {
+      "id": "rabbit.side_by_side",
+      "label": "Лежит вплотную к другому кролику",
+      "group": "Действия",
+      "question": "Лежащие кролики касаются друг друга боками?"
+    },
+    {
       "id": "rabbit.growl",
       "label": "Рычит",
       "group": "Звуки",
       "question": "Во время этого эпизода было слышно рычание кролика?"
+    },
+    {
+      "id": "rabbit.teeth_soft",
+      "label": "Тихо постукивает зубами",
+      "group": "Звуки",
+      "question": "Слышна серия очень тихих щелчков зубами, без громкого скрежета?"
+    },
+    {
+      "id": "rabbit.honk",
+      "label": "Тихо гудит или похрюкивает",
+      "group": "Звуки",
+      "question": "Слышны короткие негромкие звуки, похожие на гудение или похрюкивание?"
+    },
+    {
+      "id": "rabbit.freeze",
+      "label": "Вдруг замер на мгновение",
+      "group": "Движение",
+      "question": "Кролик неожиданно прервал движение и на мгновение застыл?"
+    },
+    {
+      "id": "rabbit.retreat",
+      "label": "Отвернулся и отошёл",
+      "group": "Движение",
+      "question": "Кролик отвернулся и отодвинулся от человека или другого кролика?"
+    },
+    {
+      "id": "rabbit.hide",
+      "label": "Спрятался в укрытии",
+      "group": "Движение",
+      "question": "Кролик скрылся в домике, под мебелью или в другом укрытии?"
+    },
+    {
+      "id": "rabbit.flop",
+      "label": "Сам завалился на бок",
+      "group": "Движение",
+      "question": "Кролик сам перекатился из сидячего положения на бок и остался лежать?"
+    },
+    {
+      "id": "rabbit.twist",
+      "label": "В прыжке развернулся в воздухе",
+      "group": "Движение",
+      "question": "Кролик оторвал все лапы от пола и изогнулся или развернулся в воздухе?"
+    },
+    {
+      "id": "rabbit.sprint",
+      "label": "Быстро носится по комнате",
+      "group": "Движение",
+      "question": "Кролик делает короткие быстрые пробежки по комнате или загону?"
+    },
+    {
+      "id": "rabbit.circle",
+      "label": "Бегает вокруг ног человека",
+      "group": "Движение",
+      "question": "Кролик описывает круги вокруг ног человека?"
     }
   ],
   "contexts": [
     { "id": "rabbit.home", "label": "В привычном месте, вокруг тихо" },
     { "id": "rabbit.noise", "label": "Сразу после незнакомого звука" },
-    { "id": "rabbit.approach", "label": "К кролику подходит человек" }
+    { "id": "rabbit.approach", "label": "К кролику подходит человек" },
+    { "id": "rabbit.petting", "label": "Кролика гладят" },
+    { "id": "rabbit.food", "label": "Приносят или раскладывают корм" },
+    { "id": "rabbit.play", "label": "На прогулке или за игрой" },
+    { "id": "rabbit.novelty", "label": "Рядом появился новый предмет" },
+    { "id": "rabbit.pair", "label": "Рядом другой кролик" }
   ],
   "sources": [
     {
@@ -120,6 +258,16 @@
           "id": "rabbit.boxing",
           "section": "Signs of frustration",
           "summary": "Если кролик встаёт на задние лапы и бьёт передними в сторону того, кто приближается, он может чувствовать угрозу или раздражение. Иногда при этом слышно рычание."
+        },
+        {
+          "id": "rabbit.relaxed_ears",
+          "section": "Signs of a happy rabbit",
+          "summary": "Во время отдыха уши кролика могут свободно лежать вдоль спины. Чтобы отличить такую позу от напряжённой, важно оценить и положение тела."
+        },
+        {
+          "id": "rabbit.companions",
+          "section": "Signs of a happy rabbit",
+          "summary": "Кролики, которые ладят друг с другом, могут лежать вплотную и вылизывать друг друга. Иногда кролик облизывает и знакомого человека."
         }
       ]
     },
@@ -145,6 +293,26 @@
           "id": "rabbit.batting_response",
           "section": "Angry and unhappy rabbits",
           "summary": "Удары передними лапами из вертикальной стойки и рычание могут сопровождать сильный дискомфорт при контакте с человеком."
+        },
+        {
+          "id": "rabbit.hop",
+          "section": "How can I tell if my rabbits are happy?",
+          "summary": "Во время игры кролик может подпрыгнуть и слегка повернуться в воздухе. Такой прыжок называют «бинки»."
+        },
+        {
+          "id": "rabbit.ease_and_curiosity",
+          "section": "How can I tell if my rabbits are happy?",
+          "summary": "Отдыхая, кролик может сидеть с подобранными лапами. В привычной обстановке он может заинтересоваться новыми предметами и начать их исследовать."
+        },
+        {
+          "id": "rabbit.withdrawal",
+          "section": "Stress in rabbits",
+          "summary": "Кролик может отвернуться, отойти от человека или спрятаться. Если он ушёл в укрытие, важно оставить ему возможность выйти самому."
+        },
+        {
+          "id": "rabbit.alarm",
+          "section": "Stress in rabbits",
+          "summary": "Громкий удар задней лапой о землю может предупреждать других кроликов о возможной опасности. Топот бывает и при недовольстве."
         }
       ]
     },
@@ -160,6 +328,131 @@
           "id": "rabbit.vantage",
           "section": "What is the behaviour?",
           "summary": "Кролик может встать на задние лапы, чтобы осмотреться после незнакомого звука. При этом он часто опирается на всю стопу. Когда он тянется за чем-то высоко, то чаще приподнимается на пальцах."
+        }
+      ]
+    },
+    {
+      "id": "rabbit.rwaf_hiding",
+      "author": "Rabbit Welfare Association & Fund",
+      "title": "Hiding",
+      "url": "https://rabbitwelfare.co.uk/welfare-need/hiding/",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.shelter",
+          "section": "What is this behaviour?",
+          "summary": "Кролик может скрыться после непривычного звука или при появлении незнакомца. В других обстоятельствах он заходит в укрытие отдохнуть или спрятаться от жары."
+        }
+      ]
+    },
+    {
+      "id": "rabbit.rwaf_digging",
+      "author": "Rabbit Welfare Association & Fund",
+      "title": "Digging",
+      "url": "https://rabbitwelfare.co.uk/welfare-need/digging/",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.burrow",
+          "section": "What is the behaviour?",
+          "summary": "Кролик рыхлит грунт передними лапами и отбрасывает его под себя. Он может устраивать нору, добывать корм или искать прохладную землю."
+        },
+        {
+          "id": "rabbit.hidden_food",
+          "section": "How can we enable rabbits to show this behaviour?",
+          "summary": "Кролики могут раскапывать глубокий слой сена, если между стеблями лежат гранулы корма."
+        }
+      ]
+    },
+    {
+      "id": "rabbit.rwaf_foraging",
+      "author": "Rabbit Welfare Association & Fund",
+      "title": "Foraging",
+      "url": "https://rabbitwelfare.co.uk/welfare-need/foraging/",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.hay_search",
+          "section": "How can we enable rabbits to show this behaviour?",
+          "summary": "Кролики перебирают сено в поисках отдельных стеблей или рассыпанных среди них гранул корма."
+        }
+      ]
+    },
+    {
+      "id": "rabbit.best_friends",
+      "author": "Best Friends Animal Society",
+      "title": "Pet Rabbit Body Language and Bunny Behavior",
+      "url": "https://bestfriends.org/pet-care-resources/pet-rabbit-body-language-and-bunny-behavior",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.side_rest",
+          "section": "Bunny flop",
+          "summary": "Кролик может неожиданно завалиться на бок, когда устраивается отдыхать."
+        },
+        {
+          "id": "rabbit.teeth",
+          "section": "Soft or loud teeth grinding noise",
+          "summary": "При поглаживании расслабленный кролик иногда тихо постукивает зубами. Громкий скрежет может указывать на боль и требует обращения к ветеринару."
+        },
+        {
+          "id": "rabbit.object_play",
+          "section": "Playing",
+          "summary": "В игре кролики могут толкать и подбрасывать предметы, быстро бегать по комнате."
+        },
+        {
+          "id": "rabbit.scent",
+          "section": "Territorial rabbit chinning behavior",
+          "summary": "Проводя подбородком по вещам, кролик оставляет запах с помощью расположенных там желёз."
+        },
+        {
+          "id": "rabbit.circling",
+          "section": "Rabbit circling your feet",
+          "summary": "Бег вокруг ног человека может быть частью ухаживания. Так ведут себя и некоторые кастрированные кролики."
+        }
+      ]
+    },
+    {
+      "id": "rabbit.rabbit_org",
+      "author": "Rabbit.org Foundation",
+      "title": "Rabbitspeake",
+      "url": "https://rabbit.org/behavior/rabbitspeake/",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.nose_contact",
+          "section": "Basic Vocabulary · Nudging/huddling",
+          "summary": "Мягкое касание носом ноги человека бывает способом привлечь его внимание."
+        },
+        {
+          "id": "rabbit.soft_calls",
+          "section": "Basic Vocabulary · Honking/oinking",
+          "summary": "Тихим гудением кролик может сопровождать ухаживание или привлекать внимание человека в ожидании корма."
+        },
+        {
+          "id": "rabbit.vocal_warning",
+          "section": "Basic Vocabulary · Snorting/growling",
+          "summary": "Рычание бывает предупреждением и иногда предшествует выпаду в сторону того, кто подошёл."
+        }
+      ]
+    },
+    {
+      "id": "rabbit.hoffman",
+      "author": "Hoffman et al. · Behavioural Brain Research, 2010",
+      "title": "Scent marking by the male domestic rabbit (Oryctolagus cuniculus) is stimulated by an object’s novelty and its specific visual or tactile characteristics",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0166432809006299",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.new_object",
+          "section": "Abstract",
+          "summary": "В эксперименте с самцами домашних кроликов замена предметов на новые с определёнными свойствами вновь вызвала трение подбородком. Простая перестановка предметов такого эффекта не дала."
         }
       ]
     }
@@ -219,6 +512,204 @@
       "required": { "rabbit.reared": 2, "rabbit.batting": 3 },
       "optional": { "rabbit.growl": 1 },
       "excludes": ["rabbit.stretched", "rabbit.crouched", "rabbit.loose"]
+    },
+    {
+      "id": "rabbit.quiet_pose",
+      "version": 1,
+      "title": "Похоже, устроился поудобнее",
+      "scope": "Уши свободно отведены назад, тело расслаблено. У вислоухих кроликов положение ушей труднее оценить. Посмотрите, подобраны ли лапы под живот.",
+      "facts": ["rabbit.relaxed_ears", "rabbit.ease_and_curiosity"],
+      "contexts": ["rabbit.home", "rabbit.petting", "rabbit.pair"],
+      "required": { "rabbit.ears_rest": 2, "rabbit.loose": 3 },
+      "optional": { "rabbit.tucked": 2, "rabbit.nose_twitch": 1 },
+      "excludes": ["rabbit.ears_flat", "rabbit.tense", "rabbit.batting", "rabbit.growl", "rabbit.thump", "rabbit.retreat", "rabbit.reared"]
+    },
+    {
+      "id": "rabbit.unease",
+      "version": 1,
+      "title": "Похоже, что-то беспокоит",
+      "scope": "Насколько плотно кролик прижал уши, лучше сравнить с его обычной позой. Сочетание с напряжением заслуживает внимания, даже если кролик не пригнулся.",
+      "facts": ["rabbit.low_posture", "rabbit.noise_response", "rabbit.withdrawal"],
+      "contexts": ["rabbit.home", "rabbit.noise", "rabbit.approach", "rabbit.petting", "rabbit.play", "rabbit.novelty", "rabbit.pair", "rabbit.food"],
+      "required": { "rabbit.ears_flat": 3, "rabbit.tense": 3 },
+      "optional": { "rabbit.retreat": 1, "rabbit.thump": 1 },
+      "excludes": ["rabbit.ears_rest", "rabbit.ears_forward", "rabbit.loose"]
+    },
+    {
+      "id": "rabbit.warning",
+      "version": 1,
+      "title": "Топот может быть предупреждением",
+      "scope": "Удар лапой сразу после шума или чьего-то появления мог быть реакцией на перемену. Топот бывает и при раздражении. Сам по себе он не доказывает, что рядом опасность.",
+      "facts": ["rabbit.alarm", "rabbit.low_posture"],
+      "contexts": ["rabbit.noise", "rabbit.approach", "rabbit.novelty", "rabbit.pair", "rabbit.petting"],
+      "required": { "rabbit.thump": 3 },
+      "optional": { "rabbit.tense": 1, "rabbit.ears_flat": 1 },
+      "excludes": ["rabbit.loose", "rabbit.flop"]
+    },
+    {
+      "id": "rabbit.pause",
+      "version": 1,
+      "title": "Возможно, замер в ответ на звук",
+      "scope": "Речь о короткой паузе сразу после звука. Понаблюдайте, продолжил ли кролик прежнее занятие. Длительная неподвижность требует отдельной оценки.",
+      "facts": ["rabbit.noise_response", "rabbit.attention"],
+      "contexts": ["rabbit.noise"],
+      "required": { "rabbit.freeze": 3 },
+      "optional": { "rabbit.ears_forward": 1, "rabbit.tense": 1 },
+      "excludes": ["rabbit.loose", "rabbit.flop", "rabbit.twist"]
+    },
+    {
+      "id": "rabbit.cover",
+      "version": 1,
+      "title": "Мог уйти в укрытие из-за перемены вокруг",
+      "scope": "Сопоставьте момент ухода с шумом или приближением человека. В домике кролик также может просто отдыхать. Дайте ему выйти самому.",
+      "facts": ["rabbit.shelter", "rabbit.withdrawal"],
+      "contexts": ["rabbit.noise", "rabbit.approach", "rabbit.novelty"],
+      "required": { "rabbit.hide": 3 },
+      "optional": { "rabbit.thump": 1, "rabbit.tense": 1 },
+      "excludes": ["rabbit.loose", "rabbit.flop"]
+    },
+    {
+      "id": "rabbit.keep_distance",
+      "version": 1,
+      "title": "Рычание может предупреждать о нежелательном контакте",
+      "scope": "Если звук возник при приближении или прикосновении, дайте кролику пространство. Тихое гудение во время кормления звучит иначе.",
+      "facts": ["rabbit.vocal_warning", "rabbit.batting_response"],
+      "contexts": ["rabbit.approach", "rabbit.petting", "rabbit.pair"],
+      "required": { "rabbit.growl": 3 },
+      "optional": { "rabbit.ears_flat": 1, "rabbit.tense": 1 },
+      "excludes": ["rabbit.loose", "rabbit.honk", "rabbit.flop"]
+    },
+    {
+      "id": "rabbit.on_side",
+      "version": 1,
+      "title": "Похоже, улёгся отдохнуть на боку",
+      "scope": "Версия подходит для кролика, который сам перекатился на бок и расслабился. Если он упал и не может встать, такая трактовка неприменима.",
+      "facts": ["rabbit.side_rest", "rabbit.rest_posture"],
+      "contexts": ["rabbit.home", "rabbit.pair", "rabbit.petting", "rabbit.play"],
+      "required": { "rabbit.flop": 3, "rabbit.loose": 2 },
+      "optional": { "rabbit.stretched": 1, "rabbit.ears_rest": 1 },
+      "excludes": ["rabbit.reared", "rabbit.tense", "rabbit.thump", "rabbit.growl", "rabbit.ears_flat"]
+    },
+    {
+      "id": "rabbit.purr",
+      "version": 1,
+      "title": "Возможно, ему приятны поглаживания",
+      "scope": "Важны тихое постукивание зубами и расслабленная поза во время контакта. При громком скрежете возможна боль, обратитесь к ветеринару.",
+      "facts": ["rabbit.teeth", "rabbit.relaxed_ears"],
+      "contexts": ["rabbit.petting"],
+      "required": { "rabbit.teeth_soft": 3, "rabbit.loose": 3 },
+      "optional": { "rabbit.ears_rest": 1, "rabbit.lick": 1 },
+      "excludes": ["rabbit.tense", "rabbit.ears_flat", "rabbit.retreat", "rabbit.growl", "rabbit.batting", "rabbit.thump"]
+    },
+    {
+      "id": "rabbit.binky",
+      "version": 1,
+      "title": "Прыжок с поворотом похож на игру",
+      "scope": "Поворот виден именно в воздухе, пока все четыре лапы оторваны от пола. Обычный прыжок вперёд или бег к укрытию могут иметь другую причину.",
+      "facts": ["rabbit.hop", "rabbit.object_play"],
+      "contexts": ["rabbit.play", "rabbit.home", "rabbit.pair"],
+      "required": { "rabbit.twist": 3 },
+      "optional": { "rabbit.sprint": 1, "rabbit.loose": 1 },
+      "excludes": ["rabbit.tense", "rabbit.hide", "rabbit.retreat", "rabbit.thump", "rabbit.growl"]
+    },
+    {
+      "id": "rabbit.play_object",
+      "version": 1,
+      "title": "Возможно, играет с предметом",
+      "scope": "Кролики могут возвращаться к игрушке и подбрасывать её снова. По одному броску без других признаков судить об игре трудно.",
+      "facts": ["rabbit.object_play", "rabbit.ease_and_curiosity"],
+      "contexts": ["rabbit.play", "rabbit.home", "rabbit.novelty"],
+      "required": { "rabbit.toss": 3, "rabbit.loose": 2 },
+      "optional": { "rabbit.sprint": 1, "rabbit.sniff": 1 },
+      "excludes": ["rabbit.tense", "rabbit.ears_flat", "rabbit.thump", "rabbit.growl", "rabbit.hide"]
+    },
+    {
+      "id": "rabbit.mark",
+      "version": 1,
+      "title": "Возможно, оставляет запах на предмете",
+      "scope": "Главная подсказка — движение нижней стороной подбородка по вещи. Роль новизны изучали на самцах. По этому движению нельзя судить об агрессии.",
+      "facts": ["rabbit.scent", "rabbit.new_object", "rabbit.ease_and_curiosity"],
+      "contexts": ["rabbit.novelty", "rabbit.home", "rabbit.play"],
+      "required": { "rabbit.chin_rub": 3 },
+      "optional": { "rabbit.sniff": 2 },
+      "excludes": ["rabbit.batting", "rabbit.hide"]
+    },
+    {
+      "id": "rabbit.notice",
+      "version": 1,
+      "title": "Возможно, привлекает внимание человека",
+      "scope": "Для лёгкого касания носом, когда рядом человек. Облизывание поддерживает версию дружелюбного контакта. Сильный толчок сюда не относится.",
+      "facts": ["rabbit.nose_contact", "rabbit.companions", "rabbit.soft_calls"],
+      "contexts": ["rabbit.approach", "rabbit.petting", "rabbit.food"],
+      "required": { "rabbit.nudge": 3 },
+      "optional": { "rabbit.lick": 1, "rabbit.honk": 1 },
+      "excludes": ["rabbit.retreat", "rabbit.tense", "rabbit.growl", "rabbit.batting", "rabbit.hide"]
+    },
+    {
+      "id": "rabbit.expect_food",
+      "version": 1,
+      "title": "Может ожидать корм",
+      "scope": "Тихое гудение во время раздачи корма иногда сопровождает просьбу о еде. Если кролик бежит кругами у ног, возможны и другие объяснения.",
+      "facts": ["rabbit.soft_calls", "rabbit.nose_contact"],
+      "contexts": ["rabbit.food"],
+      "required": { "rabbit.honk": 4 },
+      "optional": { "rabbit.circle": 2, "rabbit.nudge": 1 },
+      "excludes": ["rabbit.growl", "rabbit.hide", "rabbit.retreat", "rabbit.batting"]
+    },
+    {
+      "id": "rabbit.courtship",
+      "version": 1,
+      "title": "Круги у ног могут быть частью ухаживания",
+      "scope": "Такое поведение встречается и после кастрации. Рядом с кормом кролик может также добиваться еды или внимания. Бег по периметру загона сюда не относится.",
+      "facts": ["rabbit.circling", "rabbit.soft_calls"],
+      "contexts": ["rabbit.approach", "rabbit.food", "rabbit.home", "rabbit.play"],
+      "required": { "rabbit.circle": 3, "rabbit.honk": 2 },
+      "optional": { "rabbit.nudge": 1 },
+      "excludes": ["rabbit.growl", "rabbit.batting", "rabbit.hide", "rabbit.retreat"]
+    },
+    {
+      "id": "rabbit.reach",
+      "version": 1,
+      "title": "Может тянуться за кормом",
+      "scope": "В стойке кролик приподнял пятки, пока рядом раскладывали корм. Если стопы полностью на полу, он может просто осматриваться.",
+      "facts": ["rabbit.vantage", "rabbit.soft_calls"],
+      "contexts": ["rabbit.food"],
+      "required": { "rabbit.reared": 3, "rabbit.tiptoe": 3 },
+      "optional": { "rabbit.honk": 1, "rabbit.fixed_gaze": 1 },
+      "excludes": ["rabbit.flat_feet", "rabbit.batting", "rabbit.growl", "rabbit.crouched", "rabbit.stretched"]
+    },
+    {
+      "id": "rabbit.excavate",
+      "version": 1,
+      "title": "Похоже, раскапывает грунт или подстилку",
+      "scope": "Так кролики могут устраивать углубление или искать еду. Чтобы различить причины, посмотрите, выбирает ли кролик что-нибудь съедобное из раскопанного слоя.",
+      "facts": ["rabbit.burrow", "rabbit.hidden_food"],
+      "contexts": ["rabbit.play", "rabbit.food", "rabbit.home"],
+      "required": { "rabbit.digging": 3 },
+      "optional": { "rabbit.hay": 2 },
+      "excludes": ["rabbit.stretched", "rabbit.reared", "rabbit.batting"]
+    },
+    {
+      "id": "rabbit.forage",
+      "version": 1,
+      "title": "Возможно, ищет корм в сене",
+      "scope": "Кролик может отбирать любимые стебли или искать гранулы между ними. По этому поведению нельзя определить, насколько он голоден.",
+      "facts": ["rabbit.hay_search", "rabbit.hidden_food"],
+      "contexts": ["rabbit.food", "rabbit.home", "rabbit.pair"],
+      "required": { "rabbit.hay": 3 },
+      "optional": { "rabbit.digging": 1, "rabbit.chew_hay": 2 },
+      "excludes": ["rabbit.reared", "rabbit.batting", "rabbit.retreat"]
+    },
+    {
+      "id": "rabbit.social_groom",
+      "version": 1,
+      "title": "Похоже, ухаживает за шерстью соседа",
+      "scope": "Если кролики спокойно остаются рядом, вылизывание может поддерживать их связь. По одному эпизоду судить об отношениях пары рано.",
+      "facts": ["rabbit.companions"],
+      "contexts": ["rabbit.pair"],
+      "required": { "rabbit.groom": 3 },
+      "optional": { "rabbit.side_by_side": 1, "rabbit.loose": 1 },
+      "excludes": ["rabbit.growl", "rabbit.thump", "rabbit.retreat", "rabbit.tense"]
     }
   ],
   "examples": [
@@ -238,6 +729,120 @@
       "title": "После шороха видна только стойка",
       "context": "rabbit.noise",
       "signals": { "rabbit.reared": "seen" }
+    },
+    {
+      "id": "rabbit.stamp_sound",
+      "title": "После хлопка замер, напрягся и топнул",
+      "context": "rabbit.noise",
+      "signals": {
+        "rabbit.freeze": "seen",
+        "rabbit.tense": "seen",
+        "rabbit.thump": "seen"
+      }
+    },
+    {
+      "id": "rabbit.back_ears",
+      "title": "При виде гостя прижал уши, напрягся и отошёл",
+      "context": "rabbit.approach",
+      "signals": {
+        "rabbit.ears_flat": "seen",
+        "rabbit.tense": "seen",
+        "rabbit.retreat": "seen"
+      }
+    },
+    {
+      "id": "rabbit.growling",
+      "title": "Когда человек подошёл, встал на задние лапы, замахал передними и зарычал",
+      "context": "rabbit.approach",
+      "signals": {
+        "rabbit.growl": "seen",
+        "rabbit.batting": "seen",
+        "rabbit.reared": "seen"
+      }
+    },
+    {
+      "id": "rabbit.soft_teeth",
+      "title": "Под ладонью расслабился и тихо стучит зубами",
+      "context": "rabbit.petting",
+      "signals": {
+        "rabbit.teeth_soft": "seen",
+        "rabbit.loose": "seen",
+        "rabbit.ears_rest": "seen"
+      }
+    },
+    {
+      "id": "rabbit.lounging",
+      "title": "Дома завалился на бок и расслабился",
+      "context": "rabbit.home",
+      "signals": {
+        "rabbit.flop": "seen",
+        "rabbit.loose": "seen"
+      }
+    },
+    {
+      "id": "rabbit.running_jump",
+      "title": "Разбежался и развернулся в прыжке",
+      "context": "rabbit.play",
+      "signals": {
+        "rabbit.sprint": "seen",
+        "rabbit.twist": "seen"
+      }
+    },
+    {
+      "id": "rabbit.toy",
+      "title": "Подбрасывает мячик и бегает, тело расслаблено",
+      "context": "rabbit.play",
+      "signals": {
+        "rabbit.toss": "seen",
+        "rabbit.sprint": "seen",
+        "rabbit.loose": "seen"
+      }
+    },
+    {
+      "id": "rabbit.box",
+      "title": "Обнюхал новую коробку и потёрся о неё подбородком",
+      "context": "rabbit.novelty",
+      "signals": {
+        "rabbit.sniff": "seen",
+        "rabbit.chin_rub": "seen"
+      }
+    },
+    {
+      "id": "rabbit.dinner",
+      "title": "Перед кормлением тихо гудит и кружит у ног",
+      "context": "rabbit.food",
+      "signals": {
+        "rabbit.honk": "seen",
+        "rabbit.circle": "seen"
+      }
+    },
+    {
+      "id": "rabbit.search_hay",
+      "title": "Роет сено лапами, ворошит носом и жуёт стебли",
+      "context": "rabbit.food",
+      "signals": {
+        "rabbit.digging": "seen",
+        "rabbit.hay": "seen",
+        "rabbit.chew_hay": "seen"
+      }
+    },
+    {
+      "id": "rabbit.contact",
+      "title": "Слегка ткнул носом в руку и облизал её",
+      "context": "rabbit.approach",
+      "signals": {
+        "rabbit.nudge": "seen",
+        "rabbit.lick": "seen"
+      }
+    },
+    {
+      "id": "rabbit.grooming",
+      "title": "Лежит рядом с другим кроликом и вылизывает его",
+      "context": "rabbit.pair",
+      "signals": {
+        "rabbit.side_by_side": "seen",
+        "rabbit.groom": "seen"
+      }
     }
   ]
 }
