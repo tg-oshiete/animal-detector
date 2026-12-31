@@ -6,9 +6,11 @@ import '../domain/notebook.dart';
 import '../domain/observation.dart';
 import '../ui/animal.dart';
 import '../ui/paper.dart';
+import 'confidence_badge.dart';
 import 'evidence.dart';
 import 'journal.dart';
 import 'save_dialog.dart';
+import 'signal_guide.dart';
 import 'suggestions.dart';
 
 class ResultPage extends StatelessWidget {
@@ -32,6 +34,9 @@ class ResultPage extends StatelessWidget {
     listenable: journal,
     builder: (context, _) {
       final split = wide(context);
+      final compact =
+          MediaQuery.sizeOf(context).width < 480 &&
+          MediaQuery.textScalerOf(context).scale(16) > 21;
       final result = episode.result;
       final primary = result.primary;
       final question = result.clarification;
@@ -61,11 +66,14 @@ class ResultPage extends StatelessWidget {
               header: true,
               child: Text(
                 question.question,
-                style: heading.copyWith(fontSize: 26),
+                style: compact ? section : heading.copyWith(fontSize: 26),
               ),
             ),
             const SizedBox(height: 14),
             if (input != null) ...[
+              if (question.signalId case final id?
+                  when result.assessments.isNotEmpty)
+                SignalGuide(id: id),
               _QuickAnswers(
                 episode: episode,
                 input: input,
@@ -78,11 +86,11 @@ class ResultPage extends StatelessWidget {
               style: detail,
             ),
           ] else if (primary != null) ...[
-            _Verdict(primary, main: true),
+            _Verdict(primary, titleStyle: compact ? section : heading),
             if (result.ambiguous) ...[
               const SizedBox(height: 10),
               const Text(
-                'Две версии близки по баллам. Учитывайте обе.',
+                'Две версии подходят почти одинаково. Учитывайте обе.',
                 style: body,
               ),
             ],
@@ -95,7 +103,7 @@ class ResultPage extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             const Text(
-              'Баллы показывают совпадение с правилом. Они не определяют эмоцию и не гарантируют безопасность контакта.',
+              'Уверенность показывает, насколько наблюдение совпадает с правилом. Судить об эмоциях и безопасности контакта по ней нельзя.',
               style: detail,
             ),
           ],
@@ -284,53 +292,20 @@ class _QuickAnswers extends StatelessWidget {
 }
 
 class _Verdict extends StatelessWidget {
-  const _Verdict(this.item, {this.main = false});
+  const _Verdict(this.item, {this.titleStyle = section});
   final Hypothesis item;
-  final bool main;
+  final TextStyle titleStyle;
   @override
   Widget build(BuildContext context) {
-    final confidence = item.confidence == Confidence.high
-        ? 'Высокое'
-        : 'Среднее';
-    final shift = item.tally.adjustment;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
           header: true,
-          child: Text(item.rule.title, style: main ? heading : section),
+          child: Text(item.rule.title, style: titleStyle),
         ),
         const SizedBox(height: 10),
-        Text(
-          '$confidence соответствие  ·  ${points(item.score)}\u00a0из\u00a0100',
-          style: label.copyWith(
-            color: context.accent,
-            fontSize: MediaQuery.sizeOf(context).width < 370 ? 14 : 16,
-          ),
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: SizedBox(
-            width: double.infinity,
-            child: ColoredBox(
-              color: context.tint,
-              child: FractionallySizedBox(
-                widthFactor: item.score / 100,
-                alignment: Alignment.centerLeft,
-                child: Container(height: 7, color: context.accent),
-              ),
-            ),
-          ),
-        ),
-        if (shift != 0) ...[
-          const SizedBox(height: 6),
-          Text(
-            'Для сортировки с поправкой ${signed(shift)} — ${points(item.rankScore)}. '
-            'Без отзывов место\u00a0№\u00a0${item.basePosition}.',
-            style: detail,
-          ),
-        ],
+        ConfidenceBadge(item.confidence),
       ],
     );
   }
@@ -345,13 +320,13 @@ class _Reasons extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = journal.book.adaptation;
     final choice = current.ratingFor(episode.id, item.key);
-    final adjustment = current.tally(item.key).adjustment;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Evidence(
           episode: episode,
           hypothesis: item,
+          currentTally: current.tally(item.key),
           openLink: journal.openLink,
         ),
         const SizedBox(height: 14),
@@ -392,8 +367,7 @@ class _Reasons extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              'Отзыв сохранён. В той же ситуации поправка для этой версии составит ${signed(adjustment)}. '
-              'При повторе для сортировки — ${points(item.score + adjustment)}, совпадение — ${points(item.score)}.',
+              'Отзыв сохранён. При повторе может измениться порядок версий. Уверенность останется прежней.',
               style: detail.copyWith(color: context.accent),
             ),
           ),

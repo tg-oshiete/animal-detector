@@ -4,8 +4,16 @@ import '../domain/notebook.dart';
 import '../domain/observation.dart';
 import '../ui/appearance.dart';
 import '../ui/paper.dart';
+import 'confidence_badge.dart';
 import 'journal.dart';
 import 'save_dialog.dart';
+
+TextStyle _pageTitle(BuildContext context) {
+  final compact =
+      MediaQuery.sizeOf(context).width < 480 &&
+      MediaQuery.textScalerOf(context).scale(16) > 21;
+  return compact ? section : heading;
+}
 
 class HistoryPage extends StatelessWidget {
   const HistoryPage({
@@ -34,9 +42,9 @@ class HistoryPage extends StatelessWidget {
               const SizedBox(height: 60),
               Icon(Icons.history_rounded, size: 54, color: context.accent),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'История пуста',
-                style: heading,
+                style: _pageTitle(context),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 10),
@@ -53,7 +61,7 @@ class HistoryPage extends StatelessWidget {
                 ),
               ),
             ] else ...[
-              const Text('Сохранённые разборы', style: heading),
+              Text('Сохранённые разборы', style: _pageTitle(context)),
               const SizedBox(height: 10),
               const Text(
                 'Откройте запись, чтобы увидеть исходные оценки. «Повторить» создаст новый разбор с учётом отзывов.',
@@ -86,9 +94,17 @@ class HistoryPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${e.catalog.label}  ·  ${timeLabel(e.date)}',
-                          style: detail,
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              '${e.catalog.label}  ·  ${timeLabel(e.date)}',
+                              style: detail,
+                            ),
+                            ConfidenceBadge(e.result.primary!.confidence),
+                          ],
                         ),
                         const SizedBox(height: 6),
                         Text(e.result.primary!.rule.title, style: section),
@@ -138,7 +154,7 @@ class SettingsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Оформление', style: heading),
+            Text('Оформление', style: _pageTitle(context)),
             const SizedBox(height: 10),
             const PaletteSelector(),
             const SizedBox(height: 26),
