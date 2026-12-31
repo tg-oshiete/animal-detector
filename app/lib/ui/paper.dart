@@ -1,0 +1,309 @@
+import 'package:flutter/material.dart';
+
+import '../domain/observation.dart';
+
+const paper = Color(0xfff8f7f2);
+const ink = Color(0xff202824);
+const pine = Color(0xff245b48);
+const muted = Color(0xff58665f);
+const rule = Color(0xffd8ddd5);
+const wash = Color(0xffe6eee6);
+const heading = TextStyle(
+  fontFamily: 'Onest',
+  fontSize: 30,
+  height: 1.16,
+  fontWeight: FontWeight.w600,
+  letterSpacing: -1.0,
+  color: ink,
+);
+const section = TextStyle(
+  fontFamily: 'Onest',
+  fontSize: 20,
+  height: 1.3,
+  fontWeight: FontWeight.w600,
+  letterSpacing: -.4,
+  color: ink,
+);
+const body = TextStyle(
+  fontFamily: 'Onest',
+  fontSize: 16,
+  height: 1.4,
+  color: ink,
+);
+const detail = TextStyle(
+  fontFamily: 'Onest',
+  fontSize: 14,
+  height: 1.45,
+  color: muted,
+);
+const label = TextStyle(
+  fontFamily: 'Onest',
+  fontSize: 16,
+  fontWeight: FontWeight.w600,
+  height: 1.32,
+  color: ink,
+);
+
+ThemeData paperTheme() {
+  final scheme = ColorScheme.fromSeed(seedColor: pine).copyWith(
+    primary: pine,
+    onPrimary: Colors.white,
+    primaryContainer: wash,
+    onPrimaryContainer: pine,
+    surface: paper,
+    onSurface: ink,
+    onSurfaceVariant: muted,
+    outlineVariant: rule,
+    outline: muted,
+    surfaceTint: Colors.transparent,
+  );
+  final base = ThemeData(
+    colorScheme: scheme,
+    fontFamily: 'Onest',
+    scaffoldBackgroundColor: paper,
+    focusColor: pine.withValues(alpha: .21),
+    hoverColor: pine.withValues(alpha: .055),
+    splashFactory: NoSplash.splashFactory,
+    dividerTheme: const DividerThemeData(space: 1, thickness: 1, color: rule),
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    iconTheme: const IconThemeData(color: pine, size: 22),
+  );
+  const target = Size(48, 48);
+  const corners = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(14)),
+  );
+  return base.copyWith(
+    textTheme: base.textTheme.copyWith(
+      headlineMedium: heading,
+      titleLarge: section,
+      titleMedium: label,
+      bodyLarge: body,
+      bodyMedium: detail,
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: target,
+        textStyle: label.copyWith(fontSize: 15),
+        foregroundColor: pine,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        shape: corners,
+      ),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(minimumSize: target, foregroundColor: pine),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 56),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+        shape: corners,
+        textStyle: label.copyWith(fontSize: 17),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: target,
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+        side: const BorderSide(color: Color(0xff9aafa3)),
+        shape: corners,
+        textStyle: label.copyWith(fontSize: 15),
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: paper,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+    ),
+    dialogTheme: const DialogThemeData(
+      constraints: BoxConstraints(maxWidth: 520),
+      backgroundColor: paper,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: section,
+      contentTextStyle: body,
+    ),
+  );
+}
+
+String points(num number) => number
+    .toStringAsFixed(2)
+    .replaceFirst(RegExp(r'\.?0{1,2}$'), '')
+    .replaceFirst('.', ',');
+String signed(int value) => value > 0 ? '+$value' : '$value';
+String presenceLabel(Presence value) => switch (value) {
+  Presence.seen => 'Замечено',
+  Presence.absent => 'Отсутствует',
+  Presence.unknown => 'Не видно',
+};
+String timeLabel(DateTime date) {
+  final t = date.toLocal();
+  String pad(int n) => n.toString().padLeft(2, '0');
+  return '${pad(t.day)}.${pad(t.month)}.${t.year}  ·  ${pad(t.hour)}:${pad(t.minute)}';
+}
+
+bool wide(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= 880 &&
+    MediaQuery.textScalerOf(context).scale(16) < 23;
+bool shortPage(BuildContext context) => MediaQuery.sizeOf(context).height < 755;
+double inset(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 370 ? 16 : 22;
+
+class ActionButton extends StatelessWidget {
+  const ActionButton(
+    this.title,
+    this.onPressed, {
+    super.key,
+    this.icon = Icons.arrow_forward_rounded,
+  });
+  final String title;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: FilledButton(
+      style: icon == null
+          ? FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+            )
+          : null,
+      onPressed: onPressed,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(child: Text(title, textAlign: TextAlign.center)),
+          if (icon != null) ...[
+            const SizedBox(width: 12),
+            Icon(icon, size: 22),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+/// Keep the same reading width on tablets and on very large displays.
+class PageBody extends StatelessWidget {
+  const PageBody({super.key, required this.child, this.maxWidth = 640});
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: EdgeInsets.fromLTRB(
+      inset(context),
+      shortPage(context)
+          ? 12
+          : wide(context)
+          ? 42
+          : 20,
+      inset(context),
+      shortPage(context) ? 12 : 32,
+    ),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
+    ),
+  );
+}
+
+class Bar extends StatelessWidget {
+  const Bar({super.key, this.title, this.onHistory, this.onSettings});
+  final String? title;
+  final VoidCallback? onHistory, onSettings;
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final scaled = MediaQuery.textScalerOf(context).scale(16);
+    final showNames = width >= 700 && scaled < 21;
+    final small = width < 380 || scaled > 19;
+    Widget action(String name, IconData icon, VoidCallback? onTap) => showNames
+        ? TextButton.icon(
+            onPressed: onTap,
+            icon: Icon(icon, size: 21),
+            label: Text(name),
+          )
+        : IconButton(tooltip: name, onPressed: onTap, icon: Icon(icon));
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: rule)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: inset(context) - 10,
+          vertical: showNames ? 12 : 4,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1080),
+            child: Row(
+              children: [
+                if (title == null) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Transform.rotate(
+                      angle: -.22,
+                      child: const Icon(
+                        Icons.pets_rounded,
+                        size: 29,
+                        color: pine,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      small ? 'Наблюдения' : 'Переводчик животных',
+                      style: section.copyWith(
+                        fontSize: showNames ? 20 : 16,
+                        letterSpacing: -.45,
+                      ),
+                    ),
+                  ),
+                  action('История', Icons.history_rounded, onHistory),
+                  if (showNames) const SizedBox(width: 16),
+                  action('Настройки', Icons.settings_outlined, onSettings),
+                ] else ...[
+                  const BackButton(),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title!,
+                        style: section.copyWith(fontSize: 18),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class BottomAction extends StatelessWidget {
+  const BottomAction(this.child, {super.key});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(
+      color: paper,
+      border: Border(top: BorderSide(color: rule)),
+    ),
+    padding: EdgeInsets.symmetric(horizontal: inset(context), vertical: 12),
+    child: Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 590),
+        child: child,
+      ),
+    ),
+  );
+}

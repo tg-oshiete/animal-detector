@@ -1,0 +1,363 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../data/notebook.dart';
+import '../domain/analysis.dart';
+import '../domain/catalog.dart';
+import '../domain/observation.dart';
+import '../ui/paper.dart';
+
+class _Section extends StatelessWidget {
+  const _Section(this.title, this.icon, this.children);
+
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    const border = Border(bottom: BorderSide(color: rule));
+    return ExpansionTile(
+      shape: border,
+      collapsedShape: border,
+      tilePadding: EdgeInsets.zero,
+      minTileHeight: 56,
+      iconColor: pine,
+      collapsedIconColor: pine,
+      leading: Icon(icon, size: 20),
+      title: Text(title, style: label),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      childrenPadding: const EdgeInsets.only(bottom: 16),
+      children: children,
+    );
+  }
+}
+
+class Evidence extends StatelessWidget {
+  const Evidence({
+    super.key,
+    required this.episode,
+    required this.hypothesis,
+    required this.openLink,
+  });
+
+  final Episode episode;
+  final Hypothesis hypothesis;
+  final Future<bool> Function(Uri) openLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final rule = hypothesis.rule;
+    final facts = <Source, List<Fact>>{};
+    for (final fact in rule.facts) {
+      (facts[fact.source] ??= []).add(fact);
+    }
+    return Column(
+      children: [
+        _Section('Почему', Icons.fact_check_outlined, [
+          _Explanation(episode, hypothesis),
+        ]),
+        _Section('Источники', Icons.menu_book_outlined, [
+          const Text('Границы трактовки', style: label),
+          const SizedBox(height: 4),
+          Text(rule.scope, style: body),
+          for (final entry in facts.entries)
+            _Citation(
+              key: ValueKey(entry.key),
+              source: entry.key,
+              facts: entry.value,
+              openLink: openLink,
+            ),
+        ]),
+      ],
+    );
+  }
+}
+
+class _Explanation extends StatelessWidget {
+  const _Explanation(this.episode, this.hypothesis);
+
+  final Episode episode;
+  final Hypothesis hypothesis;
+
+  @override
+  Widget build(BuildContext context) {
+    final catalog = episode.catalog;
+    final check = hypothesis.assessment;
+    final tally = hypothesis.tally;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Ситуация подходит', style: label),
+        Text(catalog.contexts[hypothesis.key.context]!, style: body),
+        for (final role in [Role.mandatory, Role.optional]) ...[
+          const SizedBox(height: 16),
+          Text(
+            role == Role.mandatory
+                ? 'Обязательные признаки'
+                : 'Дополнительные признаки',
+            style: label,
+          ),
+          for (final part in check.contributions.where((p) => p.role == role))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _Detail(
+                      catalog.signals[part.id]!.label,
+                      presenceLabel(part.value),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${part.earned} / ${part.weight}',
+                    semanticsLabel: 'Вес ${part.earned} из ${part.weight}',
+                    style: label.copyWith(color: pine),
+                  ),
+                ],
+              ),
+            ),
+        ],
+        const SizedBox(height: 16),
+        const Text('Совпадение по весу', style: label),
+        Text(
+          '${check.matched} из ${check.total}. По шкале до 100 — ${points(hypothesis.score)}.',
+          style: body,
+        ),
+        if (tally.helpful + tally.unhelpful > 0) ...[
+          const SizedBox(height: 8),
+          Text(
+            'На момент разбора «Полезно» — ${tally.helpful}, «Не подошло» — ${tally.unhelpful}. '
+            'Поправка ${signed(tally.adjustment)} даёт ${points(hypothesis.rankScore)} для сортировки.',
+            style: body,
+          ),
+        ],
+        const SizedBox(height: 8),
+        Text(
+          'Веса заданы в приложении. Версия правила ${check.rule.version}, '
+          'каталога ${episode.result.catalogVersion}.',
+          style: detail,
+        ),
+      ],
+    );
+  }
+}
+
+class _Citation extends StatefulWidget {
+  const _Citation({
+    super.key,
+    required this.source,
+    required this.facts,
+    required this.openLink,
+  });
+
+  final Source source;
+  final List<Fact> facts;
+  final Future<bool> Function(Uri) openLink;
+
+  @override
+  State<_Citation> createState() => _CitationState();
+}
+
+class _CitationState extends State<_Citation> {
+  bool _openFailed = false;
+  bool _copyFailed = false;
+
+  Future<void> _open() async {
+    bool opened;
+    try {
+      opened = await widget.openLink(widget.source.url);
+    } catch (_) {
+      opened = false;
+    }
+    if (mounted) setState(() => _openFailed = !opened);
+  }
+
+  Future<void> _copy() async {
+    try {
+      await Clipboard.setData(
+        ClipboardData(text: widget.source.url.toString()),
+      );
+    } catch (_) {
+      if (mounted) setState(() => _copyFailed = true);
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _copyFailed = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Ссылка скопирована')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final source = widget.source;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        Text(source.author, style: label),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                link: true,
+                child: InkWell(
+                  onTap: _open,
+                  child: Container(
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Text(
+                      source.title,
+                      style: body.copyWith(
+                        color: pine,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Some browsers hide a blocked popup from the calling page.
+            IconButton(
+              tooltip: 'Скопировать ссылку',
+              onPressed: _copy,
+              color: pine,
+              icon: const Icon(Icons.copy_outlined, size: 20),
+            ),
+          ],
+        ),
+        if (_openFailed || _copyFailed) ...[
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _copyFailed
+                  ? 'Не удалось скопировать ссылку. Выделите адрес вручную.'
+                  : 'Ссылка не открылась. Скопируйте адрес или попробуйте ещё раз.',
+              style: body,
+            ),
+          ),
+          SelectableText(source.url.toString(), style: detail),
+          if (_openFailed)
+            TextButton(onPressed: _open, child: const Text('Повторить')),
+        ],
+        Text(
+          'Версия ${source.version} · Дата обращения ${source.accessed}',
+          style: detail,
+        ),
+        for (final fact in widget.facts) ...[
+          const SizedBox(height: 12),
+          Text(fact.section, style: detail),
+          Text(fact.summary, style: body),
+        ],
+      ],
+    );
+  }
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail(this.label, this.description);
+
+  final String label;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: body),
+        Text(description, style: detail),
+      ],
+    );
+  }
+}
+
+class ObservationDetails extends StatelessWidget {
+  const ObservationDetails({super.key, required this.episode});
+
+  final Episode episode;
+
+  String _origin(SignalValue value) {
+    final source = value.origin == Origin.example ? 'Пример' : 'Вручную';
+    final original = presenceLabel(value.original);
+    return value.correction == null
+        ? '$source · $original'
+        : '$source · $original → ${presenceLabel(value.effective)} (ваша правка)';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final input = episode.result.input;
+    final catalog = episode.catalog;
+    return _Section('Ваши наблюдения', Icons.edit_note_outlined, [
+      Text(catalog.label, style: label),
+      Text(
+        catalog.contexts[input.context] ?? 'Ситуация не выбрана',
+        style: body,
+      ),
+      for (final entry in input.signals.entries)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: _Detail(
+            catalog.signals[entry.key]!.label,
+            _origin(entry.value),
+          ),
+        ),
+      if (input.signals.length < catalog.signals.length) ...[
+        const SizedBox(height: 12),
+        const Text('Для остальных признаков принято «Не видно».'),
+      ],
+    ]);
+  }
+}
+
+class Exclusions extends StatelessWidget {
+  const Exclusions({super.key, required this.episode});
+
+  final Episode episode;
+
+  String _reason(Assessment check) {
+    final catalog = episode.catalog;
+    String label(String id) => '«${catalog.signals[id]!.label}»';
+    return switch (check.decision) {
+      Decision.contextMissing => 'Ситуация не выбрана.',
+      Decision.otherContext =>
+        'Другая ситуация. Правило применимо при условии ${check.rule.contexts.map((id) => '«${catalog.contexts[id]}»').join(' или ')}.',
+      Decision.contradiction =>
+        check.conflicts
+            .map(
+              (p) => p.role == Role.exclusion
+                  ? 'Противоречит наблюдению ${label(p.id)}.'
+                  : 'Отсутствует обязательный признак ${label(p.id)}.',
+            )
+            .join(' '),
+      Decision.incomplete =>
+        'Не видно обязательных признаков — ${check.missing.where((p) => p.role == Role.mandatory).map((p) => label(p.id)).join(', ')}.',
+      Decision.belowThreshold =>
+        'Совпадение ${points(check.score!)} ниже порога 50.',
+      Decision.admitted => throw StateError('Версия допущена'),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final excluded = episode.result.assessments.where(
+      (a) => a.decision != Decision.admitted,
+    );
+    if (excluded.isEmpty) return const SizedBox.shrink();
+    return _Section(
+      'Почему не подошли другие версии',
+      Icons.filter_alt_outlined,
+      [
+        for (final check in excluded)
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 4),
+            child: _Detail(check.rule.title, _reason(check)),
+          ),
+      ],
+    );
+  }
+}
