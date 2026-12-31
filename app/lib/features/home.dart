@@ -8,9 +8,10 @@ import '../ui/animal.dart';
 import '../ui/landscape.dart';
 import '../ui/paper.dart';
 import 'archive.dart';
-import 'dog_poses.dart';
 import 'journal.dart';
 import 'pickers.dart';
+import 'pose_gallery.dart';
+import 'pose_presets.dart';
 import 'result.dart';
 import 'save_dialog.dart';
 import 'suggestions.dart';
@@ -119,7 +120,6 @@ class _NotebookHomeState extends State<NotebookHome> {
       final split = wide(context);
       final small = MediaQuery.sizeOf(context).width < 370;
       final compact = !split && shortPage(context);
-      final dog = draft.species == Species.dog;
       final groups = catalog.signals.values.map((s) => s.group).toSet();
       final selected = draft.signals.keys.where(
         (id) => draft.presence(id) != Presence.unknown,
@@ -147,10 +147,12 @@ class _NotebookHomeState extends State<NotebookHome> {
                 : 148,
             highlight: highlight,
           ),
-          if (split || dog) ...[
-            SizedBox(height: split ? 18 : 8),
-            _Shortcuts(onPoses: dog ? _poses : null, onExamples: _examples),
-          ],
+          SizedBox(height: split ? 18 : 8),
+          _Shortcuts(
+            species: draft.species,
+            onPoses: _poses,
+            onExamples: _examples,
+          ),
           if (split) ...[
             const SizedBox(height: 12),
             Text(
@@ -186,17 +188,7 @@ class _NotebookHomeState extends State<NotebookHome> {
                   ),
                 ),
               ),
-              if (!split && !dog)
-                TextButton.icon(
-                  onPressed: _examples,
-                  icon: const Icon(Icons.menu_book_outlined, size: 18),
-                  label: const Text('Примеры'),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                  ),
-                )
-              else if (hasValues && split)
-                clear,
+              if (hasValues && split) clear,
             ],
           ),
           if (split) ...[
@@ -285,13 +277,7 @@ class _NotebookHomeState extends State<NotebookHome> {
                   Expanded(flex: 57, child: form),
                 ],
               )
-            : Column(
-                children: [
-                  left,
-                  SizedBox(height: dog ? 12 : 4),
-                  form,
-                ],
-              ),
+            : Column(children: [left, const SizedBox(height: 12), form]),
       );
     },
   );
@@ -302,7 +288,7 @@ class _NotebookHomeState extends State<NotebookHome> {
   }
 
   Future<void> _poses() async {
-    final next = await chooseDogPose(context, catalog, draft);
+    final next = await choosePose(context, catalog, draft);
     if (mounted && next != null) _edit(next);
   }
 
@@ -314,23 +300,31 @@ class _NotebookHomeState extends State<NotebookHome> {
 }
 
 class _Shortcuts extends StatelessWidget {
-  const _Shortcuts({required this.onPoses, required this.onExamples});
-  final VoidCallback? onPoses;
+  const _Shortcuts({
+    required this.species,
+    required this.onPoses,
+    required this.onExamples,
+  });
+  final Species species;
+  final VoidCallback onPoses;
   final VoidCallback onExamples;
 
   @override
   Widget build(BuildContext context) {
+    final split = wide(context);
     final examples = OutlinedButton.icon(
       onPressed: onExamples,
       icon: const Icon(Icons.menu_book_outlined, size: 19),
-      label: Text(wide(context) ? 'Выбрать пример' : 'Примеры'),
+      label: Text(split ? 'Выбрать пример' : 'Примеры'),
     );
-    if (onPoses == null) return examples;
     final poses = TextButton.icon(
       onPressed: onPoses,
       icon: const Icon(Icons.pets_rounded, size: 19),
-      label: const Text('Позы собак'),
-      style: TextButton.styleFrom(backgroundColor: context.tint),
+      label: Text(poseMenuTitle(species)),
+      style: TextButton.styleFrom(
+        backgroundColor: context.tint,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      ),
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -338,7 +332,7 @@ class _Shortcuts extends StatelessWidget {
             constraints.maxWidth *
             16 /
             MediaQuery.textScalerOf(context).scale(16);
-        if (scaledWidth < (wide(context) ? 370 : 280)) {
+        if (scaledWidth < (split ? 370 : 286)) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [poses, const SizedBox(height: 8), examples],
@@ -346,9 +340,9 @@ class _Shortcuts extends StatelessWidget {
         }
         return Row(
           children: [
-            Expanded(flex: 5, child: poses),
+            Expanded(flex: split ? 5 : 6, child: poses),
             const SizedBox(width: 10),
-            Expanded(flex: wide(context) ? 6 : 5, child: examples),
+            Expanded(flex: split ? 6 : 5, child: examples),
           ],
         );
       },

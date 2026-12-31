@@ -3,7 +3,10 @@ import 'package:animal_detector/domain/catalog.dart';
 import 'package:animal_detector/domain/notebook.dart';
 import 'package:animal_detector/domain/observation.dart';
 import 'package:animal_detector/main.dart';
+import 'package:animal_detector/ui/cat_picture.dart';
 import 'package:animal_detector/ui/dog_picture.dart';
+import 'package:animal_detector/ui/illustration.dart';
+import 'package:animal_detector/ui/rabbit_picture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +73,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(BottomSheet),
-        matching: find.byType(DogPicture),
+        matching: find.byType(Illustration<DogPose>),
       ),
       findsNWidgets(6),
     );
@@ -164,4 +167,137 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  for (final (species, menu, cases) in [
+    (
+      Species.cat,
+      'Позы кошек',
+      [
+        ('greeting', 'reunion', ['approach', 'tail_up']),
+        ('lounging', 'together', ['half_closed', 'soft_whiskers']),
+        ('stalking', 'toy', ['crouch', 'stare', 'sway']),
+        ('pounce', 'toy', ['pounce']),
+        ('arch', 'visitor', ['puffed_tail', 'ears_flat']),
+        ('hides', 'visitor', ['hides', 'ears_flat']),
+      ],
+    ),
+    (
+      Species.rabbit,
+      'Позы кроликов',
+      [
+        ('watch', 'noise', ['reared', 'flat_feet', 'fixed_gaze']),
+        ('tiptoe', 'food', ['reared', 'tiptoe']),
+        ('loaf', 'home', ['tucked', 'loose', 'ears_rest']),
+        ('relaxed', 'home', ['stretched', 'loose']),
+        ('tense', 'noise', ['crouched', 'tense', 'ears_flat']),
+        ('twist', 'play', ['twist']),
+      ],
+    ),
+  ]) {
+    for (final (index, (pose, situation, observed)) in cases.indexed) {
+      testWidgets('$menu · $pose заполняет только показанные признаки', (
+        tester,
+      ) async {
+        final small = index.isEven;
+        final store = await launch(
+          tester,
+          size: small ? const Size(390, 844) : const Size(1280, 800),
+        );
+        final catalog = catalogs[species]!;
+        await _press(tester, find.text(catalog.label));
+        expect(find.text('Позы собак'), findsNothing);
+        await _press(tester, find.text(menu));
+        final panel = find.byType(small ? BottomSheet : Dialog);
+        expect(
+          find.descendant(
+            of: panel,
+            matching: find.byType(
+              species == Species.cat
+                  ? Illustration<CatPose>
+                  : Illustration<RabbitPose>,
+            ),
+          ),
+          findsNWidgets(6),
+        );
+        await _press(tester, find.byKey(ValueKey('pose.$pose')));
+        expect(find.text('Что происходило?'), findsOneWidget);
+        final contextId = '${species.name}.$situation';
+        await _press(tester, find.text('Ситуация'));
+        await _press(
+          tester,
+          find.descendant(
+            of: panel,
+            matching: find.text(catalog.contexts[contextId]!),
+          ),
+        );
+        await _press(tester, find.text('Разобрать'));
+        final result = store.notebook.episodes.single.result;
+        expect(result.primary, isNotNull);
+        final input = result.input;
+        expect(input.context, contextId);
+        expect(input.species, species);
+        expect(
+          input.signals.keys,
+          unorderedEquals(observed.map((id) => '${species.name}.$id')),
+        );
+        for (final signal in input.signals.values) {
+          expect(signal.origin, Origin.pose);
+          expect(signal.effective, Presence.seen);
+        }
+      });
+    }
+  }
+
+  testWidgets('Можно поправить хвост кошки и начать чистую форму для кролика', (
+    tester,
+  ) async {
+    await launch(tester);
+    await _press(tester, find.text('Кошка'));
+    await _press(tester, find.text('Позы кошек'));
+    await _press(tester, find.text('Хвост трубой'));
+    await _press(tester, find.text('Хвост'));
+    await _press(tester, find.byKey(const ValueKey('cat.tail_up.unknown')));
+    await _press(tester, find.text('Готово'));
+    expect(find.byKey(const ValueKey('empty.Хвост')), findsOneWidget);
+    expect(find.byKey(const ValueKey('marked.Движение')), findsOneWidget);
+    await _press(tester, find.text('Кролик'));
+    expect(find.byKey(const ValueKey('empty.Движение')), findsOneWidget);
+    expect(find.text('Позы кошек'), findsNothing);
+    expect(find.text('Позы кроликов'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Замена стойки кролика сохраняет ситуацию и допускает ручную правку',
+    (tester) async {
+      final store = await launch(tester);
+      final rabbit = catalogs[Species.rabbit]!;
+      await _press(tester, find.text('Кролик'));
+      await _press(tester, find.text('Ситуация'));
+      await _press(tester, find.text(rabbit.contexts['rabbit.food']!));
+      await _press(tester, find.text('Позы кроликов'));
+      await _press(tester, find.text('Стойка на задних лапах'));
+      await _press(tester, find.text('Позы кроликов'));
+      await _press(tester, find.text('Тянется на носках'));
+      expect(find.text('Изменить ответы?'), findsOneWidget);
+      await _press(tester, find.text('Отмена'));
+      await _press(tester, find.text('Тянется на носках'));
+      await _press(tester, find.text('Заменить'));
+      await _press(tester, find.text('Мордочка'));
+      await _press(
+        tester,
+        find.byKey(const ValueKey('rabbit.fixed_gaze.unknown')),
+      );
+      await _press(tester, find.text('Готово'));
+      await _press(tester, find.text('Разобрать'));
+      final input = store.notebook.episodes.single.result.input;
+      expect(input.context, 'rabbit.food');
+      expect(input.presence('rabbit.reared'), Presence.seen);
+      expect(input.presence('rabbit.tiptoe'), Presence.seen);
+      for (final id in ['rabbit.flat_feet', 'rabbit.fixed_gaze']) {
+        expect(input.presence(id), Presence.unknown);
+        expect(input.signals[id]!.original, Presence.seen);
+        expect(input.signals[id]!.origin, Origin.pose);
+      }
+    },
+  );
 }

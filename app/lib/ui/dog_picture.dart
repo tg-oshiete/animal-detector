@@ -36,14 +36,6 @@ enum DogPose {
   drool,
 }
 
-class DogPicture extends StatelessWidget {
-  const DogPicture({super.key, required this.pose});
-  final DogPose pose;
-
-  @override
-  Widget build(BuildContext context) => Illustration(pose, drawDog);
-}
-
 const _coat = Color(0xffe9ad67);
 const _shade = Color(0xffb96e3e);
 const _dark = Color(0xff8a4c34);

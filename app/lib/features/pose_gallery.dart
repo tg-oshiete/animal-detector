@@ -3,58 +3,24 @@ import 'package:flutter/material.dart';
 import '../domain/analysis.dart';
 import '../domain/catalog.dart';
 import '../domain/observation.dart';
+import '../ui/cat_picture.dart';
 import '../ui/dog_picture.dart';
+import '../ui/illustration.dart';
 import '../ui/paper.dart';
+import '../ui/rabbit_picture.dart';
+import 'pose_presets.dart';
 
-/// Only cues visibly depicted in a pose. Context and events before or after
-/// the pose must come from the observer.
-const _poses = [
-  (
-    pose: DogPose.bow,
-    title: 'Поклон',
-    caption: 'Грудь у земли, задняя часть тела поднята. Собака может звать в игру или потягиваться.',
-    signals: ['dog.bow'],
-  ),
-  (
-    pose: DogPose.relaxed,
-    title: 'Спокойная стойка',
-    caption: 'Тело расслаблено, взгляд мягкий. Возможно, собака отдыхает.',
-    signals: ['dog.loose', 'dog.soft_eyes'],
-  ),
-  (
-    pose: DogPose.stiff,
-    title: 'Застыла',
-    caption: 'Тело напряжено. Собака могла насторожиться. Уточните, куда она смотрит.',
-    signals: ['dog.stiff'],
-  ),
-  (
-    pose: DogPose.retreat,
-    title: 'Отклоняется назад',
-    caption: 'Вес смещён назад, уши прижаты, хвост поджат. Возможна тревога.',
-    signals: ['dog.leans_back', 'dog.ears_back', 'dog.tucked'],
-  ),
-  (
-    pose: DogPose.belly,
-    title: 'На спине',
-    caption: 'Живот открыт. Возможны отдых и тревога. Уточните, расслаблено ли тело.',
-    signals: ['dog.belly_up'],
-  ),
-  (
-    pose: DogPose.sniff,
-    title: 'Нос у земли',
-    caption:
-        'Обнюхивает землю или траву. Так собака изучает запахи на прогулке.',
-    signals: ['dog.sniff'],
-  ),
-];
-
-Future<Observation?> chooseDogPose(
+Future<Observation?> choosePose(
   BuildContext context,
   Catalog catalog,
   Observation draft,
 ) {
-  assert(catalog.species == Species.dog && draft.species == Species.dog);
-  final gallery = _Gallery(catalog, draft);
+  assert(catalog.species == draft.species);
+  final gallery = switch (catalog.species) {
+    Species.dog => _Gallery(catalog, draft, dogPoses, drawDog),
+    Species.cat => _Gallery(catalog, draft, catPoses, drawCat),
+    Species.rabbit => _Gallery(catalog, draft, rabbitPoses, drawRabbit),
+  };
   if (wide(context)) {
     return showDialog<Observation>(
       context: context,
@@ -72,10 +38,12 @@ Future<Observation?> chooseDogPose(
   );
 }
 
-class _Gallery extends StatelessWidget {
-  const _Gallery(this.catalog, this.draft);
+class _Gallery<T extends Enum> extends StatelessWidget {
+  const _Gallery(this.catalog, this.draft, this.poses, this.draw);
   final Catalog catalog;
   final Observation draft;
+  final List<PosePreset<T>> poses;
+  final void Function(Sketch, T) draw;
 
   Future<void> _select(BuildContext context, List<String> signals) async {
     // A previous "Нет" is just as explicit as an incompatible "Да".
@@ -146,7 +114,7 @@ class _Gallery extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: const Text('Позы собак', style: section),
+                  child: Text(poseMenuTitle(catalog.species), style: section),
                 ),
               ),
               const CloseButton(),
@@ -185,19 +153,19 @@ class _Gallery extends StatelessWidget {
     };
     return Column(
       children: [
-        for (int i = 0; i < _poses.length; i += columns) ...[
+        for (int i = 0; i < poses.length; i += columns) ...[
           if (i > 0) const SizedBox(height: 12),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (offset, item)
-                    in _poses.skip(i).take(columns).indexed) ...[
+                    in poses.skip(i).take(columns).indexed) ...[
                   if (offset > 0) const SizedBox(width: 12),
                   Expanded(
                     child: _PoseCard(
                       key: ValueKey('pose.${item.pose.name}'),
-                      pose: item.pose,
+                      picture: Illustration(item.pose, draw),
                       title: item.title,
                       caption: item.caption,
                       horizontal: columns == 1 && width >= 268,
@@ -217,13 +185,13 @@ class _Gallery extends StatelessWidget {
 class _PoseCard extends StatelessWidget {
   const _PoseCard({
     super.key,
-    required this.pose,
+    required this.picture,
     required this.title,
     required this.caption,
     required this.horizontal,
     required this.onTap,
   });
-  final DogPose pose;
+  final Widget picture;
   final String title;
   final String caption;
   final bool horizontal;
@@ -234,7 +202,7 @@ class _PoseCard extends StatelessWidget {
     final art = Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: horizontal ? 155 : 205),
-        child: AspectRatio(aspectRatio: 1.65, child: DogPicture(pose: pose)),
+        child: AspectRatio(aspectRatio: 1.65, child: picture),
       ),
     );
     final text = Column(

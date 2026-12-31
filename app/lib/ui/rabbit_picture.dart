@@ -37,6 +37,8 @@ enum RabbitPose {
   hide,
   lick,
   apart,
+  watch,
+  loaf,
 }
 
 const _fur = Color(0xffc7aa98);
@@ -46,7 +48,10 @@ const _ink = Sketch.outline;
 
 void drawRabbit(Sketch s, RabbitPose pose) {
   switch (pose) {
-    case RabbitPose.standing || RabbitPose.tiptoe || RabbitPose.paw:
+    case RabbitPose.standing ||
+        RabbitPose.tiptoe ||
+        RabbitPose.paw ||
+        RabbitPose.watch:
       _standing(s, pose);
     case RabbitPose.stare ||
         RabbitPose.glance ||
@@ -58,8 +63,7 @@ void drawRabbit(Sketch s, RabbitPose pose) {
         RabbitPose.chewing:
       s.at(85, 65, () => _head(s, pose), scale: 1.33);
       if (pose == RabbitPose.stare) {
-        s.arrow('M112 58 H145 M137 50 L145 58 137 66');
-        s.oval(158, 58, 6, 6, Sketch.accent);
+        s.at(112, 58, () => _gaze(s));
       }
       if (pose == RabbitPose.glance) {
         s.arrow(
@@ -150,6 +154,11 @@ void drawRabbit(Sketch s, RabbitPose pose) {
   }
 }
 
+void _gaze(Sketch s) {
+  s.arrow('M0 0 H33 M25 -8 L33 0 25 8');
+  s.oval(46, 0, 6, 6, Sketch.accent);
+}
+
 void _ears(Sketch s, RabbitPose pose) {
   final up = pose == RabbitPose.forward;
   final flat = [
@@ -164,7 +173,7 @@ void _ears(Sketch s, RabbitPose pose) {
         ? .54
         : flat
         ? -1.5
-        : pose == RabbitPose.resting
+        : pose == RabbitPose.resting || pose == RabbitPose.loaf
         ? -1.07
         : -.64;
     s.at(far ? -4 : -11, -11, () {
@@ -185,7 +194,9 @@ void _head(Sketch s, RabbitPose pose) {
     _fur,
   );
   s.path('M-5 15 Q8 2 23 5 L20 9 Q15 18 -5 15Z', _light, width: 0);
-  if (pose == RabbitPose.flop || pose == RabbitPose.relaxed) {
+  if (pose == RabbitPose.flop ||
+      pose == RabbitPose.relaxed ||
+      pose == RabbitPose.loaf) {
     s.line('M0 0 Q4 5 10 0');
   } else {
     s.oval(5, -3, 4, 4.7, _ink);
@@ -202,7 +213,7 @@ void _sitting(Sketch s, RabbitPose pose) {
       pose == RabbitPose.tense ||
       pose == RabbitPose.hay ||
       pose == RabbitPose.dig;
-  final loaf = pose == RabbitPose.tucked;
+  final loaf = pose == RabbitPose.tucked || pose == RabbitPose.loaf;
   final low = down || loaf;
   s.oval(39, 77, 13, 11, _light, border: 2);
   s.path(
@@ -263,6 +274,10 @@ void _standing(Sketch s, RabbitPose pose) {
   final toes = pose == RabbitPose.tiptoe;
   final paws = pose == RabbitPose.paw;
   s.shadow(y: 100);
+  if (pose == RabbitPose.watch) {
+    s.path('M75 81 L93 85 Q113 84 114 94 H75Z', _shadow);
+    s.at(123, 30, () => _gaze(s), scale: .88, angle: -.28);
+  }
   s.oval(54, 79, 10, 10, _light, border: 2);
   s.path(
     toes

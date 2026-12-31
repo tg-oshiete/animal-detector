@@ -33,6 +33,10 @@ enum CatPose {
   follows,
   hides,
   bowl,
+  greeting,
+  lounging,
+  stalking,
+  arch,
 }
 
 const _coat = Color(0xff9caabf);
@@ -43,6 +47,21 @@ const _ink = Sketch.outline;
 
 void drawCat(Sketch s, CatPose pose) {
   switch (pose) {
+    case CatPose.greeting:
+      s.at(-6, 9, () => _body(s, CatPose.highTail), scale: .9);
+      s.arrow('M48 27 H86 M78 20 L86 27 78 34');
+      s.path('M143 12 H168 L165 82 H146Z', _shade);
+      s.path('M146 82 H165 L167 96 H132 Q126 89 146 82Z', _white);
+      s.line('M146 74 H165', color: _stripe);
+    case CatPose.lounging:
+      _lounge(s);
+    case CatPose.stalking:
+      s.at(1, 7, () => _body(s, pose), scale: .9);
+      s.arrow('M8 26 Q27 13 46 26 M9 17 L8 26 17 27 M37 27 L46 26 45 17');
+      s.line('M145 70 L148 72 M153 75 L156 77', color: Sketch.accent);
+      s.oval(166, 84, 7, 7, Sketch.rose, border: 1.8);
+    case CatPose.arch:
+      _arch(s);
     case CatPose.earsFlat ||
         CatPose.earsUp ||
         CatPose.sleepy ||
@@ -135,6 +154,48 @@ void drawCat(Sketch s, CatPose pose) {
   }
 }
 
+void _lounge(Sketch s) {
+  s.shadow(y: 94);
+  s.path(
+    'M26 75 Q25 44 61 39 Q80 36 109 43 L135 56 Q149 82 128 91 '
+    'Q101 96 53 92 Q30 92 26 75Z',
+    _coat,
+  );
+  s.path('M99 77 Q115 82 130 78 Q123 93 107 92Z', _white, width: 0);
+  s.line('M51 44 L56 53 M63 41 L66 49 M78 41 L79 48', color: _stripe, width: 4);
+  s.line('M43 69 Q49 53 65 61 Q75 65 73 78', color: _stripe);
+  s.path(
+    'M32 64 Q13 86 43 94 Q61 99 97 94 Q105 92 101 86 '
+    'Q99 82 85 85 Q28 90 38 70',
+    _coat,
+  );
+  s.line('M49 85 L47 93 M61 87 L60 94 M73 88 L73 94', color: _stripe, width: 3);
+  s.at(116, 54, () => _face(s, CatPose.lounging), scale: 1.16);
+}
+
+void _arch(Sketch s) {
+  s.shadow();
+  s.path(_bushyTail, _coat);
+  s.path(
+    'M58 48 L80 47 L68 88 Q80 89 79 96 H59Z '
+    'M91 46 L103 53 L116 88 Q127 90 125 96 H108Z',
+    _shade,
+  );
+  s.path(
+    'M39 54 Q41 21 79 17 Q109 13 125 41 L136 56 L147 88 '
+    'Q158 90 156 97 H139 L120 73 Q110 57 93 54 Q71 48 59 65 '
+    'L42 89 Q54 91 52 97 H31 L39 75Z',
+    _coat,
+  );
+  s.line('M61 39 Q68 48 57 63 M114 55 L120 73', color: _stripe);
+  s.line(
+    'M53 30 L60 36 M70 21 L73 31 M81 19 V30 M95 19 L92 28',
+    color: _stripe,
+    width: 4,
+  );
+  s.at(132, 49, () => _face(s, CatPose.earsFlat), scale: .94);
+}
+
 void _face(Sketch s, CatPose pose) {
   final flat = pose == CatPose.earsFlat;
   for (final m in [true, false]) {
@@ -171,7 +232,7 @@ void _face(Sketch s, CatPose pose) {
       if (pose == CatPose.blink) {
         s.line('M5 0 Q11 5 17 -1');
       } else {
-        final half = pose == CatPose.sleepy;
+        final half = pose == CatPose.sleepy || pose == CatPose.lounging;
         s.path(
           half ? 'M5 1 Q11 2 17 0 Q12 6 5 1Z' : 'M5 1 Q7 -7 17 -3 Q15 6 5 1Z',
           const Color(0xffc7d994),
@@ -187,7 +248,9 @@ void _face(Sketch s, CatPose pose) {
         if (!half) s.oval(12, -2, .85, .85, _white);
       }
       s.line(
-        'M6 9 L29 6 M7 11 L30 13 M7 13 L24 18 M0 10 Q2 14 5 12',
+        pose == CatPose.lounging
+            ? 'M6 9 Q22 9 28 14 M7 11 Q20 13 25 19 M7 13 L19 20 M0 10 Q2 14 5 12'
+            : 'M6 9 L29 6 M7 11 L30 13 M7 13 L24 18 M0 10 Q2 14 5 12',
         width: 1.1,
       );
     }, mirror: m);
@@ -229,16 +292,24 @@ void _profile(Sketch s, CatPose pose) {
 }
 
 const _darkMouth = Color(0xff9b5051);
+const _bushyTail =
+    'M46 66 L31 61 L33 58 L14 53 L19 50 L6 44 L10 41 L5 32 L10 32 '
+    'L9 17 L15 21 L19 8 L21 14 L29 8 L26 19 L31 16 L28 27 L33 24 '
+    'L32 34 L43 34 L39 39 L52 41Z';
 
 void _body(Sketch s, CatPose pose) {
   s.shadow();
-  final crouch = pose == CatPose.crouch || pose == CatPose.wiggle;
+  final crouch =
+      pose == CatPose.crouch ||
+      pose == CatPose.wiggle ||
+      pose == CatPose.stalking;
   final leap = pose == CatPose.pounce || pose == CatPose.swat;
   s.path(switch (pose) {
     CatPose.tucked => 'M44 55 Q12 98 88 85 Q94 78 85 77 Q42 83 53 60Z',
     CatPose.highTail =>
       'M47 61 Q20 45 26 15 Q28 5 34 10 Q36 13 35 20 Q34 43 51 49Z',
-    CatPose.puffed => 'M46 66 L31 61 L33 58 L14 53 L19 50 L6 44 L10 41 L5 32 L10 32 L9 17 L15 21 L19 8 L21 14 L29 8 L26 19 L31 16 L28 27 L33 24 L32 34 L43 34 L39 39 L52 41Z',
+    CatPose.puffed => _bushyTail,
+    CatPose.stalking => 'M47 61 Q17 82 21 36 Q26 28 31 35 Q27 60 48 49Z',
     _ => 'M48 51 Q23 48 19 27 Q14 18 10 25 Q10 60 49 61Z',
   }, _coat);
   if (pose == CatPose.flick) s.arrow('M9 10 H31 M24 5 L31 10 24 16');
