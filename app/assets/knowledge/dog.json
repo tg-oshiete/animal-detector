@@ -1,0 +1,282 @@
+{
+  "species": "dog",
+  "version": 2,
+  "label": "Собака",
+  "exclusive": [
+    ["dog.loose", "dog.stiff"],
+    ["dog.neutral_ears", "dog.ears_back"],
+    ["dog.neutral_tail", "dog.tucked"]
+  ],
+  "signals": [
+    {
+      "id": "dog.bow",
+      "label": "Грудь опущена, круп поднят",
+      "group": "Поза",
+      "question": "Собака опустила грудь на согнутых передних лапах, оставив заднюю часть тела поднятой?"
+    },
+    {
+      "id": "dog.loose",
+      "label": "Корпус расслаблен",
+      "group": "Поза",
+      "question": "Плечи и корпус выглядят свободными, без скованности?"
+    },
+    {
+      "id": "dog.stiff",
+      "label": "Корпус напряжён",
+      "group": "Поза",
+      "question": "Собака держит тело скованно, с заметным напряжением?"
+    },
+    {
+      "id": "dog.leans_back",
+      "label": "Вес перенесён назад",
+      "group": "Поза",
+      "question": "Собака отклоняется назад от человека или другой собаки?"
+    },
+    {
+      "id": "dog.soft_eyes",
+      "label": "Мягкий взгляд, белки глаз не видны",
+      "group": "Морда",
+      "question": "Глаза округлые, без видимых белков и пристального взгляда в упор?"
+    },
+    {
+      "id": "dog.soft_face",
+      "label": "Мышцы морды расслаблены",
+      "group": "Морда",
+      "question": "Морда выглядит расслабленной, без напряжения вокруг рта и на лбу?"
+    },
+    {
+      "id": "dog.stare",
+      "label": "Неподвижно смотрит в упор",
+      "group": "Морда",
+      "question": "Собака пристально смотрит на человека или другую собаку, не отводя взгляда?"
+    },
+    {
+      "id": "dog.teeth",
+      "label": "Губы подняты, зубы обнажены",
+      "group": "Морда",
+      "question": "Собака приподняла губы и обнажила зубы?"
+    },
+    {
+      "id": "dog.ears_back",
+      "label": "Уши отведены назад и прижаты",
+      "group": "Уши",
+      "question": "По сравнению с обычной позой уши отведены назад и прижаты к голове?"
+    },
+    {
+      "id": "dog.neutral_ears",
+      "label": "Уши в привычном положении",
+      "group": "Уши",
+      "question": "Собака держит уши как обычно в покое?"
+    },
+    {
+      "id": "dog.tucked",
+      "label": "Хвост поджат между лапами",
+      "group": "Хвост",
+      "question": "Видно, что собака поджала хвост между задними лапами?"
+    },
+    {
+      "id": "dog.neutral_tail",
+      "label": "Хвост в привычном положении",
+      "group": "Хвост",
+      "question": "Собака держит хвост на обычной для неё высоте в покое?"
+    },
+    {
+      "id": "dog.pause",
+      "label": "Перед наклоном была короткая пауза",
+      "group": "Движение",
+      "question": "Оба участника игры ненадолго остановились перед тем, как собака опустила грудь?"
+    },
+    {
+      "id": "dog.facing",
+      "label": "Участники повёрнуты друг к другу",
+      "group": "Движение",
+      "question": "В момент наклона участники находились в поле зрения друг друга?"
+    },
+    {
+      "id": "dog.chase",
+      "label": "После наклона началась погоня",
+      "group": "Движение",
+      "question": "Сразу после наклона собака побежала, а вторая собака бросилась за ней?"
+    },
+    {
+      "id": "dog.bounces",
+      "label": "Подпрыгивает, движения размашистые",
+      "group": "Движение",
+      "question": "В этом эпизоде собака пружинисто подпрыгивает и делает размашистые движения?"
+    }
+  ],
+  "contexts": [
+    {"id": "dog.pair_play", "label": "Две взрослые собаки уже играют друг с другом"},
+    {"id": "dog.human_play", "label": "Игра с человеком"},
+    {"id": "dog.approach", "label": "К собаке приближаются"},
+    {"id": "dog.quiet", "label": "Спокойная обстановка дома"}
+  ],
+  "sources": [
+    {
+      "id": "dog.byosiere",
+      "author": "Sarah-Elizabeth Byosiere, Julia Espinosa, Barbara Smuts",
+      "title": "Investigating the function of play bows in adult pet dogs (Canis lupus familiaris)",
+      "url": "https://doi.org/10.1016/j.beproc.2016.02.007",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.play_sequence",
+          "section": "Abstract, 2.2.1, 3.1.1, 4",
+          "summary": "Авторы изучали поклоны внутри эпизодов парной игры домашних собак. Перед поклоном оба участника чаще делали паузу, а после него чаще двигались, иногда переходя к погоне. Большая часть поклонов пришлась всего на четыре пары."
+        },
+        {
+          "id": "dog.play_visibility",
+          "section": "3.1.5. Hypothesis 5",
+          "summary": "В 409 из 414 зарегистрированных поклонов собаки могли видеть друг друга. Авторы рассматривают поклон как зрительный сигнал."
+        }
+      ]
+    },
+    {
+      "id": "dog.dogs_trust",
+      "author": "Dogs Trust",
+      "title": "How to understand your dog's body language",
+      "url": "https://www.dogstrust.org.uk/dog-advice/understanding-your-dog/body-language",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.play_cues",
+          "section": "Signs of excitement and play",
+          "summary": "В игре с человеком или собакой возможны пружинистые прыжки, мягкий взгляд и расслабленная морда. При поклоне передняя часть корпуса опускается, задняя остаётся поднятой. У этой позы бывает несколько функций."
+        },
+        {
+          "id": "dog.calm_cues",
+          "section": "Signs your dog is relaxed",
+          "summary": "Расслабленной собаке свойственны свободная поза, мягкий взгляд, спокойное выражение морды и привычное положение ушей и хвоста."
+        },
+        {
+          "id": "dog.retreat_cues",
+          "section": "Signs your dog might be anxious or stressed / Cowering",
+          "summary": "При испуге собака может напрячь мышцы, поджать хвост и перенести вес назад."
+        },
+        {
+          "id": "dog.distance_cues",
+          "section": "Signs a dog needs space immediately / Ready to act",
+          "summary": "Если собака напряжена, смотрит в упор и обнажает зубы, при дальнейшем сближении возможен конфликт. Dogs Trust советует прекратить взаимодействие и спокойно увеличить дистанцию."
+        }
+      ]
+    },
+    {
+      "id": "dog.pdsa",
+      "author": "PDSA",
+      "title": "How to tell if your dog is happy",
+      "url": "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/puppies-dogs/canine-body-language",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "dog.relaxed_cues",
+          "section": "Signs your dog is happy",
+          "summary": "Свободные плечи, расслабленные уши и мягкий взгляд без фиксации на одной точке могут указывать на комфорт."
+        },
+        {
+          "id": "dog.worry_cues",
+          "section": "Signs your dog is unhappy",
+          "summary": "Скованная поза, поджатый хвост и прижатые к голове уши могут сопровождать беспокойство."
+        },
+        {
+          "id": "dog.warning_cues",
+          "section": "Signs of aggression in dogs",
+          "summary": "Скованность и прямой пристальный взгляд могут служить предупреждением. Среди других возможных признаков описаны обнажённые зубы и прижатые уши."
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "dog.resume_play",
+      "version": 1,
+      "title": "Возможно, предлагает продолжить игру после паузы",
+      "scope": "Только внутри уже начавшейся игры двух взрослых собак, когда видна последовательность движений. По одному наклону нельзя отличить игровой поклон от потягивания.",
+      "facts": ["dog.play_sequence", "dog.play_visibility", "dog.play_cues", "dog.worry_cues", "dog.warning_cues"],
+      "contexts": ["dog.pair_play"],
+      "required": {"dog.bow": 3, "dog.pause": 3, "dog.facing": 2},
+      "optional": {"dog.chase": 2},
+      "excludes": ["dog.tucked", "dog.stiff", "dog.stare", "dog.teeth"]
+    },
+    {
+      "id": "dog.excitement",
+      "version": 1,
+      "title": "Возможно, это общее игровое возбуждение",
+      "scope": "Для активной игры с человеком или собакой. По прыжкам и выражению морды нельзя определить, какого ответа ждёт собака.",
+      "facts": ["dog.play_cues", "dog.worry_cues", "dog.warning_cues"],
+      "contexts": ["dog.pair_play", "dog.human_play"],
+      "required": {"dog.bounces": 3, "dog.soft_eyes": 2},
+      "optional": {"dog.soft_face": 2, "dog.bow": 1},
+      "excludes": ["dog.tucked", "dog.stiff", "dog.stare", "dog.teeth"]
+    },
+    {
+      "id": "dog.relaxed",
+      "version": 1,
+      "title": "Похоже, собака расслаблена",
+      "scope": "При спокойном наблюдении или приближении. Учитывайте обычную позу конкретной собаки. Расслабленная поза сама по себе не означает готовность к прикосновению.",
+      "facts": ["dog.calm_cues", "dog.relaxed_cues", "dog.worry_cues", "dog.warning_cues"],
+      "contexts": ["dog.quiet", "dog.approach"],
+      "required": {"dog.loose": 3, "dog.soft_eyes": 2},
+      "optional": {"dog.soft_face": 1, "dog.neutral_ears": 1, "dog.neutral_tail": 1},
+      "excludes": ["dog.stiff", "dog.tucked", "dog.ears_back", "dog.stare", "dog.teeth"]
+    },
+    {
+      "id": "dog.uneasy",
+      "version": 1,
+      "title": "Возможно, собака испытывает беспокойство",
+      "scope": "При сближении или во время взаимодействия. Сравните положение хвоста с привычным для этой собаки. Эти признаки не позволяют установить причину беспокойства.",
+      "facts": ["dog.retreat_cues", "dog.worry_cues", "dog.relaxed_cues"],
+      "contexts": ["dog.approach", "dog.pair_play", "dog.human_play"],
+      "required": {"dog.stiff": 3, "dog.tucked": 2},
+      "optional": {"dog.leans_back": 2, "dog.ears_back": 1},
+      "excludes": ["dog.loose", "dog.neutral_tail"]
+    },
+    {
+      "id": "dog.needs_space",
+      "version": 1,
+      "title": "Возможно, собаке нужно больше пространства",
+      "scope": "Если собака смотрит на участника взаимодействия или на того, кто приближается. Прекратите сближение и спокойно увеличьте дистанцию.",
+      "facts": ["dog.distance_cues", "dog.warning_cues", "dog.relaxed_cues"],
+      "contexts": ["dog.approach", "dog.pair_play", "dog.human_play"],
+      "required": {"dog.stiff": 3, "dog.stare": 2},
+      "optional": {"dog.teeth": 2, "dog.ears_back": 1},
+      "excludes": ["dog.loose", "dog.soft_eyes"]
+    }
+  ],
+  "examples": [
+    {
+      "id": "dog.result",
+      "title": "Поклон после паузы в игре двух собак",
+      "context": "dog.pair_play",
+      "signals": {
+        "dog.bow": "seen",
+        "dog.pause": "seen",
+        "dog.facing": "seen",
+        "dog.bounces": "seen",
+        "dog.soft_eyes": "seen",
+        "dog.tucked": "absent"
+      }
+    },
+    {
+      "id": "dog.context",
+      "title": "Та же поза в игре с человеком",
+      "context": "dog.human_play",
+      "signals": {
+        "dog.bow": "seen",
+        "dog.pause": "seen",
+        "dog.facing": "seen",
+        "dog.bounces": "seen",
+        "dog.soft_eyes": "seen",
+        "dog.tucked": "absent"
+      }
+    },
+    {
+      "id": "dog.refusal",
+      "title": "Не видно, что было перед наклоном",
+      "context": "dog.pair_play",
+      "signals": {"dog.bow": "seen", "dog.facing": "seen", "dog.pause": "unknown"}
+    }
+  ]
+}

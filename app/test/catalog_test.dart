@@ -1,0 +1,194 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:animal_detector/data/catalog_reader.dart';
+import 'package:animal_detector/domain/analysis.dart';
+import 'package:animal_detector/domain/catalog.dart';
+import 'package:animal_detector/domain/observation.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+typedef _Json = Map<String, dynamic>;
+
+Future<String> _read(String path) => File(path).readAsString();
+
+void main() {
+  late Map<Species, Catalog> catalogs;
+
+  setUpAll(() async {
+    catalogs = await loadCatalogs(_read);
+  });
+
+  test('Для каждого из трёх видов загружается отдельный каталог', () {
+    expect(
+      catalogs.keys,
+      unorderedEquals([Species.dog, Species.cat, Species.rabbit]),
+    );
+  });
+
+  for (final species in Species.values) {
+    group(species.name, () {
+      test('Правила используют все ситуации, признаки и факты', () {
+        final catalog = catalogs[species]!;
+        final rules = catalog.rules;
+        expect(rules.length, greaterThanOrEqualTo(4));
+        final hosts = catalog.facts.values
+            .map((f) => f.source.url.host)
+            .toSet();
+        expect(hosts.length, greaterThanOrEqualTo(2));
+        expect(
+          rules.expand((r) => r.contexts).toSet(),
+          unorderedEquals(catalog.contexts.keys),
+        );
+        expect(
+          rules
+              .expand(
+                (r) => [
+                  ...r.requiredSignals.keys,
+                  ...r.optionalSignals.keys,
+                  ...r.excludes,
+                ],
+              )
+              .toSet(),
+          unorderedEquals(catalog.signals.keys),
+        );
+        expect(
+          rules.expand((r) => r.facts).map((f) => f.id).toSet(),
+          unorderedEquals(catalog.facts.keys),
+        );
+      });
+
+      test('Полное совпадение даёт 100 в каждой разрешённой ситуации', () {
+        final catalog = catalogs[species]!;
+        for (final rule in catalog.rules) {
+          for (final context in rule.contexts) {
+            final input = Observation(
+              species: species,
+              context: context,
+              signals: {
+                for (final id in [
+                  ...rule.requiredSignals.keys,
+                  ...rule.optionalSignals.keys,
+                ])
+                  id: const SignalValue(Presence.seen),
+                for (final id in rule.excludes)
+                  id: const SignalValue(Presence.absent),
+              },
+            );
+            final result = analyze(catalog, input);
+            final matches = result.ranked.where((h) => h.rule.id == rule.id);
+            expect(matches.map((h) => h.score), [
+              100,
+            ], reason: '${rule.id}, $context');
+          }
+        }
+      });
+    });
+  }
+
+  test('Верный каталог под чужим именем файла отклоняется', () async {
+    final result = loadCatalogs(
+      (path) => _read(
+        path == 'assets/knowledge/dog.json'
+            ? 'assets/knowledge/cat.json'
+            : path,
+      ),
+    );
+    await expectLater(result, throwsFormatException);
+  });
+
+  group('Неверные данные каталога', () {
+    void rejects(String name, void Function(_Json data) mutate) {
+      test(name, () async {
+        final data =
+            jsonDecode(await _read('assets/knowledge/cat.json')) as _Json;
+        mutate(data);
+        final changed = jsonEncode(data);
+        expect(() => readCatalog(changed), throwsFormatException);
+      });
+    }
+
+    for (final field in [
+      'signals',
+      'contexts',
+      'sources',
+      'rules',
+      'examples',
+    ]) {
+      rejects('Повтор ID в $field', (data) {
+        final rows = data[field] as List;
+        rows.add(rows.first);
+      });
+    }
+    rejects('Повтор ID факта у двух источников', (data) {
+      data['sources'][1]['facts'][0]['id'] =
+          data['sources'][0]['facts'][0]['id'];
+    });
+    rejects('Повтор ID между таблицами', (data) {
+      data['rules'][0]['id'] = data['signals'][0]['id'];
+    });
+    rejects('Чужой вид в ID правила', (data) {
+      data['rules'][0]['id'] = 'dog.resume_play';
+    });
+    rejects('Несовместимые признаки из разных каталогов', (data) {
+      data['exclusive'][0][0] = 'dog.stiff';
+    });
+    rejects('Один признак в группе исключений', (data) {
+      data['exclusive'][0] = ['cat.ears_flat'];
+    });
+    rejects('Отсутствуют группы исключений в каталоге версии 2', (data) {
+      data.remove('exclusive');
+    });
+    rejects('Чужой контекст в примере', (data) {
+      data['examples'][0]['context'] = 'dog.pair_play';
+    });
+    rejects('Неизвестный признак в примере', (data) {
+      data['examples'][0]['signals']['cat.unknown_signal'] = 'seen';
+    });
+    rejects('Неизвестное состояние признака', (data) {
+      data['examples'][0]['signals'][data['signals'][0]['id']] = 'maybe';
+    });
+    for (final field in ['required', 'optional']) {
+      for (final weight in [0, -1, 0.5]) {
+        rejects('Недопустимый вес $weight в $field', (data) {
+          final weights = data['rules'][0][field] as _Json;
+          weights[weights.keys.first] = weight;
+        });
+      }
+      rejects('Признак другого вида в $field', (data) {
+        data['rules'][0][field]['dog.bow'] = 1;
+      });
+    }
+    for (final field in ['contexts', 'facts', 'excludes']) {
+      rejects('Битая ссылка в $field', (data) {
+        data['rules'][0][field][0] = 'cat.missing';
+      });
+      rejects('Повтор ссылки в $field', (data) {
+        final refs = data['rules'][0][field] as List;
+        refs.add(refs.first);
+      });
+    }
+    rejects('Пустой список фактов', (data) {
+      data['rules'][0]['facts'] = [];
+    });
+    rejects('Вместо факта указан ID источника', (data) {
+      data['rules'][0]['facts'][0] = data['sources'][0]['id'];
+    });
+    rejects('Правило опирается на один обязательный признак', (data) {
+      final weights = data['rules'][0]['required'] as _Json;
+      data['rules'][0]['required'] = {weights.keys.first: 1};
+    });
+    rejects('Обязательный признак одновременно исключает правило', (data) {
+      final rule = data['rules'][0] as _Json;
+      rule['excludes'].add(rule['required'].keys.first);
+    });
+    rejects('У источника отсутствует адрес', (data) {
+      data['sources'][0].remove('url');
+    });
+    rejects('Относительный адрес источника', (data) {
+      data['sources'][0]['url'] = '/article';
+    });
+    rejects('Несуществующая дата доступа', (data) {
+      data['sources'][0]['accessed'] = '2026-02-29';
+    });
+  });
+}

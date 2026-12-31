@@ -1,0 +1,243 @@
+{
+  "species": "rabbit",
+  "version": 2,
+  "label": "Кролик",
+  "exclusive": [
+    ["rabbit.reared", "rabbit.crouched", "rabbit.stretched"],
+    ["rabbit.loose", "rabbit.tense"],
+    ["rabbit.ears_forward", "rabbit.ears_flat"]
+  ],
+  "signals": [
+    {
+      "id": "rabbit.reared",
+      "label": "Встал на задние лапы",
+      "group": "Поза",
+      "question": "Кролик поднялся на задние лапы, оторвав передние от пола?"
+    },
+    {
+      "id": "rabbit.flat_feet",
+      "label": "В стойке опирается на всю стопу",
+      "group": "Поза",
+      "question": "В стойке кролик опирается на всю стопу каждой задней лапы?"
+    },
+    {
+      "id": "rabbit.stretched",
+      "label": "Лежит, вытянув лапы",
+      "group": "Поза",
+      "question": "Кролик лежит, вытянув передние лапы вперёд и задние назад?"
+    },
+    {
+      "id": "rabbit.loose",
+      "label": "Тело расслаблено",
+      "group": "Поза",
+      "question": "Тело кролика выглядит расслабленным?"
+    },
+    {
+      "id": "rabbit.crouched",
+      "label": "Прижался к полу, голова опущена",
+      "group": "Поза",
+      "question": "Кролик пригнулся и прижал голову к полу?"
+    },
+    {
+      "id": "rabbit.tense",
+      "label": "Мышцы напряжены",
+      "group": "Поза",
+      "question": "Видно, как кролик напряг мышцы тела?"
+    },
+    {
+      "id": "rabbit.ears_forward",
+      "label": "Уши направлены вперёд",
+      "group": "Уши",
+      "question": "Видно, что кролик направил уши вперёд?"
+    },
+    {
+      "id": "rabbit.ears_flat",
+      "label": "Уши плотно прижаты к спине",
+      "group": "Уши",
+      "question": "Кролик плотно прижал уши к спине?"
+    },
+    {
+      "id": "rabbit.fixed_gaze",
+      "label": "Пристально смотрит в одну точку",
+      "group": "Мордочка",
+      "question": "Кролик задержал взгляд на одном месте?"
+    },
+    {
+      "id": "rabbit.nose_twitch",
+      "label": "Нос ритмично двигается",
+      "group": "Мордочка",
+      "question": "Видно, что нос кролика продолжает ритмично двигаться?"
+    },
+    {
+      "id": "rabbit.thump",
+      "label": "Топнул задней лапой",
+      "group": "Действия",
+      "question": "Кролик с силой стукнул по полу задней лапой?"
+    },
+    {
+      "id": "rabbit.batting",
+      "label": "Бьёт передними лапами в сторону человека",
+      "group": "Действия",
+      "question": "Когда человек приближался, кролик бил передними лапами в его сторону?"
+    },
+    {
+      "id": "rabbit.growl",
+      "label": "Рычит",
+      "group": "Звуки",
+      "question": "Во время этого эпизода было слышно рычание кролика?"
+    }
+  ],
+  "contexts": [
+    { "id": "rabbit.home", "label": "В привычном месте, вокруг тихо" },
+    { "id": "rabbit.noise", "label": "Сразу после незнакомого звука" },
+    { "id": "rabbit.approach", "label": "К кролику подходит человек" }
+  ],
+  "sources": [
+    {
+      "id": "rabbit.rspca",
+      "author": "RSPCA",
+      "title": "Understand rabbit behaviour",
+      "url": "https://www.rspca.org.uk/en/adviceandwelfare/pets/rabbits/behaviour",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.attention",
+          "section": "Signs of stress, fear and anxiety",
+          "summary": "Пристальный взгляд и направленные вперёд уши могут указывать на настороженность. Кролик бывает при этом и на двух, и на четырёх лапах. У вислоухих кроликов положение ушей труднее оценить."
+        },
+        {
+          "id": "rabbit.low_posture",
+          "section": "Signs of stress, fear and anxiety",
+          "summary": "Напряжение мышц, опущенная до пола голова и прижатые к спине уши встречаются при беспокойстве. Удар задней лапой может выражать и испуг, и раздражение."
+        },
+        {
+          "id": "rabbit.rest_posture",
+          "section": "Signs of a happy rabbit",
+          "summary": "Отдыхая, кролик может вытягивать передние лапы вперёд и задние назад. Отведённые назад уши стоит оценивать вместе с позой всего тела."
+        },
+        {
+          "id": "rabbit.boxing",
+          "section": "Signs of frustration",
+          "summary": "Если кролик встаёт на задние лапы и бьёт передними в сторону того, кто приближается, он может чувствовать угрозу или раздражение. Иногда при этом слышно рычание."
+        }
+      ]
+    },
+    {
+      "id": "rabbit.pdsa",
+      "author": "PDSA",
+      "title": "Rabbit body language",
+      "url": "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/rabbits/rabbit-body-language",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.at_ease",
+          "section": "How can I tell if my rabbits are happy?",
+          "summary": "В покое кролик может лежать, свободно вытянувшись. Даже во время отдыха его нос часто продолжает двигаться."
+        },
+        {
+          "id": "rabbit.noise_response",
+          "section": "Stress in rabbits",
+          "summary": "После резкого звука кролик может ненадолго застыть, напрягаясь и прижимаясь к земле. Плотно прижатые уши тоже могут сопровождать стресс."
+        },
+        {
+          "id": "rabbit.batting_response",
+          "section": "Angry and unhappy rabbits",
+          "summary": "Удары передними лапами из вертикальной стойки и рычание могут сопровождать сильный дискомфорт при контакте с человеком."
+        }
+      ]
+    },
+    {
+      "id": "rabbit.rwaf",
+      "author": "Rabbit Welfare Association & Fund",
+      "title": "Rearing up",
+      "url": "https://rabbitwelfare.co.uk/welfare-need/rearing-up/",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "rabbit.vantage",
+          "section": "What is the behaviour?",
+          "summary": "Кролик может встать на задние лапы, чтобы осмотреться после незнакомого звука. При этом он часто опирается на всю стопу. Когда он тянется за чем-то высоко, то чаще приподнимается на пальцах."
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "rabbit.rest",
+      "version": 1,
+      "title": "Похоже, спокойно отдыхает",
+      "scope": "Для кролика, который сам лёг и вытянулся. По одной неподвижности судить о комфорте нельзя.",
+      "facts": ["rabbit.rest_posture", "rabbit.at_ease"],
+      "contexts": ["rabbit.home"],
+      "required": { "rabbit.stretched": 3, "rabbit.loose": 3 },
+      "optional": { "rabbit.nose_twitch": 1 },
+      "excludes": ["rabbit.tense", "rabbit.reared", "rabbit.crouched", "rabbit.thump", "rabbit.batting", "rabbit.growl", "rabbit.ears_flat"]
+    },
+    {
+      "id": "rabbit.alert",
+      "version": 1,
+      "title": "Возможно, насторожился",
+      "scope": "Нужно видеть и взгляд, и направление ушей. У вислоухого кролика положение ушей может остаться неясным. Причина внимания неизвестна.",
+      "facts": ["rabbit.attention"],
+      "contexts": ["rabbit.home", "rabbit.noise", "rabbit.approach"],
+      "required": { "rabbit.fixed_gaze": 3, "rabbit.ears_forward": 3 },
+      "optional": { "rabbit.reared": 1 },
+      "excludes": ["rabbit.ears_flat", "rabbit.stretched", "rabbit.batting"]
+    },
+    {
+      "id": "rabbit.survey",
+      "version": 1,
+      "title": "Возможно, пытается лучше рассмотреть обстановку",
+      "scope": "Для стойки с направленным взглядом. Кролик может одновременно осматриваться и насторожиться. Если он тянется за кормом, у стойки есть другое объяснение.",
+      "facts": ["rabbit.vantage", "rabbit.attention"],
+      "contexts": ["rabbit.home", "rabbit.noise"],
+      "required": { "rabbit.reared": 3, "rabbit.fixed_gaze": 2 },
+      "optional": { "rabbit.flat_feet": 2 },
+      "excludes": ["rabbit.crouched", "rabbit.stretched", "rabbit.batting", "rabbit.growl", "rabbit.thump"]
+    },
+    {
+      "id": "rabbit.worry",
+      "version": 1,
+      "title": "Возможно, испугался или испытывает дискомфорт",
+      "scope": "Для низкой напряжённой позы. Короткая реакция на шум и долгое замирание могут иметь разные причины. Топот сам по себе допускает несколько трактовок.",
+      "facts": ["rabbit.low_posture", "rabbit.noise_response"],
+      "contexts": ["rabbit.home", "rabbit.noise", "rabbit.approach"],
+      "required": { "rabbit.crouched": 3, "rabbit.tense": 3 },
+      "optional": { "rabbit.ears_flat": 2, "rabbit.thump": 1 },
+      "excludes": ["rabbit.loose", "rabbit.reared", "rabbit.stretched"]
+    },
+    {
+      "id": "rabbit.defence",
+      "version": 1,
+      "title": "Возможна защитная реакция на приближение",
+      "scope": "Для уже наблюдавшихся ударов лапами в сторону человека. Причиной может быть и раздражение. Не стоит приближаться ради проверки.",
+      "facts": ["rabbit.boxing", "rabbit.batting_response"],
+      "contexts": ["rabbit.approach"],
+      "required": { "rabbit.reared": 2, "rabbit.batting": 3 },
+      "optional": { "rabbit.growl": 1 },
+      "excludes": ["rabbit.stretched", "rabbit.crouched", "rabbit.loose"]
+    }
+  ],
+  "examples": [
+    {
+      "id": "rabbit.result",
+      "title": "После шороха встал на задние лапы и смотрит в одну точку",
+      "context": "rabbit.noise",
+      "signals": {
+        "rabbit.reared": "seen",
+        "rabbit.fixed_gaze": "seen",
+        "rabbit.ears_forward": "seen",
+        "rabbit.flat_feet": "unknown"
+      }
+    },
+    {
+      "id": "rabbit.refusal",
+      "title": "После шороха видна только стойка",
+      "context": "rabbit.noise",
+      "signals": { "rabbit.reared": "seen" }
+    }
+  ]
+}

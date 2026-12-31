@@ -1,0 +1,300 @@
+{
+  "species": "cat",
+  "version": 2,
+  "label": "Кошка",
+  "exclusive": [
+    ["cat.ears_forward", "cat.ears_flat"]
+  ],
+  "signals": [
+    {
+      "id": "cat.approach",
+      "label": "Сама подходит к человеку",
+      "group": "Движение",
+      "question": "Кошка сама подошла к человеку?"
+    },
+    {
+      "id": "cat.rub",
+      "label": "Трётся о человека",
+      "group": "Движение",
+      "question": "Кошка потёрлась головой или боком о человека?"
+    },
+    {
+      "id": "cat.follows",
+      "label": "Идёт следом за человеком",
+      "group": "Движение",
+      "question": "Когда человек пошёл дальше, кошка последовала за ним?"
+    },
+    {
+      "id": "cat.hides",
+      "label": "Прячется",
+      "group": "Движение",
+      "question": "Кошка попыталась спрятаться?"
+    },
+    {
+      "id": "cat.tail_up",
+      "label": "Хвост поднят вертикально",
+      "group": "Хвост",
+      "question": "Кошка держит хвост вертикально вверх?"
+    },
+    {
+      "id": "cat.puffed_tail",
+      "label": "Хвост распушён по всей длине",
+      "group": "Хвост",
+      "question": "Шерсть встала дыбом по всей длине хвоста?"
+    },
+    {
+      "id": "cat.tail_flick",
+      "label": "Хвост начал резко подёргиваться",
+      "group": "Хвост",
+      "question": "Хвост начал подёргиваться короткими резкими движениями?"
+    },
+    {
+      "id": "cat.ears_forward",
+      "label": "Уши подняты и направлены вперёд",
+      "group": "Уши",
+      "question": "Оба уха подняты и повёрнуты вперёд?"
+    },
+    {
+      "id": "cat.ears_flat",
+      "label": "Уши прижаты к голове",
+      "group": "Уши",
+      "question": "Кошка прижала уши к голове?"
+    },
+    {
+      "id": "cat.half_closed",
+      "label": "Глаза полуприкрыты",
+      "group": "Морда",
+      "question": "Веки полуприкрыты дольше обычного моргания?"
+    },
+    {
+      "id": "cat.soft_whiskers",
+      "label": "Усы свободно лежат у щёк",
+      "group": "Морда",
+      "question": "Усы расслаблены и расположены близко к щекам?"
+    },
+    {
+      "id": "cat.purr",
+      "label": "Мурлычет",
+      "group": "Звуки",
+      "question": "Слышно мурлыканье кошки?"
+    },
+    {
+      "id": "cat.hiss",
+      "label": "Шипит",
+      "group": "Звуки",
+      "question": "Кошка зашипела?"
+    }
+  ],
+  "contexts": [
+    {"id": "cat.reunion", "label": "Человек только что вернулся домой"},
+    {"id": "cat.together", "label": "Человек уже некоторое время дома"},
+    {"id": "cat.petting", "label": "Кошку гладят"}
+  ],
+  "sources": [
+    {
+      "id": "cat.deputte",
+      "author": "Bertrand L. Deputte, Estelle Jumelet, Caroline Gilbert, Emmanuelle Titeux",
+      "title": "Heads and Tails: An Analysis of Visual Signals in Cats, Felis catus",
+      "url": "https://www.mdpi.com/2076-2615/11/9/2752",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.human_approaches",
+          "section": "Simple Summary, 2.1, 3.3, Figure 7",
+          "summary": "В приюте кошки часто подходили к человеку с поднятыми хвостом и ушами, затем тёрлись о него. При сближении с другими кошками поднятый хвост встречался реже."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_tail",
+      "author": "Cats Protection",
+      "title": "How to read cat tail meanings",
+      "url": "https://www.cats.org.uk/cats-blog/why-do-cats-have-tails",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.tail_signs",
+          "section": "Cat tail meanings — Tail pointing straight up, Tail pointing up and curved at the top",
+          "summary": "Поднятый хвост может указывать на уверенность. Когда кошка идёт к человеку с таким хвостом и загнутым кончиком, это бывает приветствием."
+        },
+        {
+          "id": "cat.tail_alarm",
+          "section": "Cat tail meanings — Tail puffed up",
+          "summary": "Если шерсть по всему хвосту встала дыбом, кошка могла испугаться или почувствовать угрозу."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_rub",
+      "author": "Cats Protection",
+      "title": "Why does my cat rub against me?",
+      "url": "https://www.cats.org.uk/cats-blog/why-does-my-cat-rub-against-me",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.rub_motives",
+          "section": "Why does my cat rub against me? — 1, 3",
+          "summary": "Кошка может тереться о человека при встрече после разлуки или для привлечения внимания. По одному этому действию трудно понять, чего именно она хочет."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_follow",
+      "author": "Cats Protection",
+      "title": "Why does my cat follow me around?",
+      "url": "https://www.cats.org.uk/cats-blog/why-does-my-cat-follow-me-around",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.follow_motives",
+          "section": "Why does my cat follow me everywhere? — 1–3",
+          "summary": "Иногда кошка ходит за вернувшимся человеком в поисках внимания. Среди других возможных причин есть ожидание еды и стремление побыть рядом."
+        }
+      ]
+    },
+    {
+      "id": "cat.cp_body",
+      "author": "Cats Protection",
+      "title": "Cat Body Language",
+      "url": "https://www.cats.org.uk/help-and-advice/cat-behaviour/cat-body-language",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.purr_ambiguity",
+          "section": "Purring",
+          "summary": "Мурлыканье встречается при расслаблении, попытке привлечь внимание и даже при стрессе. Важно учитывать позу и обстановку."
+        },
+        {
+          "id": "cat.relaxed_face",
+          "section": "What is my cat feeling? — Relaxed",
+          "summary": "У расслабленной кошки глаза могут быть полуприкрыты, уши направлены вперёд, а усы свободно лежат ближе к морде."
+        },
+        {
+          "id": "cat.warning_signs",
+          "section": "Signs that your cat is unhappy, What is my cat feeling? — Stressed",
+          "summary": "При стрессе кошка может прижимать уши и искать укрытие. Шипение и вздыбленная шерсть тоже могут указывать на дискомфорт."
+        }
+      ]
+    },
+    {
+      "id": "cat.blue_cross",
+      "author": "Blue Cross",
+      "title": "What is your cat’s tail telling you?",
+      "url": "https://www.bluecross.org.uk/advice/cat/behaviour-and-training/what-is-your-cats-tail-telling-you",
+      "accessed": "2026-12-31",
+      "version": 1,
+      "facts": [
+        {
+          "id": "cat.pet_warning",
+          "section": "Tail twitching",
+          "summary": "Подёргивания хвоста, начавшиеся во время поглаживания, могут быть ранним признаком того, что кошке неприятны прикосновения."
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "cat.greeting",
+      "version": 1,
+      "title": "Возможно, приветствует человека",
+      "scope": "Только при встрече после разлуки. Даже дружелюбное сближение не означает, что кошка готова к прикосновениям.",
+      "facts": ["cat.human_approaches", "cat.tail_signs", "cat.rub_motives", "cat.tail_alarm", "cat.warning_signs"],
+      "contexts": ["cat.reunion"],
+      "required": {"cat.approach": 2, "cat.tail_up": 2},
+      "optional": {"cat.rub": 1, "cat.ears_forward": 1},
+      "excludes": ["cat.puffed_tail", "cat.ears_flat", "cat.hiss", "cat.hides"]
+    },
+    {
+      "id": "cat.attention",
+      "version": 1,
+      "title": "Возможно, привлекает внимание",
+      "scope": "Кошка сама начинает общение. Это может совпасть с приветствием. Что ей нужно дальше, по этим признакам определить трудно.",
+      "facts": ["cat.rub_motives", "cat.follow_motives", "cat.purr_ambiguity", "cat.warning_signs"],
+      "contexts": ["cat.reunion", "cat.together"],
+      "required": {"cat.approach": 2, "cat.rub": 2},
+      "optional": {"cat.follows": 1, "cat.purr": 1},
+      "excludes": ["cat.puffed_tail", "cat.ears_flat", "cat.hiss", "cat.hides"]
+    },
+    {
+      "id": "cat.rest",
+      "version": 1,
+      "title": "Кошка выглядит расслабленной",
+      "scope": "Для бодрствующей кошки в привычной обстановке. Одно мурлыканье не позволяет судить о самочувствии.",
+      "facts": ["cat.relaxed_face", "cat.purr_ambiguity", "cat.warning_signs", "cat.pet_warning"],
+      "contexts": ["cat.together", "cat.petting"],
+      "required": {"cat.half_closed": 2, "cat.soft_whiskers": 2},
+      "optional": {"cat.ears_forward": 1, "cat.purr": 1},
+      "excludes": ["cat.ears_flat", "cat.tail_flick", "cat.hiss", "cat.puffed_tail", "cat.hides"]
+    },
+    {
+      "id": "cat.fear",
+      "version": 1,
+      "title": "Возможно, кошка испугалась",
+      "scope": "Для эпизода с заметным распушением всего хвоста. По позе нельзя определить причину испуга.",
+      "facts": ["cat.tail_alarm", "cat.warning_signs"],
+      "contexts": ["cat.reunion", "cat.together", "cat.petting"],
+      "required": {"cat.puffed_tail": 2, "cat.ears_flat": 2},
+      "optional": {"cat.hides": 1, "cat.hiss": 1},
+      "excludes": ["cat.ears_forward"]
+    },
+    {
+      "id": "cat.discomfort",
+      "version": 1,
+      "title": "Возможно, поглаживания стали неприятны",
+      "scope": "Подёргивания начались во время поглаживания. Причиной беспокойства может быть и другое событие рядом.",
+      "facts": ["cat.pet_warning", "cat.warning_signs"],
+      "contexts": ["cat.petting"],
+      "required": {"cat.tail_flick": 2, "cat.ears_flat": 2},
+      "optional": {"cat.hiss": 1},
+      "excludes": ["cat.ears_forward"]
+    }
+  ],
+  "examples": [
+    {
+      "id": "cat.result",
+      "title": "Встречает у двери",
+      "context": "cat.reunion",
+      "signals": {
+        "cat.approach": "seen",
+        "cat.tail_up": "seen",
+        "cat.rub": "seen",
+        "cat.ears_forward": "seen",
+        "cat.purr": "absent"
+      }
+    },
+    {
+      "id": "cat.changed_context",
+      "title": "Подходит, когда все давно дома",
+      "context": "cat.together",
+      "signals": {
+        "cat.approach": "seen",
+        "cat.tail_up": "seen",
+        "cat.rub": "seen",
+        "cat.ears_forward": "seen",
+        "cat.purr": "absent"
+      }
+    },
+    {
+      "id": "cat.close",
+      "title": "Трётся о ноги и мурлычет при встрече",
+      "context": "cat.reunion",
+      "signals": {
+        "cat.approach": "seen",
+        "cat.tail_up": "seen",
+        "cat.rub": "seen",
+        "cat.purr": "seen"
+      }
+    },
+    {
+      "id": "cat.refusal",
+      "title": "Из-за кресла виден только поднятый хвост",
+      "context": "cat.reunion",
+      "signals": {"cat.tail_up": "seen", "cat.approach": "unknown"}
+    }
+  ]
+}
